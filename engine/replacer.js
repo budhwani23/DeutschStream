@@ -4,7 +4,7 @@
   const DS = (global.DeutschStream = global.DeutschStream || {});
 
   const RECENT_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
-  const TOKEN_REGEX = /([A-Za-zÀ-ÖØ-öø-ÿ]+(?:'[A-Za-z]+)?)|([^A-Za-zÀ-ÖØ-öø-ÿ]+)/g;
+  const TOKEN_REGEX = /([A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’][A-Za-z]+)?)|([^A-Za-zÀ-ÖØ-öø-ÿ]+)/g;
 
   const IRREGULAR_EN_STEMS = {
     men: "man",
@@ -119,9 +119,17 @@
 
   function lookupEnglishWord(word, dictionary) {
     if (!word || !dictionary) return null;
-    const lower = word.toLowerCase();
+    const lower = word.toLowerCase().replace(/’/g, "'");
     if (Object.prototype.hasOwnProperty.call(dictionary, lower)) {
       return { baseEnglish: lower, entry: dictionary[lower] };
+    }
+
+    // Possessive 's -> base noun (e.g. company's -> company)
+    if (lower.endsWith("'s") && lower.length > 3) {
+      const bare = lower.slice(0, -2);
+      if (Object.prototype.hasOwnProperty.call(dictionary, bare)) {
+        return { baseEnglish: bare, entry: dictionary[bare] };
+      }
     }
 
     // Irregular English inflections
@@ -132,7 +140,7 @@
       }
     }
 
-    // Regular English plural / verb / adjective endings
+    // Regular English plural / verb / adverb / comparative endings
     if (lower.length > 3) {
       const candidates = [];
       if (lower.endsWith("ies") && lower.length > 4) {
@@ -140,6 +148,14 @@
       }
       if (lower.endsWith("ied") && lower.length > 4) {
         candidates.push(lower.slice(0, -3) + "y");
+      }
+      if (lower.endsWith("ily") && lower.length > 5) {
+        candidates.push(lower.slice(0, -3) + "y");
+      }
+      if (lower.endsWith("ly") && lower.length > 4) {
+        candidates.push(lower.slice(0, -2));
+        candidates.push(lower.slice(0, -2) + "e");
+        candidates.push(lower.slice(0, -1) + "e");
       }
       if (lower.endsWith("es") && lower.length > 4) {
         candidates.push(lower.slice(0, -2));
@@ -150,7 +166,6 @@
       if (lower.endsWith("ing") && lower.length > 5) {
         candidates.push(lower.slice(0, -3));
         candidates.push(lower.slice(0, -3) + "e");
-        // running -> run
         if (lower[lower.length - 4] === lower[lower.length - 5]) {
           candidates.push(lower.slice(0, -4));
         }
@@ -160,6 +175,24 @@
         candidates.push(lower.slice(0, -1));
         if (lower[lower.length - 3] === lower[lower.length - 4]) {
           candidates.push(lower.slice(0, -3));
+        }
+      }
+      if (lower.endsWith("ier") && lower.length > 4) {
+        candidates.push(lower.slice(0, -3) + "y");
+      } else if (lower.endsWith("er") && lower.length > 4) {
+        candidates.push(lower.slice(0, -2));
+        candidates.push(lower.slice(0, -1));
+        if (lower[lower.length - 3] === lower[lower.length - 4]) {
+          candidates.push(lower.slice(0, -3));
+        }
+      }
+      if (lower.endsWith("iest") && lower.length > 5) {
+        candidates.push(lower.slice(0, -4) + "y");
+      } else if (lower.endsWith("est") && lower.length > 5) {
+        candidates.push(lower.slice(0, -3));
+        candidates.push(lower.slice(0, -2));
+        if (lower[lower.length - 4] === lower[lower.length - 5]) {
+          candidates.push(lower.slice(0, -4));
         }
       }
 
@@ -178,13 +211,15 @@
       case "noun":
         return 0;
       case "adj":
-        return 60;
+        return 80;
       case "verb":
         return 260;
       case "adv":
-        return 420;
+        return 450;
+      case "func":
+        return 4000;
       default:
-        return 500;
+        return 600;
     }
   }
 
@@ -347,6 +382,7 @@
           tok.status = tok.candidate.status;
           tok.cefr = entry.cefr || "A1";
           tok.rank = entry.rank || 999;
+          tok.pos = entry.pos || "other";
 
           swapped.push({
             lemma: tok.lemma,
@@ -357,6 +393,7 @@
             english: tok.english,
             originalEnglish: tok.original,
             status: tok.status,
+            pos: tok.pos,
           });
         }
         delete tok.candidate;
@@ -387,6 +424,8 @@
       }
 
       for (const item of swapped) {
+        // Keep quizzes focused on meaningful vocabulary rather than bare function words
+        if (item.pos === "func") continue;
         // Keep latest appearance per lemma in recent buffer
         const existingIdx = this.recentShownWords.findIndex(
           (w) => w.lemma === item.lemma

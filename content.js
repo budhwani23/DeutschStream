@@ -460,8 +460,9 @@
 
       this.overlay.renderTokens(result.tokens);
 
-      if (isNewCue && result.swapped.length > 0) {
-        this.vocabTracker.recordWordsSeen(result.swapped, {
+      const trackableSwapped = result.swapped.filter((item) => item.pos !== "func");
+      if (isNewCue && trackableSwapped.length > 0) {
+        this.vocabTracker.recordWordsSeen(trackableSwapped, {
           sentence: result.hybridText,
           url: global.location ? global.location.href : "",
           timestamp: Number(cue.startTime) || Number(this.activeVideo.currentTime) || 0,
