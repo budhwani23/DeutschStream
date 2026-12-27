@@ -196,9 +196,45 @@
     forwardPayload(platform, url, text);
   }
 
-  // Clear per-video fetch cache on YouTube SPA navigation
+  // Clear per-video fetch cache on YouTube SPA navigation or content reset
   window.addEventListener("yt-navigate-finish", function () {
     fetchedEnglishForVideo.clear();
+  });
+
+  window.addEventListener("message", function (event) {
+    if (event.source !== window || !event.data) return;
+    if (event.data.source === "DEUTSCHSTREAM_CONTENT" && event.data.type === "RESET_VIDEO") {
+      fetchedEnglishForVideo.clear();
+    }
+  });
+
+  // Proactive check: if YouTube captions were already fetched before interceptor loaded
+  function tryProactiveYouTubeEnglishFetch() {
+    if (!(window.location && window.location.hostname.includes("youtube.com"))) return;
+    const ccBtn = document.querySelector('.ytp-subtitles-button[aria-pressed="true"]');
+    if (!ccBtn) return;
+    const videoId = new URLSearchParams(window.location.search).get("v") || window.location.href;
+    if (fetchedEnglishForVideo.has(videoId)) return;
+    const enUrl = findEnglishCaptionTrackUrl(null);
+    if (!enUrl || typeof originalFetch !== "function") return;
+    fetchedEnglishForVideo.add(videoId);
+    originalFetch(enUrl, { credentials: "include" })
+      .then((resp) => (resp && resp.ok ? resp.text() : ""))
+      .then((text) => {
+        if (text) {
+          forwardPayload("youtube", enUrl, text);
+        } else {
+          fetchedEnglishForVideo.delete(videoId);
+        }
+      })
+      .catch(() => {
+        fetchedEnglishForVideo.delete(videoId);
+      });
+  }
+
+  setTimeout(tryProactiveYouTubeEnglishFetch, 1500);
+  window.addEventListener("yt-navigate-finish", function () {
+    setTimeout(tryProactiveYouTubeEnglishFetch, 1200);
   });
 
   // Wrap window.fetch

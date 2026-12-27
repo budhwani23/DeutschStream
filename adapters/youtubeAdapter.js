@@ -107,15 +107,30 @@
       .filter((c) => c && c.text && Number.isFinite(c.startTime))
       .sort((a, b) => a.startTime - b.startTime);
 
+    // Merge consecutive cues with nearly identical startTime (multi-line captions)
+    const merged = [];
+    for (let i = 0; i < sorted.length; i++) {
+      const cur = { ...sorted[i] };
+      const prev = merged[merged.length - 1];
+      if (prev && Math.abs(cur.startTime - prev.startTime) < 0.05) {
+        if (!prev.text.includes(cur.text)) {
+          prev.text = `${prev.text} ${cur.text}`.replace(/\s+/g, " ").trim();
+        }
+        prev.endTime = Math.max(prev.endTime, cur.endTime);
+      } else {
+        merged.push(cur);
+      }
+    }
+
     // Clamp overlapping auto-generated captions so they don't linger too long
-    for (let i = 0; i < sorted.length - 1; i++) {
-      const cur = sorted[i];
-      const next = sorted[i + 1];
+    for (let i = 0; i < merged.length - 1; i++) {
+      const cur = merged[i];
+      const next = merged[i + 1];
       if (cur.endTime > next.startTime && next.startTime > cur.startTime) {
         cur.endTime = next.startTime;
       }
     }
-    return sorted;
+    return merged;
   }
 
   function parsePayload(raw, url) {

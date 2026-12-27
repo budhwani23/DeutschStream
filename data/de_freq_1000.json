@@ -5,7 +5,8 @@
     "lemma": "zeit",
     "rank": 1,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Zeiten"
   },
   "good": {
     "german": "gut",
@@ -21,7 +22,8 @@
     "lemma": "jahr",
     "rank": 3,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Jahre"
   },
   "bad": {
     "german": "schlecht",
@@ -37,7 +39,8 @@
     "lemma": "leute",
     "rank": 5,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Leuten"
   },
   "big": {
     "german": "groß",
@@ -53,7 +56,8 @@
     "lemma": "weg",
     "rank": 7,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Wege"
   },
   "large": {
     "german": "groß",
@@ -69,7 +73,8 @@
     "lemma": "tag",
     "rank": 9,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Tage"
   },
   "small": {
     "german": "klein",
@@ -85,7 +90,8 @@
     "lemma": "mann",
     "rank": 11,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Männer"
   },
   "little": {
     "german": "klein",
@@ -101,7 +107,8 @@
     "lemma": "frau",
     "rank": 13,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Frauen"
   },
   "new": {
     "german": "neu",
@@ -117,7 +124,8 @@
     "lemma": "kind",
     "rank": 15,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Kinder"
   },
   "old": {
     "german": "alt",
@@ -133,7 +141,8 @@
     "lemma": "welt",
     "rank": 17,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Welten"
   },
   "young": {
     "german": "jung",
@@ -165,7 +174,8 @@
     "lemma": "hand",
     "rank": 21,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Hände"
   },
   "short": {
     "german": "kurz",
@@ -181,7 +191,8 @@
     "lemma": "teil",
     "rank": 23,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Teile"
   },
   "high": {
     "german": "hoch",
@@ -197,7 +208,8 @@
     "lemma": "auge",
     "rank": 25,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Augen"
   },
   "low": {
     "german": "niedrig",
@@ -213,7 +225,8 @@
     "lemma": "ort",
     "rank": 27,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Orte"
   },
   "great": {
     "german": "großartig",
@@ -229,7 +242,8 @@
     "lemma": "arbeit",
     "rank": 29,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Arbeiten"
   },
   "important": {
     "german": "wichtig",
@@ -245,7 +259,8 @@
     "lemma": "woche",
     "rank": 31,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Wochen"
   },
   "different": {
     "german": "anders",
@@ -261,7 +276,8 @@
     "lemma": "fall",
     "rank": 33,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Fälle"
   },
   "same": {
     "german": "gleich",
@@ -277,7 +293,8 @@
     "lemma": "punkt",
     "rank": 35,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Punkte"
   },
   "wrong": {
     "german": "falsch",
@@ -293,7 +310,8 @@
     "lemma": "haus",
     "rank": 37,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Häuser"
   },
   "true": {
     "german": "wahr",
@@ -309,7 +327,8 @@
     "lemma": "buch",
     "rank": 39,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Bücher"
   },
   "real": {
     "german": "echt",
@@ -341,7 +360,8 @@
     "lemma": "zimmer",
     "rank": 43,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Zimmern"
   },
   "impossible": {
     "german": "unmöglich",
@@ -357,7 +377,8 @@
     "lemma": "mutter",
     "rank": 45,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Mütter"
   },
   "easy": {
     "german": "einfach",
@@ -373,7 +394,8 @@
     "lemma": "vater",
     "rank": 47,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Väter"
   },
   "simple": {
     "german": "einfach",
@@ -389,7 +411,8 @@
     "lemma": "familie",
     "rank": 49,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Familien"
   },
   "difficult": {
     "german": "schwierig",
@@ -405,7 +428,8 @@
     "lemma": "freund",
     "rank": 51,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Freunde"
   },
   "hard": {
     "german": "schwer",
@@ -421,7 +445,8 @@
     "lemma": "schule",
     "rank": 53,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Schulen"
   },
   "heavy": {
     "german": "schwer",
@@ -437,7 +462,8 @@
     "lemma": "nacht",
     "rank": 55,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Nächte"
   },
   "fast": {
     "german": "schnell",
@@ -469,7 +495,8 @@
     "lemma": "abend",
     "rank": 59,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Abende"
   },
   "slow": {
     "german": "langsam",
@@ -485,7 +512,8 @@
     "lemma": "stadt",
     "rank": 61,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Städte"
   },
   "early": {
     "german": "früh",
@@ -501,7 +529,8 @@
     "lemma": "land",
     "rank": 63,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Länder"
   },
   "late": {
     "german": "spät",
@@ -517,7 +546,8 @@
     "lemma": "geld",
     "rank": 65,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Gelder"
   },
   "hot": {
     "german": "heiß",
@@ -533,7 +563,8 @@
     "lemma": "name",
     "rank": 67,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Namen"
   },
   "warm": {
     "german": "warm",
@@ -549,7 +580,8 @@
     "lemma": "wort",
     "rank": 69,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Wörter"
   },
   "cool": {
     "german": "kühl",
@@ -565,7 +597,8 @@
     "lemma": "frage",
     "rank": 71,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Fragen"
   },
   "strong": {
     "german": "stark",
@@ -581,7 +614,8 @@
     "lemma": "antwort",
     "rank": 73,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Antworten"
   },
   "weak": {
     "german": "schwach",
@@ -597,7 +631,8 @@
     "lemma": "problem",
     "rank": 75,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Probleme"
   },
   "happy": {
     "german": "glücklich",
@@ -613,7 +648,8 @@
     "lemma": "entscheidung",
     "rank": 77,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Entscheidungen"
   },
   "sad": {
     "german": "traurig",
@@ -629,7 +665,8 @@
     "lemma": "idee",
     "rank": 79,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Ideen"
   },
   "angry": {
     "german": "wütend",
@@ -645,7 +682,8 @@
     "lemma": "geschichte",
     "rank": 81,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Geschichten"
   },
   "afraid": {
     "german": "ängstlich",
@@ -661,7 +699,8 @@
     "lemma": "tatsache",
     "rank": 83,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Tatsachen"
   },
   "tired": {
     "german": "müde",
@@ -677,7 +716,8 @@
     "lemma": "monat",
     "rank": 85,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Monate"
   },
   "hungry": {
     "german": "hungrig",
@@ -693,7 +733,8 @@
     "lemma": "minute",
     "rank": 87,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Minuten"
   },
   "sick": {
     "german": "krank",
@@ -709,7 +750,8 @@
     "lemma": "stunde",
     "rank": 89,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Stunden"
   },
   "healthy": {
     "german": "gesund",
@@ -725,7 +767,8 @@
     "lemma": "sekunde",
     "rank": 91,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Sekunden"
   },
   "beautiful": {
     "german": "schön",
@@ -741,7 +784,8 @@
     "lemma": "auto",
     "rank": 93,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Autos"
   },
   "pretty": {
     "german": "hübsch",
@@ -757,7 +801,8 @@
     "lemma": "straße",
     "rank": 95,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Straßen"
   },
   "ugly": {
     "german": "hässlich",
@@ -773,7 +818,8 @@
     "lemma": "tür",
     "rank": 97,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Türen"
   },
   "clean": {
     "german": "sauber",
@@ -789,7 +835,8 @@
     "lemma": "fenster",
     "rank": 99,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Fenstern"
   },
   "dirty": {
     "german": "schmutzig",
@@ -805,7 +852,8 @@
     "lemma": "tisch",
     "rank": 101,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Tische"
   },
   "bright": {
     "german": "hell",
@@ -821,7 +869,8 @@
     "lemma": "stuhl",
     "rank": 103,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Stühle"
   },
   "dark": {
     "german": "dunkel",
@@ -837,7 +886,8 @@
     "lemma": "bett",
     "rank": 105,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Betten"
   },
   "loud": {
     "german": "laut",
@@ -869,7 +919,8 @@
     "lemma": "brot",
     "rank": 109,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Brote"
   },
   "silent": {
     "german": "still",
@@ -933,7 +984,8 @@
     "lemma": "apfel",
     "rank": 117,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Äpfel"
   },
   "closed": {
     "german": "geschlossen",
@@ -949,7 +1001,8 @@
     "lemma": "sonne",
     "rank": 119,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Sonnen"
   },
   "free": {
     "german": "frei",
@@ -965,7 +1018,8 @@
     "lemma": "mond",
     "rank": 121,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Monde"
   },
   "busy": {
     "german": "beschäftigt",
@@ -981,7 +1035,8 @@
     "lemma": "stern",
     "rank": 123,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Sterne"
   },
   "ready": {
     "german": "bereit",
@@ -1061,7 +1116,8 @@
     "lemma": "wind",
     "rank": 133,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Winde"
   },
   "poor": {
     "german": "arm",
@@ -1077,7 +1133,8 @@
     "lemma": "baum",
     "rank": 135,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Bäume"
   },
   "expensive": {
     "german": "teuer",
@@ -1093,7 +1150,8 @@
     "lemma": "blume",
     "rank": 137,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Blumen"
   },
   "cheap": {
     "german": "billig",
@@ -1109,7 +1167,8 @@
     "lemma": "wald",
     "rank": 139,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Wälder"
   },
   "smart": {
     "german": "klug",
@@ -1125,7 +1184,8 @@
     "lemma": "berg",
     "rank": 141,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Berge"
   },
   "clever": {
     "german": "schlau",
@@ -1141,7 +1201,8 @@
     "lemma": "fluss",
     "rank": 143,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Flüsse"
   },
   "stupid": {
     "german": "dumm",
@@ -1157,7 +1218,8 @@
     "lemma": "meer",
     "rank": 145,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Meere"
   },
   "funny": {
     "german": "lustig",
@@ -1173,7 +1235,8 @@
     "lemma": "see",
     "rank": 147,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Seen"
   },
   "serious": {
     "german": "ernst",
@@ -1189,7 +1252,8 @@
     "lemma": "insel",
     "rank": 149,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Inseln"
   },
   "kind": {
     "german": "freundlich",
@@ -1205,7 +1269,8 @@
     "lemma": "tier",
     "rank": 151,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Tiere"
   },
   "nice": {
     "german": "nett",
@@ -1221,7 +1286,8 @@
     "lemma": "hund",
     "rank": 153,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Hunde"
   },
   "polite": {
     "german": "höflich",
@@ -1237,7 +1303,8 @@
     "lemma": "katze",
     "rank": 155,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Katzen"
   },
   "rude": {
     "german": "unhöflich",
@@ -1253,7 +1320,8 @@
     "lemma": "vogel",
     "rank": 157,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Vögel"
   },
   "honest": {
     "german": "ehrlich",
@@ -1269,7 +1337,8 @@
     "lemma": "fisch",
     "rank": 159,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Fische"
   },
   "brave": {
     "german": "mutig",
@@ -1285,7 +1354,8 @@
     "lemma": "pferd",
     "rank": 161,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Pferde"
   },
   "crazy": {
     "german": "verrückt",
@@ -1301,7 +1371,8 @@
     "lemma": "kopf",
     "rank": 163,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Köpfe"
   },
   "strange": {
     "german": "seltsam",
@@ -1317,7 +1388,8 @@
     "lemma": "gesicht",
     "rank": 165,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Gesichter"
   },
   "weird": {
     "german": "komisch",
@@ -1333,7 +1405,8 @@
     "lemma": "herz",
     "rank": 167,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Herzen"
   },
   "normal": {
     "german": "normal",
@@ -1349,7 +1422,8 @@
     "lemma": "körper",
     "rank": 169,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Körpern"
   },
   "special": {
     "german": "besonders",
@@ -1365,7 +1439,8 @@
     "lemma": "fuß",
     "rank": 171,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Füße"
   },
   "common": {
     "german": "gewöhnlich",
@@ -1381,7 +1456,8 @@
     "lemma": "arm",
     "rank": 173,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Arme"
   },
   "rare": {
     "german": "selten",
@@ -1397,7 +1473,8 @@
     "lemma": "bein",
     "rank": 175,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Beine"
   },
   "famous": {
     "german": "berühmt",
@@ -1413,7 +1490,8 @@
     "lemma": "mund",
     "rank": 177,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Münder"
   },
   "popular": {
     "german": "beliebt",
@@ -1429,7 +1507,8 @@
     "lemma": "ohr",
     "rank": 179,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Ohren"
   },
   "favorite": {
     "german": "lieblings",
@@ -1445,7 +1524,8 @@
     "lemma": "nase",
     "rank": 181,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Nasen"
   },
   "clear": {
     "german": "klar",
@@ -1461,7 +1541,8 @@
     "lemma": "haar",
     "rank": 183,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Haare"
   },
   "deep": {
     "german": "tief",
@@ -1493,7 +1574,8 @@
     "lemma": "stimme",
     "rank": 187,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Stimmen"
   },
   "narrow": {
     "german": "eng",
@@ -1509,7 +1591,8 @@
     "lemma": "geist",
     "rank": 189,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Geister"
   },
   "thick": {
     "german": "dick",
@@ -1525,7 +1608,8 @@
     "lemma": "traum",
     "rank": 191,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Träume"
   },
   "thin": {
     "german": "dünn",
@@ -1557,7 +1641,8 @@
     "lemma": "angst",
     "rank": 195,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Ängste"
   },
   "flat": {
     "german": "flach",
@@ -1573,7 +1658,8 @@
     "lemma": "hoffnung",
     "rank": 197,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Hoffnungen"
   },
   "round": {
     "german": "rund",
@@ -1589,7 +1675,8 @@
     "lemma": "wahrheit",
     "rank": 199,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Wahrheiten"
   },
   "sharp": {
     "german": "scharf",
@@ -1605,7 +1692,8 @@
     "lemma": "lüge",
     "rank": 201,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Lügen"
   },
   "soft": {
     "german": "weich",
@@ -1637,7 +1725,8 @@
     "lemma": "krieg",
     "rank": 205,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Kriege"
   },
   "rough": {
     "german": "rau",
@@ -1653,7 +1742,8 @@
     "lemma": "macht",
     "rank": 207,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Mächte"
   },
   "wet": {
     "german": "nass",
@@ -1669,7 +1759,8 @@
     "lemma": "kraft",
     "rank": 209,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Kräfte"
   },
   "dry": {
     "german": "trocken",
@@ -1685,7 +1776,8 @@
     "lemma": "freiheit",
     "rank": 211,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Freiheiten"
   },
   "sweet": {
     "german": "süß",
@@ -1749,7 +1841,8 @@
     "lemma": "moment",
     "rank": 219,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Momente"
   },
   "delicious": {
     "german": "lecker",
@@ -1765,7 +1858,8 @@
     "lemma": "grund",
     "rank": 221,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Gründe"
   },
   "red": {
     "german": "rot",
@@ -1781,7 +1875,8 @@
     "lemma": "ergebnis",
     "rank": 223,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ergebnisse"
   },
   "blue": {
     "german": "blau",
@@ -1797,7 +1892,8 @@
     "lemma": "veränderung",
     "rank": 225,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Veränderungen"
   },
   "green": {
     "german": "grün",
@@ -1813,7 +1909,8 @@
     "lemma": "chance",
     "rank": 227,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Chancen"
   },
   "yellow": {
     "german": "gelb",
@@ -1829,7 +1926,8 @@
     "lemma": "wahl",
     "rank": 229,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Wahlen"
   },
   "black": {
     "german": "schwarz",
@@ -1845,7 +1943,8 @@
     "lemma": "plan",
     "rank": 231,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Pläne"
   },
   "white": {
     "german": "weiß",
@@ -1861,7 +1960,8 @@
     "lemma": "ziel",
     "rank": 233,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Ziele"
   },
   "gray": {
     "german": "grau",
@@ -1877,7 +1977,8 @@
     "lemma": "schritt",
     "rank": 235,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schritte"
   },
   "brown": {
     "german": "braun",
@@ -1893,7 +1994,8 @@
     "lemma": "regel",
     "rank": 237,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Regeln"
   },
   "orange": {
     "german": "orange",
@@ -1909,7 +2011,8 @@
     "lemma": "gesetz",
     "rank": 239,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gesetze"
   },
   "pink": {
     "german": "rosa",
@@ -1925,7 +2028,8 @@
     "lemma": "recht",
     "rank": 241,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Rechte"
   },
   "purple": {
     "german": "lila",
@@ -1941,7 +2045,8 @@
     "lemma": "system",
     "rank": 243,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Systeme"
   },
   "golden": {
     "german": "golden",
@@ -1957,7 +2062,8 @@
     "lemma": "gruppe",
     "rank": 245,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Gruppen"
   },
   "alive": {
     "german": "lebendig",
@@ -1973,7 +2079,8 @@
     "lemma": "team",
     "rank": 247,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Teams"
   },
   "dead": {
     "german": "tot",
@@ -1989,7 +2096,8 @@
     "lemma": "firma",
     "rank": 249,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Firmen"
   },
   "alone": {
     "german": "allein",
@@ -2005,7 +2113,8 @@
     "lemma": "büro",
     "rank": 251,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Büros"
   },
   "lonely": {
     "german": "einsam",
@@ -2021,7 +2130,8 @@
     "lemma": "beruf",
     "rank": 253,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Berufe"
   },
   "married": {
     "german": "verheiratet",
@@ -2037,7 +2147,8 @@
     "lemma": "chef",
     "rank": 255,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Chefs"
   },
   "single": {
     "german": "ledig",
@@ -2053,7 +2164,8 @@
     "lemma": "lehrer",
     "rank": 257,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Lehrerin"
   },
   "public": {
     "german": "öffentlich",
@@ -2069,7 +2181,8 @@
     "lemma": "student",
     "rank": 259,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Studenten"
   },
   "private": {
     "german": "privat",
@@ -2085,7 +2198,8 @@
     "lemma": "arzt",
     "rank": 261,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Ärzte"
   },
   "local": {
     "german": "lokal",
@@ -2117,7 +2231,8 @@
     "lemma": "regierung",
     "rank": 265,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Regierungen"
   },
   "international": {
     "german": "international",
@@ -2133,7 +2248,8 @@
     "lemma": "präsident",
     "rank": 267,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Präsidenten"
   },
   "foreign": {
     "german": "fremd",
@@ -2149,7 +2265,8 @@
     "lemma": "könig",
     "rank": 269,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Könige"
   },
   "modern": {
     "german": "modern",
@@ -2165,7 +2282,8 @@
     "lemma": "königin",
     "rank": 271,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Königinnen"
   },
   "ancient": {
     "german": "uralt",
@@ -2181,7 +2299,8 @@
     "lemma": "sohn",
     "rank": 273,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Söhne"
   },
   "natural": {
     "german": "natürlich",
@@ -2197,7 +2316,8 @@
     "lemma": "tochter",
     "rank": 275,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Töchter"
   },
   "social": {
     "german": "sozial",
@@ -2213,7 +2333,8 @@
     "lemma": "bruder",
     "rank": 277,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Brüder"
   },
   "political": {
     "german": "politisch",
@@ -2229,7 +2350,8 @@
     "lemma": "schwester",
     "rank": 279,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Schwestern"
   },
   "economic": {
     "german": "wirtschaftlich",
@@ -2245,7 +2367,8 @@
     "lemma": "ehemann",
     "rank": 281,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Ehemänner"
   },
   "scientific": {
     "german": "wissenschaftlich",
@@ -2261,7 +2384,8 @@
     "lemma": "ehefrau",
     "rank": 283,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Ehefrauen"
   },
   "cultural": {
     "german": "kulturell",
@@ -2277,7 +2401,8 @@
     "lemma": "baby",
     "rank": 285,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Babys"
   },
   "personal": {
     "german": "persönlich",
@@ -2293,7 +2418,8 @@
     "lemma": "junge",
     "rank": 287,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Jungen"
   },
   "professional": {
     "german": "professionell",
@@ -2325,7 +2451,8 @@
     "lemma": "person",
     "rank": 291,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Personen"
   },
   "helpful": {
     "german": "hilfreich",
@@ -2341,7 +2468,8 @@
     "lemma": "mensch",
     "rank": 293,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Menschen"
   },
   "necessary": {
     "german": "notwendig",
@@ -2357,7 +2485,8 @@
     "lemma": "nachbar",
     "rank": 295,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Nachbarn"
   },
   "available": {
     "german": "verfügbar",
@@ -2373,7 +2502,8 @@
     "lemma": "gast",
     "rank": 297,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Gäste"
   },
   "complete": {
     "german": "vollständig",
@@ -2389,7 +2519,8 @@
     "lemma": "kunde",
     "rank": 299,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Kunden"
   },
   "perfect": {
     "german": "perfekt",
@@ -2405,7 +2536,8 @@
     "lemma": "partner",
     "rank": 301,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Partnern"
   },
   "excellent": {
     "german": "ausgezeichnet",
@@ -2421,7 +2553,8 @@
     "lemma": "feind",
     "rank": 303,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Feinde"
   },
   "wonderful": {
     "german": "wunderbar",
@@ -2437,7 +2570,8 @@
     "lemma": "held",
     "rank": 305,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Helden"
   },
   "amazing": {
     "german": "erstaunlich",
@@ -2469,7 +2603,8 @@
     "lemma": "lied",
     "rank": 309,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Lieder"
   },
   "terrible": {
     "german": "schrecklich",
@@ -2485,7 +2620,8 @@
     "lemma": "film",
     "rank": 311,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Filme"
   },
   "horrible": {
     "german": "furchtbar",
@@ -2501,7 +2637,8 @@
     "lemma": "film",
     "rank": 313,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Filme"
   },
   "boring": {
     "german": "langweilig",
@@ -2517,7 +2654,8 @@
     "lemma": "bild",
     "rank": 315,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Bilder"
   },
   "interesting": {
     "german": "interessant",
@@ -2533,7 +2671,8 @@
     "lemma": "foto",
     "rank": 317,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Fotos"
   },
   "exciting": {
     "german": "spannend",
@@ -2549,7 +2688,8 @@
     "lemma": "kunst",
     "rank": 319,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Künste"
   },
   "surprising": {
     "german": "überraschend",
@@ -2565,7 +2705,8 @@
     "lemma": "farbe",
     "rank": 321,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Farben"
   },
   "comfortable": {
     "german": "bequem",
@@ -2581,7 +2722,8 @@
     "lemma": "licht",
     "rank": 323,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Lichter"
   },
   "pleasant": {
     "german": "angenehm",
@@ -2629,7 +2771,8 @@
     "lemma": "luft",
     "rank": 329,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Lüfte"
   },
   "curious": {
     "german": "neugierig",
@@ -2661,7 +2804,8 @@
     "lemma": "stein",
     "rank": 333,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Steine"
   },
   "calm": {
     "german": "ruhig",
@@ -2677,7 +2821,8 @@
     "lemma": "holz",
     "rank": 335,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Hölzer"
   },
   "strict": {
     "german": "streng",
@@ -2693,7 +2838,8 @@
     "lemma": "glas",
     "rank": 337,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Gläser"
   },
   "gentle": {
     "german": "sanft",
@@ -2709,7 +2855,8 @@
     "lemma": "papier",
     "rank": 339,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Papiere"
   },
   "wild": {
     "german": "wild",
@@ -2773,7 +2920,8 @@
     "lemma": "schlüssel",
     "rank": 347,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Schlüsseln"
   },
   "lost": {
     "german": "verloren",
@@ -2789,7 +2937,8 @@
     "lemma": "telefon",
     "rank": 349,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Telefone"
   },
   "hidden": {
     "german": "versteckt",
@@ -2805,7 +2954,8 @@
     "lemma": "computer",
     "rank": 351,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Computern"
   },
   "crowded": {
     "german": "überfüllt",
@@ -2821,7 +2971,8 @@
     "lemma": "bildschirm",
     "rank": 353,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Bildschirme"
   },
   "direct": {
     "german": "direkt",
@@ -2853,7 +3004,8 @@
     "lemma": "nachricht",
     "rank": 357,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Nachrichten"
   },
   "correct": {
     "german": "korrekt",
@@ -2869,7 +3021,8 @@
     "lemma": "brief",
     "rank": 359,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Briefe"
   },
   "equal": {
     "german": "gleich",
@@ -2885,7 +3038,8 @@
     "lemma": "zeitung",
     "rank": 361,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Zeitungen"
   },
   "similar": {
     "german": "ähnlich",
@@ -2901,7 +3055,8 @@
     "lemma": "sprache",
     "rank": 363,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Sprachen"
   },
   "various": {
     "german": "verschieden",
@@ -2917,7 +3072,8 @@
     "lemma": "satz",
     "rank": 365,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Sätze"
   },
   "separate": {
     "german": "getrennt",
@@ -2933,7 +3089,8 @@
     "lemma": "nummer",
     "rank": 367,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Nummern"
   },
   "recent": {
     "german": "aktuell",
@@ -2949,7 +3106,8 @@
     "lemma": "preis",
     "rank": 369,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Preise"
   },
   "current": {
     "german": "aktuell",
@@ -2981,7 +3139,8 @@
     "lemma": "markt",
     "rank": 373,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Märkte"
   },
   "original": {
     "german": "ursprünglich",
@@ -2997,7 +3156,8 @@
     "lemma": "laden",
     "rank": 375,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Läden"
   },
   "basic": {
     "german": "grundlegend",
@@ -3013,7 +3173,8 @@
     "lemma": "geschäft",
     "rank": 377,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Geschäfte"
   },
   "main": {
     "german": "haupt",
@@ -3029,7 +3190,8 @@
     "lemma": "bank",
     "rank": 379,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Banken"
   },
   "major": {
     "german": "wichtig",
@@ -3045,7 +3207,8 @@
     "lemma": "hotel",
     "rank": 381,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Hotels"
   },
   "minor": {
     "german": "gering",
@@ -3061,7 +3224,8 @@
     "lemma": "restaurant",
     "rank": 383,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Restaurants"
   },
   "central": {
     "german": "zentral",
@@ -3077,7 +3241,8 @@
     "lemma": "küche",
     "rank": 385,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Küchen"
   },
   "general": {
     "german": "allgemein",
@@ -3109,7 +3274,8 @@
     "lemma": "garten",
     "rank": 389,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Gärten"
   },
   "regular": {
     "german": "regelmäßig",
@@ -3125,7 +3291,8 @@
     "lemma": "park",
     "rank": 391,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Parks"
   },
   "daily": {
     "german": "täglich",
@@ -3141,7 +3308,8 @@
     "lemma": "brücke",
     "rank": 393,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Brücken"
   },
   "weekly": {
     "german": "wöchentlich",
@@ -3157,7 +3325,8 @@
     "lemma": "gebäude",
     "rank": 395,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Gebäuden"
   },
   "monthly": {
     "german": "monatlich",
@@ -3173,7 +3342,8 @@
     "lemma": "kirche",
     "rank": 397,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Kirchen"
   },
   "annual": {
     "german": "jährlich",
@@ -3189,7 +3359,8 @@
     "lemma": "krankenhaus",
     "rank": 399,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Krankenhäuser"
   },
   "lucky": {
     "german": "glücklich",
@@ -3205,7 +3376,8 @@
     "lemma": "bahnhof",
     "rank": 401,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Bahnhöfe"
   },
   "guilty": {
     "german": "schuldig",
@@ -3221,7 +3393,8 @@
     "lemma": "flughafen",
     "rank": 403,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Flughäfen"
   },
   "innocent": {
     "german": "unschuldig",
@@ -3237,7 +3410,8 @@
     "lemma": "zug",
     "rank": 405,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Züge"
   },
   "responsible": {
     "german": "verantwortlich",
@@ -3253,7 +3427,8 @@
     "lemma": "bus",
     "rank": 407,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Busse"
   },
   "independent": {
     "german": "unabhängig",
@@ -3269,7 +3444,8 @@
     "lemma": "flugzeug",
     "rank": 409,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Flugzeuge"
   },
   "successful": {
     "german": "erfolgreich",
@@ -3285,7 +3461,8 @@
     "lemma": "schiff",
     "rank": 411,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Schiffe"
   },
   "powerful": {
     "german": "mächtig",
@@ -3301,7 +3478,8 @@
     "lemma": "boot",
     "rank": 413,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Boote"
   },
   "effective": {
     "german": "wirksam",
@@ -3317,7 +3495,8 @@
     "lemma": "fahrrad",
     "rank": 415,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Fahrräder"
   },
   "active": {
     "german": "aktiv",
@@ -3333,7 +3512,8 @@
     "lemma": "reise",
     "rank": 417,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Reisen"
   },
   "creative": {
     "german": "kreativ",
@@ -3365,7 +3545,8 @@
     "lemma": "urlaub",
     "rank": 421,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Urlaube"
   },
   "negative": {
     "german": "negativ",
@@ -3381,7 +3562,8 @@
     "lemma": "fahrkarte",
     "rank": 423,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Fahrkarten"
   },
   "fair": {
     "german": "gerecht",
@@ -3397,7 +3579,8 @@
     "lemma": "tasche",
     "rank": 425,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Taschen"
   },
   "unfair": {
     "german": "ungerecht",
@@ -3429,7 +3612,8 @@
     "lemma": "hemd",
     "rank": 429,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Hemden"
   },
   "illegal": {
     "german": "illegal",
@@ -3445,7 +3629,8 @@
     "lemma": "schuh",
     "rank": 431,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Schuhe"
   },
   "official": {
     "german": "offiziell",
@@ -3461,7 +3646,8 @@
     "lemma": "mantel",
     "rank": 433,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Mäntel"
   },
   "typical": {
     "german": "typisch",
@@ -3477,7 +3663,8 @@
     "lemma": "hut",
     "rank": 435,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Hüte"
   },
   "classic": {
     "german": "klassisch",
@@ -3493,7 +3680,8 @@
     "lemma": "ring",
     "rank": 437,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Ringe"
   },
   "traditional": {
     "german": "traditionell",
@@ -3509,7 +3697,8 @@
     "lemma": "uhr",
     "rank": 439,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Uhren"
   },
   "digital": {
     "german": "digital",
@@ -3541,7 +3730,8 @@
     "lemma": "spiegel",
     "rank": 443,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Spiegeln"
   },
   "automatic": {
     "german": "automatisch",
@@ -3557,7 +3747,8 @@
     "lemma": "wand",
     "rank": 445,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Wände"
   },
   "global": {
     "german": "global",
@@ -3573,7 +3764,8 @@
     "lemma": "boden",
     "rank": 447,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Böden"
   },
   "wooden": {
     "german": "hölzern",
@@ -3589,7 +3781,8 @@
     "lemma": "dach",
     "rank": 449,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Dächer"
   },
   "lazy": {
     "german": "faul",
@@ -3605,7 +3798,8 @@
     "lemma": "ecke",
     "rank": 451,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Ecken"
   },
   "jealous": {
     "german": "eifersüchtig",
@@ -3621,7 +3815,8 @@
     "lemma": "seite",
     "rank": 453,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Seiten"
   },
   "shy": {
     "german": "schüchtern",
@@ -3637,7 +3832,8 @@
     "lemma": "rand",
     "rank": 455,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ränder"
   },
   "confident": {
     "german": "selbstbewusst",
@@ -3653,7 +3849,8 @@
     "lemma": "zentrum",
     "rank": 457,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Zentren"
   },
   "generous": {
     "german": "großzügig",
@@ -3685,7 +3882,8 @@
     "lemma": "spitze",
     "rank": 461,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Spitzen"
   },
   "loyal": {
     "german": "treu",
@@ -3717,7 +3915,8 @@
     "lemma": "anfang",
     "rank": 465,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Anfänge"
   },
   "deaf": {
     "german": "taub",
@@ -3749,7 +3948,8 @@
     "lemma": "ende",
     "rank": 469,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Enden"
   },
   "awake": {
     "german": "wach",
@@ -3781,7 +3981,8 @@
     "lemma": "geburtstag",
     "rank": 473,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Geburtstage"
   },
   "naked": {
     "german": "nackt",
@@ -3797,7 +3998,8 @@
     "lemma": "party",
     "rank": 475,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Partys"
   },
   "tight": {
     "german": "eng",
@@ -3813,7 +4015,8 @@
     "lemma": "geschenk",
     "rank": 477,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Geschenke"
   },
   "loose": {
     "german": "locker",
@@ -3829,7 +4032,8 @@
     "lemma": "spiel",
     "rank": 479,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Spiele"
   },
   "steep": {
     "german": "steil",
@@ -3861,7 +4065,8 @@
     "lemma": "ball",
     "rank": 483,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Bälle"
   },
   "tiny": {
     "german": "winzig",
@@ -3893,7 +4098,8 @@
     "lemma": "sieg",
     "rank": 487,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Siege"
   },
   "enormous": {
     "german": "gewaltig",
@@ -3941,7 +4147,8 @@
     "lemma": "schmerz",
     "rank": 493,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schmerzen"
   },
   "entire": {
     "german": "gesamt",
@@ -4069,7 +4276,8 @@
     "lemma": "ei",
     "rank": 509,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Eier"
   },
   "own": {
     "german": "eigen",
@@ -4101,7 +4309,8 @@
     "lemma": "salz",
     "rank": 513,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Salze"
   },
   "remote": {
     "german": "entfernt",
@@ -4133,7 +4342,8 @@
     "lemma": "bier",
     "rank": 517,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Biere"
   },
   "technical": {
     "german": "technisch",
@@ -4149,7 +4359,8 @@
     "lemma": "wein",
     "rank": 519,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Weine"
   },
   "corporate": {
     "german": "unternehmerisch",
@@ -4165,7 +4376,8 @@
     "lemma": "tasse",
     "rank": 521,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Tassen"
   },
   "plain": {
     "german": "schlicht",
@@ -4181,7 +4393,8 @@
     "lemma": "flasche",
     "rank": 523,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Flaschen"
   },
   "fluent": {
     "german": "fließend",
@@ -4197,7 +4410,8 @@
     "lemma": "teller",
     "rank": 525,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Tellern"
   },
   "native": {
     "german": "einheimisch",
@@ -4213,7 +4427,8 @@
     "lemma": "messer",
     "rank": 527,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Messern"
   },
   "intermediate": {
     "german": "mittel",
@@ -4229,7 +4444,8 @@
     "lemma": "löffel",
     "rank": 529,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Löffeln"
   },
   "advanced": {
     "german": "fortgeschritten",
@@ -4245,7 +4461,8 @@
     "lemma": "gabel",
     "rank": 531,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Gabeln"
   },
   "suitable": {
     "german": "geeignet",
@@ -4389,7 +4606,8 @@
     "lemma": "raum",
     "rank": 549,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Räume"
   },
   "accessible": {
     "german": "zugänglich",
@@ -4405,7 +4623,8 @@
     "lemma": "gebiet",
     "rank": 551,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gebiete"
   },
   "diverse": {
     "german": "vielfältig",
@@ -4421,7 +4640,8 @@
     "lemma": "region",
     "rank": 553,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Regionen"
   },
   "numerous": {
     "german": "zahlreich",
@@ -4437,7 +4657,8 @@
     "lemma": "dorf",
     "rank": 555,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Dörfer"
   },
   "multiple": {
     "german": "mehrere",
@@ -4453,7 +4674,8 @@
     "lemma": "hauptstadt",
     "rank": 557,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Hauptstädte"
   },
   "scarce": {
     "german": "knapp",
@@ -4469,7 +4691,8 @@
     "lemma": "grenze",
     "rank": 559,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Grenzen"
   },
   "ordinary": {
     "german": "gewöhnlich",
@@ -4517,7 +4740,8 @@
     "lemma": "energie",
     "rank": 565,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Energien"
   },
   "extreme": {
     "german": "extrem",
@@ -4533,7 +4757,8 @@
     "lemma": "wissenschaft",
     "rank": 567,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Wissenschaften"
   },
   "intense": {
     "german": "intensiv",
@@ -4581,7 +4806,8 @@
     "lemma": "universität",
     "rank": 573,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Universitäten"
   },
   "dynamic": {
     "german": "dynamisch",
@@ -4597,7 +4823,8 @@
     "lemma": "klasse",
     "rank": 575,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Klassen"
   },
   "static": {
     "german": "statisch",
@@ -4613,7 +4840,8 @@
     "lemma": "lektion",
     "rank": 577,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Lektionen"
   },
   "stable": {
     "german": "stabil",
@@ -4629,7 +4857,8 @@
     "lemma": "prüfung",
     "rank": 579,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Prüfungen"
   },
   "steady": {
     "german": "stetig",
@@ -4645,7 +4874,8 @@
     "lemma": "test",
     "rank": 581,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Tests"
   },
   "constant": {
     "german": "ständig",
@@ -4661,7 +4891,8 @@
     "lemma": "kurs",
     "rank": 583,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Kurse"
   },
   "consistent": {
     "german": "konsequent",
@@ -4677,7 +4908,8 @@
     "lemma": "studium",
     "rank": 585,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Studien"
   },
   "permanent": {
     "german": "dauerhaft",
@@ -4693,7 +4925,8 @@
     "lemma": "forschung",
     "rank": 587,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Forschungen"
   },
   "temporary": {
     "german": "vorübergehend",
@@ -4709,7 +4942,8 @@
     "lemma": "theorie",
     "rank": 589,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Theorien"
   },
   "brief": {
     "german": "kurz",
@@ -4725,7 +4959,8 @@
     "lemma": "methode",
     "rank": 591,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Methoden"
   },
   "rapid": {
     "german": "rasch",
@@ -4741,7 +4976,8 @@
     "lemma": "beispiel",
     "rank": 593,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Beispiele"
   },
   "instant": {
     "german": "sofortig",
@@ -4757,7 +4993,8 @@
     "lemma": "lösung",
     "rank": 595,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Lösungen"
   },
   "sudden": {
     "german": "plötzlich",
@@ -4773,7 +5010,8 @@
     "lemma": "fehler",
     "rank": 597,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Fehlern"
   },
   "gradual": {
     "german": "allmählich",
@@ -4805,7 +5043,8 @@
     "lemma": "erfolg",
     "rank": 601,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Erfolge"
   },
   "willing": {
     "german": "bereit",
@@ -4821,7 +5060,8 @@
     "lemma": "misserfolg",
     "rank": 603,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Misserfolge"
   },
   "blank": {
     "german": "leer",
@@ -4837,7 +5077,8 @@
     "lemma": "erfahrung",
     "rank": 605,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Erfahrungen"
   },
   "hollow": {
     "german": "hohl",
@@ -4853,7 +5094,8 @@
     "lemma": "erinnerung",
     "rank": 607,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Erinnerungen"
   },
   "genuine": {
     "german": "echt",
@@ -4869,7 +5111,8 @@
     "lemma": "gedanke",
     "rank": 609,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gedanken"
   },
   "authentic": {
     "german": "authentisch",
@@ -4885,7 +5128,8 @@
     "lemma": "gefühl",
     "rank": 611,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Gefühle"
   },
   "artificial": {
     "german": "künstlich",
@@ -4901,7 +5145,8 @@
     "lemma": "emotion",
     "rank": 613,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Emotionen"
   },
   "pure": {
     "german": "rein",
@@ -4917,7 +5162,8 @@
     "lemma": "stimmung",
     "rank": 615,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Stimmungen"
   },
   "former": {
     "german": "ehemalig",
@@ -4933,7 +5179,8 @@
     "lemma": "freude",
     "rank": 617,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Freuden"
   },
   "prior": {
     "german": "vorherig",
@@ -4997,7 +5244,8 @@
     "lemma": "überraschung",
     "rank": 625,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Überraschungen"
   },
   "capable": {
     "german": "fähig",
@@ -5013,7 +5261,8 @@
     "lemma": "geheimnis",
     "rank": 627,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Geheimnisse"
   },
   "qualified": {
     "german": "qualifiziert",
@@ -5029,7 +5278,8 @@
     "lemma": "gefahr",
     "rank": 629,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gefahren"
   },
   "eligible": {
     "german": "berechtigt",
@@ -5045,7 +5295,8 @@
     "lemma": "risiko",
     "rank": 631,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Risiken"
   },
   "appropriate": {
     "german": "angemessen",
@@ -5061,7 +5312,8 @@
     "lemma": "sicherheit",
     "rank": 633,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Sicherheiten"
   },
   "proper": {
     "german": "richtig",
@@ -5077,7 +5329,8 @@
     "lemma": "hilfe",
     "rank": 635,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Hilfen"
   },
   "reasonable": {
     "german": "vernünftig",
@@ -5109,7 +5362,8 @@
     "lemma": "sorge",
     "rank": 639,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Sorgen"
   },
   "wise": {
     "german": "weise",
@@ -5157,7 +5411,8 @@
     "lemma": "wert",
     "rank": 645,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Werte"
   },
   "ridiculous": {
     "german": "lächerlich",
@@ -5173,7 +5428,8 @@
     "lemma": "bedeutung",
     "rank": 647,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bedeutungen"
   },
   "odd": {
     "german": "merkwürdig",
@@ -5189,7 +5445,8 @@
     "lemma": "sinn",
     "rank": 649,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Sinne"
   },
   "unusual": {
     "german": "ungewöhnlich",
@@ -5205,7 +5462,8 @@
     "lemma": "zweck",
     "rank": 651,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Zwecke"
   },
   "unique": {
     "german": "einzigartig",
@@ -5221,7 +5479,8 @@
     "lemma": "wirkung",
     "rank": 653,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Wirkungen"
   },
   "remarkable": {
     "german": "bemerkenswert",
@@ -5237,7 +5496,8 @@
     "lemma": "ursache",
     "rank": 655,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Ursachen"
   },
   "incredible": {
     "german": "unglaublich",
@@ -5253,7 +5513,8 @@
     "lemma": "unterschied",
     "rank": 657,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Unterschiede"
   },
   "gorgeous": {
     "german": "wunderschön",
@@ -5269,7 +5530,8 @@
     "lemma": "beziehung",
     "rank": 659,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Beziehungen"
   },
   "attractive": {
     "german": "attraktiv",
@@ -5285,7 +5547,8 @@
     "lemma": "verbindung",
     "rank": 661,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Verbindungen"
   },
   "cute": {
     "german": "süß",
@@ -5317,7 +5580,8 @@
     "lemma": "gespräch",
     "rank": 665,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Gespräche"
   },
   "harsh": {
     "german": "hart",
@@ -5333,7 +5597,8 @@
     "lemma": "diskussion",
     "rank": 667,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Diskussionen"
   },
   "violent": {
     "german": "gewalttätig",
@@ -5349,7 +5614,8 @@
     "lemma": "argument",
     "rank": 669,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Argumente"
   },
   "aggressive": {
     "german": "aggressiv",
@@ -5365,7 +5631,8 @@
     "lemma": "meinung",
     "rank": 671,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Meinungen"
   },
   "evil": {
     "german": "böse",
@@ -5381,7 +5648,8 @@
     "lemma": "rat",
     "rank": 673,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Räte"
   },
   "greedy": {
     "german": "gierig",
@@ -5397,7 +5665,8 @@
     "lemma": "information",
     "rank": 675,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Informationen"
   },
   "humble": {
     "german": "bescheiden",
@@ -5429,7 +5698,8 @@
     "lemma": "bericht",
     "rank": 679,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Berichte"
   },
   "careful": {
     "german": "vorsichtig",
@@ -5461,7 +5731,8 @@
     "lemma": "text",
     "rank": 683,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Texte"
   },
   "suspicious": {
     "german": "verdächtig",
@@ -5493,7 +5764,8 @@
     "lemma": "liste",
     "rank": 687,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Listen"
   },
   "worried": {
     "german": "besorgt",
@@ -5509,7 +5781,8 @@
     "lemma": "notiz",
     "rank": 689,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Notizen"
   },
   "scared": {
     "german": "verängstigt",
@@ -5541,7 +5814,8 @@
     "lemma": "symbol",
     "rank": 693,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Symbole"
   },
   "stuck": {
     "german": "feststeckend",
@@ -5557,7 +5831,8 @@
     "lemma": "signal",
     "rank": 695,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Signale"
   },
   "upset": {
     "german": "verärgert",
@@ -5573,7 +5848,8 @@
     "lemma": "geräusch",
     "rank": 697,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Geräusche"
   },
   "disappointed": {
     "german": "enttäuscht",
@@ -5621,7 +5897,8 @@
     "lemma": "geschwindigkeit",
     "rank": 703,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Geschwindigkeiten"
   },
   "exhausted": {
     "german": "erschöpft",
@@ -5637,7 +5914,8 @@
     "lemma": "entfernung",
     "rank": 705,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Entfernungen"
   },
   "excited": {
     "german": "aufgeregt",
@@ -5653,7 +5931,8 @@
     "lemma": "größe",
     "rank": 707,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Größen"
   },
   "glad": {
     "german": "froh",
@@ -5669,7 +5948,8 @@
     "lemma": "gewicht",
     "rank": 709,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Gewichte"
   },
   "pleased": {
     "german": "zufrieden",
@@ -5685,7 +5965,8 @@
     "lemma": "höhe",
     "rank": 711,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Höhen"
   },
   "satisfied": {
     "german": "zufrieden",
@@ -5701,7 +5982,8 @@
     "lemma": "länge",
     "rank": 713,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Längen"
   },
   "content": {
     "german": "zufrieden",
@@ -5717,7 +5999,8 @@
     "lemma": "form",
     "rank": 715,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Formen"
   },
   "sane": {
     "german": "vernünftig",
@@ -5733,7 +6016,8 @@
     "lemma": "linie",
     "rank": 717,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Linien"
   },
   "insane": {
     "german": "wahnsinnig",
@@ -5749,7 +6033,8 @@
     "lemma": "kreis",
     "rank": 719,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Kreise"
   },
   "obvious": {
     "german": "offensichtlich",
@@ -5765,7 +6050,8 @@
     "lemma": "quadrat",
     "rank": 721,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Quadrate"
   },
   "apparent": {
     "german": "offenbar",
@@ -5781,7 +6067,8 @@
     "lemma": "stück",
     "rank": 723,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Stücke"
   },
   "likely": {
     "german": "wahrscheinlich",
@@ -5797,7 +6084,8 @@
     "lemma": "paar",
     "rank": 725,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Paare"
   },
   "unlikely": {
     "german": "unwahrscheinlich",
@@ -5813,7 +6101,8 @@
     "lemma": "menge",
     "rank": 727,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Mengen"
   },
   "certain": {
     "german": "bestimmt",
@@ -5845,7 +6134,8 @@
     "lemma": "qualität",
     "rank": 731,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Qualitäten"
   },
   "worth": {
     "german": "wert",
@@ -5861,7 +6151,8 @@
     "lemma": "zustand",
     "rank": 733,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zustände"
   },
   "able": {
     "german": "fähig",
@@ -5877,7 +6168,8 @@
     "lemma": "situation",
     "rank": 735,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Situationen"
   },
   "unable": {
     "german": "unfähig",
@@ -5893,7 +6185,8 @@
     "lemma": "bedingung",
     "rank": 737,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bedingungen"
   },
   "aware": {
     "german": "bewusst",
@@ -5909,7 +6202,8 @@
     "lemma": "ereignis",
     "rank": 739,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ereignisse"
   },
   "familiar": {
     "german": "vertraut",
@@ -5925,7 +6219,8 @@
     "lemma": "handlung",
     "rank": 741,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Handlungen"
   },
   "used": {
     "german": "gewohnt",
@@ -5941,7 +6236,8 @@
     "lemma": "aktivität",
     "rank": 743,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Aktivitäten"
   },
   "project": {
     "german": "Projekt",
@@ -5949,7 +6245,8 @@
     "lemma": "projekt",
     "rank": 744,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Projekte"
   },
   "fine": {
     "german": "gut",
@@ -5965,7 +6262,8 @@
     "lemma": "aufgabe",
     "rank": 746,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Aufgaben"
   },
   "okay": {
     "german": "okay",
@@ -5981,7 +6279,8 @@
     "lemma": "mühe",
     "rank": 748,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Mühen"
   },
   "ok": {
     "german": "ok",
@@ -5997,7 +6296,8 @@
     "lemma": "fortschritt",
     "rank": 750,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Fortschritte"
   },
   "development": {
     "german": "Entwicklung",
@@ -6005,7 +6305,8 @@
     "lemma": "entwicklung",
     "rank": 751,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Entwicklungen"
   },
   "super": {
     "german": "super",
@@ -6053,7 +6354,8 @@
     "lemma": "industrie",
     "rank": 757,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Industrien"
   },
   "product": {
     "german": "Produkt",
@@ -6061,7 +6363,8 @@
     "lemma": "produkt",
     "rank": 758,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Produkte"
   },
   "close": {
     "german": "nah",
@@ -6077,7 +6380,8 @@
     "lemma": "dienst",
     "rank": 760,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Dienste"
   },
   "near": {
     "german": "nah",
@@ -6093,7 +6397,8 @@
     "lemma": "vertrag",
     "rank": 762,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Verträge"
   },
   "far": {
     "german": "weit",
@@ -6109,7 +6414,8 @@
     "lemma": "konto",
     "rank": 764,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Konten"
   },
   "left": {
     "german": "links",
@@ -6125,7 +6431,8 @@
     "lemma": "rechnung",
     "rank": 766,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Rechnungen"
   },
   "tax": {
     "german": "Steuer",
@@ -6133,7 +6440,8 @@
     "lemma": "steuer",
     "rank": 767,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Steuern"
   },
   "salary": {
     "german": "Gehalt",
@@ -6141,7 +6449,8 @@
     "lemma": "gehalt",
     "rank": 768,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gehälter"
   },
   "career": {
     "german": "Karriere",
@@ -6149,7 +6458,8 @@
     "lemma": "karriere",
     "rank": 769,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Karrieren"
   },
   "front": {
     "german": "vordere",
@@ -6181,7 +6491,8 @@
     "lemma": "technologie",
     "rank": 773,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Technologien"
   },
   "inner": {
     "german": "innere",
@@ -6197,7 +6508,8 @@
     "lemma": "maschine",
     "rank": 775,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Maschinen"
   },
   "outer": {
     "german": "äußere",
@@ -6213,7 +6525,8 @@
     "lemma": "motor",
     "rank": 777,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Motoren"
   },
   "upper": {
     "german": "obere",
@@ -6229,7 +6542,8 @@
     "lemma": "werkzeug",
     "rank": 779,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Werkzeuge"
   },
   "lower": {
     "german": "untere",
@@ -6245,7 +6559,8 @@
     "lemma": "waffe",
     "rank": 781,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Waffen"
   },
   "camera": {
     "german": "Kamera",
@@ -6269,7 +6584,8 @@
     "lemma": "radio",
     "rank": 784,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Radios"
   },
   "television": {
     "german": "Fernseher",
@@ -6293,7 +6609,8 @@
     "lemma": "video",
     "rank": 787,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Videos"
   },
   "channel": {
     "german": "Kanal",
@@ -6301,7 +6618,8 @@
     "lemma": "kanal",
     "rank": 788,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Kanäle"
   },
   "network": {
     "german": "Netzwerk",
@@ -6309,7 +6627,8 @@
     "lemma": "netzwerk",
     "rank": 789,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Netzwerke"
   },
   "program": {
     "german": "Programm",
@@ -6317,7 +6636,8 @@
     "lemma": "programm",
     "rank": 790,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Programme"
   },
   "data": {
     "german": "Daten",
@@ -6333,7 +6653,8 @@
     "lemma": "datei",
     "rank": 792,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Dateien"
   },
   "code": {
     "german": "Code",
@@ -6341,7 +6662,8 @@
     "lemma": "code",
     "rank": 793,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Codes"
   },
   "model": {
     "german": "Modell",
@@ -6349,7 +6671,8 @@
     "lemma": "modell",
     "rank": 794,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Modelle"
   },
   "design": {
     "german": "Design",
@@ -6357,7 +6680,8 @@
     "lemma": "design",
     "rank": 795,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Designs"
   },
   "style": {
     "german": "Stil",
@@ -6365,7 +6689,8 @@
     "lemma": "stil",
     "rank": 796,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Stile"
   },
   "culture": {
     "german": "Kultur",
@@ -6373,7 +6698,8 @@
     "lemma": "kultur",
     "rank": 797,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Kulturen"
   },
   "society": {
     "german": "Gesellschaft",
@@ -6381,7 +6707,8 @@
     "lemma": "gesellschaft",
     "rank": 798,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gesellschaften"
   },
   "community": {
     "german": "Gemeinschaft",
@@ -6389,7 +6716,8 @@
     "lemma": "gemeinschaft",
     "rank": 799,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gemeinschaften"
   },
   "history": {
     "german": "Geschichte",
@@ -6421,7 +6749,8 @@
     "lemma": "gericht",
     "rank": 803,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gerichte"
   },
   "crime": {
     "german": "Verbrechen",
@@ -6437,7 +6766,8 @@
     "lemma": "gefängnis",
     "rank": 805,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gefängnisse"
   },
   "army": {
     "german": "Armee",
@@ -6445,7 +6775,8 @@
     "lemma": "armee",
     "rank": 806,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Armeen"
   },
   "soldier": {
     "german": "Soldat",
@@ -6453,7 +6784,8 @@
     "lemma": "soldat",
     "rank": 807,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Soldaten"
   },
   "captain": {
     "german": "Kapitän",
@@ -6461,7 +6793,8 @@
     "lemma": "kapitän",
     "rank": 808,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Kapitäne"
   },
   "leader": {
     "german": "Anführer",
@@ -6477,7 +6810,8 @@
     "lemma": "mitglied",
     "rank": 810,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Mitglieder"
   },
   "citizen": {
     "german": "Bürger",
@@ -6485,7 +6819,8 @@
     "lemma": "bürger",
     "rank": 811,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bürgerin"
   },
   "artist": {
     "german": "Künstler",
@@ -6493,7 +6828,8 @@
     "lemma": "künstler",
     "rank": 812,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Künstlerin"
   },
   "writer": {
     "german": "Schriftsteller",
@@ -6509,7 +6845,8 @@
     "lemma": "schauspieler",
     "rank": 814,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schauspielerin"
   },
   "singer": {
     "german": "Sänger",
@@ -6517,7 +6854,8 @@
     "lemma": "sänger",
     "rank": 815,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Sängerin"
   },
   "player": {
     "german": "Spieler",
@@ -6525,7 +6863,8 @@
     "lemma": "spieler",
     "rank": 816,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Spielerin"
   },
   "driver": {
     "german": "Fahrer",
@@ -6533,7 +6872,8 @@
     "lemma": "fahrer",
     "rank": 817,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Fahrerin"
   },
   "worker": {
     "german": "Arbeiter",
@@ -6541,7 +6881,8 @@
     "lemma": "arbeiter",
     "rank": 818,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Arbeiterin"
   },
   "manager": {
     "german": "Manager",
@@ -6557,7 +6898,8 @@
     "lemma": "anwalt",
     "rank": 820,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Anwälte"
   },
   "scientist": {
     "german": "Wissenschaftler",
@@ -6573,7 +6915,8 @@
     "lemma": "ingenieur",
     "rank": 822,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Ingenieure"
   },
   "chef": {
     "german": "Koch",
@@ -6581,7 +6924,8 @@
     "lemma": "koch",
     "rank": 823,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Köche"
   },
   "nurse": {
     "german": "Krankenschwester",
@@ -6597,7 +6941,8 @@
     "lemma": "patient",
     "rank": 825,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Patienten"
   },
   "victim": {
     "german": "Opfer",
@@ -6613,7 +6958,8 @@
     "lemma": "zeuge",
     "rank": 827,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Zeugen"
   },
   "stranger": {
     "german": "Fremde",
@@ -6621,7 +6967,8 @@
     "lemma": "fremde",
     "rank": 828,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Fremden"
   },
   "couple": {
     "german": "Paar",
@@ -6637,7 +6984,8 @@
     "lemma": "hochzeit",
     "rank": 830,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Hochzeiten"
   },
   "marriage": {
     "german": "Ehe",
@@ -6645,7 +6993,8 @@
     "lemma": "ehe",
     "rank": 831,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ehen"
   },
   "death": {
     "german": "Tod",
@@ -6661,7 +7010,8 @@
     "lemma": "geburt",
     "rank": 833,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Geburten"
   },
   "childhood": {
     "german": "Kindheit",
@@ -6685,7 +7035,8 @@
     "lemma": "jahrhundert",
     "rank": 836,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Jahrhunderte"
   },
   "decade": {
     "german": "Jahrzehnt",
@@ -6693,7 +7044,8 @@
     "lemma": "jahrzehnt",
     "rank": 837,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Jahrzehnte"
   },
   "season": {
     "german": "Jahreszeit",
@@ -6701,7 +7053,8 @@
     "lemma": "jahreszeit",
     "rank": 838,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Jahreszeiten"
   },
   "weekend": {
     "german": "Wochenende",
@@ -6709,7 +7062,8 @@
     "lemma": "wochenende",
     "rank": 839,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Wochenenden"
   },
   "holiday": {
     "german": "Feiertag",
@@ -6717,7 +7071,8 @@
     "lemma": "feiertag",
     "rank": 840,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Feiertage"
   },
   "schedule": {
     "german": "Zeitplan",
@@ -6725,7 +7080,8 @@
     "lemma": "zeitplan",
     "rank": 841,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zeitpläne"
   },
   "appointment": {
     "german": "Termin",
@@ -6733,7 +7089,8 @@
     "lemma": "termin",
     "rank": 842,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Termine"
   },
   "deadline": {
     "german": "Frist",
@@ -6741,7 +7098,8 @@
     "lemma": "frist",
     "rank": 843,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Fristen"
   },
   "habit": {
     "german": "Gewohnheit",
@@ -6749,7 +7107,8 @@
     "lemma": "gewohnheit",
     "rank": 844,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gewohnheiten"
   },
   "tradition": {
     "german": "Tradition",
@@ -6757,7 +7116,8 @@
     "lemma": "tradition",
     "rank": 845,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Traditionen"
   },
   "religion": {
     "german": "Religion",
@@ -6765,7 +7125,8 @@
     "lemma": "religion",
     "rank": 846,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Religionen"
   },
   "god": {
     "german": "Gott",
@@ -6773,7 +7134,8 @@
     "lemma": "gott",
     "rank": 847,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Götter"
   },
   "soul": {
     "german": "Seele",
@@ -6781,7 +7143,8 @@
     "lemma": "seele",
     "rank": 848,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Seelen"
   },
   "angel": {
     "german": "Engel",
@@ -6829,7 +7192,8 @@
     "lemma": "schloss",
     "rank": 854,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schlösser"
   },
   "palace": {
     "german": "Palast",
@@ -6837,7 +7201,8 @@
     "lemma": "palast",
     "rank": 855,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Paläste"
   },
   "tower": {
     "german": "Turm",
@@ -6845,7 +7210,8 @@
     "lemma": "turm",
     "rank": 856,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Türme"
   },
   "museum": {
     "german": "Museum",
@@ -6853,7 +7219,8 @@
     "lemma": "museum",
     "rank": 857,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Museen"
   },
   "library": {
     "german": "Bibliothek",
@@ -6861,7 +7228,8 @@
     "lemma": "bibliothek",
     "rank": 858,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Bibliotheken"
   },
   "theater": {
     "german": "Theater",
@@ -6877,7 +7245,8 @@
     "lemma": "kino",
     "rank": 860,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Kinos"
   },
   "stage": {
     "german": "Bühne",
@@ -6885,7 +7254,8 @@
     "lemma": "bühne",
     "rank": 861,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bühnen"
   },
   "concert": {
     "german": "Konzert",
@@ -6893,7 +7263,8 @@
     "lemma": "konzert",
     "rank": 862,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Konzerte"
   },
   "crowd": {
     "german": "Menge",
@@ -6917,7 +7288,8 @@
     "lemma": "fan",
     "rank": 865,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Fans"
   },
   "planet": {
     "german": "Planet",
@@ -6925,7 +7297,8 @@
     "lemma": "planet",
     "rank": 866,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Planeten"
   },
   "universe": {
     "german": "Universum",
@@ -6941,7 +7314,8 @@
     "lemma": "galaxie",
     "rank": 868,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Galaxien"
   },
   "ocean": {
     "german": "Ozean",
@@ -6949,7 +7323,8 @@
     "lemma": "ozean",
     "rank": 869,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Ozeane"
   },
   "beach": {
     "german": "Strand",
@@ -6957,7 +7332,8 @@
     "lemma": "strand",
     "rank": 870,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Strände"
   },
   "coast": {
     "german": "Küste",
@@ -6965,7 +7341,8 @@
     "lemma": "küste",
     "rank": 871,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Küsten"
   },
   "wave": {
     "german": "Welle",
@@ -6973,7 +7350,8 @@
     "lemma": "welle",
     "rank": 872,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Wellen"
   },
   "storm": {
     "german": "Sturm",
@@ -6981,7 +7359,8 @@
     "lemma": "sturm",
     "rank": 873,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Stürme"
   },
   "cloud": {
     "german": "Wolke",
@@ -6989,7 +7368,8 @@
     "lemma": "wolke",
     "rank": 874,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Wolken"
   },
   "ice": {
     "german": "Eis",
@@ -7021,7 +7401,8 @@
     "lemma": "temperatur",
     "rank": 878,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Temperaturen"
   },
   "degree": {
     "german": "Grad",
@@ -7061,7 +7442,8 @@
     "lemma": "gras",
     "rank": 883,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Gräser"
   },
   "leaf": {
     "german": "Blatt",
@@ -7069,7 +7451,8 @@
     "lemma": "blatt",
     "rank": 884,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Blätter"
   },
   "root": {
     "german": "Wurzel",
@@ -7077,7 +7460,8 @@
     "lemma": "wurzel",
     "rank": 885,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Wurzeln"
   },
   "seed": {
     "german": "Samen",
@@ -7109,7 +7493,8 @@
     "lemma": "kartoffel",
     "rank": 889,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Kartoffeln"
   },
   "tomato": {
     "german": "Tomate",
@@ -7117,7 +7502,8 @@
     "lemma": "tomate",
     "rank": 890,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Tomaten"
   },
   "onion": {
     "german": "Zwiebel",
@@ -7125,7 +7511,8 @@
     "lemma": "zwiebel",
     "rank": 891,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Zwiebeln"
   },
   "salad": {
     "german": "Salat",
@@ -7133,7 +7520,8 @@
     "lemma": "salat",
     "rank": 892,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Salate"
   },
   "soup": {
     "german": "Suppe",
@@ -7141,7 +7529,8 @@
     "lemma": "suppe",
     "rank": 893,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Suppen"
   },
   "rice": {
     "german": "Reis",
@@ -7165,7 +7554,8 @@
     "lemma": "öl",
     "rank": 896,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Öle"
   },
   "honey": {
     "german": "Honig",
@@ -7189,7 +7579,8 @@
     "lemma": "getränk",
     "rank": 899,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Getränke"
   },
   "juice": {
     "german": "Saft",
@@ -7197,7 +7588,8 @@
     "lemma": "saft",
     "rank": 900,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Säfte"
   },
   "meal": {
     "german": "Mahlzeit",
@@ -7205,7 +7597,8 @@
     "lemma": "mahlzeit",
     "rank": 901,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Mahlzeiten"
   },
   "taste": {
     "german": "Geschmack",
@@ -7213,7 +7606,8 @@
     "lemma": "geschmack",
     "rank": 902,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Geschmäcker"
   },
   "smell": {
     "german": "Geruch",
@@ -7221,7 +7615,8 @@
     "lemma": "geruch",
     "rank": 903,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gerüche"
   },
   "hunger": {
     "german": "Hunger",
@@ -7245,7 +7640,8 @@
     "lemma": "diät",
     "rank": 906,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Diäten"
   },
   "recipe": {
     "german": "Rezept",
@@ -7253,7 +7649,8 @@
     "lemma": "rezept",
     "rank": 907,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Rezepte"
   },
   "brain": {
     "german": "Gehirn",
@@ -7261,7 +7658,8 @@
     "lemma": "gehirn",
     "rank": 908,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gehirne"
   },
   "bone": {
     "german": "Knochen",
@@ -7277,7 +7675,8 @@
     "lemma": "haut",
     "rank": 910,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Häute"
   },
   "muscle": {
     "german": "Muskel",
@@ -7285,7 +7684,8 @@
     "lemma": "muskel",
     "rank": 911,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Muskeln"
   },
   "finger": {
     "german": "Finger",
@@ -7301,7 +7701,8 @@
     "lemma": "schulter",
     "rank": 913,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schultern"
   },
   "back": {
     "german": "Rücken",
@@ -7317,7 +7718,8 @@
     "lemma": "brust",
     "rank": 915,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Brüste"
   },
   "stomach": {
     "german": "Bauch",
@@ -7325,7 +7727,8 @@
     "lemma": "bauch",
     "rank": 916,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Bäuche"
   },
   "neck": {
     "german": "Hals",
@@ -7333,7 +7736,8 @@
     "lemma": "hals",
     "rank": 917,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Hälse"
   },
   "knee": {
     "german": "Knie",
@@ -7349,7 +7753,8 @@
     "lemma": "zahn",
     "rank": 919,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Zähne"
   },
   "lip": {
     "german": "Lippe",
@@ -7357,7 +7762,8 @@
     "lemma": "lippe",
     "rank": 920,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Lippen"
   },
   "tongue": {
     "german": "Zunge",
@@ -7365,7 +7771,8 @@
     "lemma": "zunge",
     "rank": 921,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zungen"
   },
   "breath": {
     "german": "Atem",
@@ -7381,7 +7788,8 @@
     "lemma": "träne",
     "rank": 923,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Tränen"
   },
   "smile": {
     "german": "Lächeln",
@@ -7405,7 +7813,8 @@
     "lemma": "kuss",
     "rank": 926,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Küsse"
   },
   "hug": {
     "german": "Umarmung",
@@ -7413,7 +7822,8 @@
     "lemma": "umarmung",
     "rank": 927,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Umarmungen"
   },
   "disease": {
     "german": "Krankheit",
@@ -7421,7 +7831,8 @@
     "lemma": "krankheit",
     "rank": 928,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Krankheiten"
   },
   "fever": {
     "german": "Fieber",
@@ -7437,7 +7848,8 @@
     "lemma": "verletzung",
     "rank": 930,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Verletzungen"
   },
   "accident": {
     "german": "Unfall",
@@ -7445,7 +7857,8 @@
     "lemma": "unfall",
     "rank": 931,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Unfälle"
   },
   "emergency": {
     "german": "Notfall",
@@ -7453,7 +7866,8 @@
     "lemma": "notfall",
     "rank": 932,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Notfälle"
   },
   "ambulance": {
     "german": "Krankenwagen",
@@ -7469,7 +7883,8 @@
     "lemma": "apotheke",
     "rank": 934,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Apotheken"
   },
   "pill": {
     "german": "Tablette",
@@ -7477,7 +7892,8 @@
     "lemma": "tablette",
     "rank": 935,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Tabletten"
   },
   "box": {
     "german": "Kiste",
@@ -7485,7 +7901,8 @@
     "lemma": "kiste",
     "rank": 936,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Kisten"
   },
   "card": {
     "german": "Karte",
@@ -7493,7 +7910,8 @@
     "lemma": "karte",
     "rank": 937,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Karten"
   },
   "map": {
     "german": "Karte",
@@ -7509,7 +7927,8 @@
     "lemma": "flagge",
     "rank": 939,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Flaggen"
   },
   "coin": {
     "german": "Münze",
@@ -7517,7 +7936,8 @@
     "lemma": "münze",
     "rank": 940,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Münzen"
   },
   "wallet": {
     "german": "Geldbörse",
@@ -7525,7 +7945,8 @@
     "lemma": "geldbörse",
     "rank": 941,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Geldbörsen"
   },
   "pocket": {
     "german": "Tasche",
@@ -7541,7 +7962,8 @@
     "lemma": "stift",
     "rank": 943,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Stifte"
   },
   "pencil": {
     "german": "Bleistift",
@@ -7549,7 +7971,8 @@
     "lemma": "bleistift",
     "rank": 944,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Bleistifte"
   },
   "desk": {
     "german": "Schreibtisch",
@@ -7557,7 +7980,8 @@
     "lemma": "schreibtisch",
     "rank": 945,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Schreibtische"
   },
   "shelf": {
     "german": "Regal",
@@ -7565,7 +7989,8 @@
     "lemma": "regal",
     "rank": 946,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Regale"
   },
   "lamp": {
     "german": "Lampe",
@@ -7573,7 +7998,8 @@
     "lemma": "lampe",
     "rank": 947,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Lampen"
   },
   "carpet": {
     "german": "Teppich",
@@ -7581,7 +8007,8 @@
     "lemma": "teppich",
     "rank": 948,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Teppiche"
   },
   "curtain": {
     "german": "Vorhang",
@@ -7589,7 +8016,8 @@
     "lemma": "vorhang",
     "rank": 949,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Vorhänge"
   },
   "pillow": {
     "german": "Kissen",
@@ -7605,7 +8033,8 @@
     "lemma": "decke",
     "rank": 951,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Decken"
   },
   "towel": {
     "german": "Handtuch",
@@ -7613,7 +8042,8 @@
     "lemma": "handtuch",
     "rank": 952,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Handtücher"
   },
   "soap": {
     "german": "Seife",
@@ -7621,7 +8051,8 @@
     "lemma": "seife",
     "rank": 953,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Seifen"
   },
   "brush": {
     "german": "Bürste",
@@ -7629,7 +8060,8 @@
     "lemma": "bürste",
     "rank": 954,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Bürsten"
   },
   "comb": {
     "german": "Kamm",
@@ -7637,7 +8069,8 @@
     "lemma": "kamm",
     "rank": 955,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Kämme"
   },
   "wheel": {
     "german": "Rad",
@@ -7645,7 +8078,8 @@
     "lemma": "rad",
     "rank": 956,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Räder"
   },
   "tire": {
     "german": "Reifen",
@@ -7661,7 +8095,8 @@
     "lemma": "sitz",
     "rank": 958,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Sitze"
   },
   "belt": {
     "german": "Gürtel",
@@ -7677,7 +8112,8 @@
     "lemma": "knopf",
     "rank": 960,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Knöpfe"
   },
   "rope": {
     "german": "Seil",
@@ -7685,7 +8121,8 @@
     "lemma": "seil",
     "rank": 961,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Seile"
   },
   "chain": {
     "german": "Kette",
@@ -7693,7 +8130,8 @@
     "lemma": "kette",
     "rank": 962,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ketten"
   },
   "lock": {
     "german": "Schloss",
@@ -7709,7 +8147,8 @@
     "lemma": "glocke",
     "rank": 964,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Glocken"
   },
   "candle": {
     "german": "Kerze",
@@ -7717,7 +8156,8 @@
     "lemma": "kerze",
     "rank": 965,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Kerzen"
   },
   "match": {
     "german": "Streichholz",
@@ -7725,7 +8165,8 @@
     "lemma": "streichholz",
     "rank": 966,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Streichhölzer"
   },
   "battery": {
     "german": "Batterie",
@@ -7733,7 +8174,8 @@
     "lemma": "batterie",
     "rank": 967,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Batterien"
   },
   "cable": {
     "german": "Kabel",
@@ -7765,7 +8207,8 @@
     "lemma": "aufzug",
     "rank": 971,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Aufzüge"
   },
   "stairs": {
     "german": "Treppe",
@@ -7773,7 +8216,8 @@
     "lemma": "treppe",
     "rank": 972,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Treppen"
   },
   "hall": {
     "german": "Flur",
@@ -7781,7 +8225,8 @@
     "lemma": "flur",
     "rank": 973,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Flure"
   },
   "entrance": {
     "german": "Eingang",
@@ -7789,7 +8234,8 @@
     "lemma": "eingang",
     "rank": 974,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Eingänge"
   },
   "exit": {
     "german": "Ausgang",
@@ -7797,7 +8243,8 @@
     "lemma": "ausgang",
     "rank": 975,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Ausgänge"
   },
   "gate": {
     "german": "Tor",
@@ -7805,7 +8252,8 @@
     "lemma": "tor",
     "rank": 976,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Tore"
   },
   "fence": {
     "german": "Zaun",
@@ -7813,7 +8261,8 @@
     "lemma": "zaun",
     "rank": 977,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zäune"
   },
   "yard": {
     "german": "Hof",
@@ -7821,7 +8270,8 @@
     "lemma": "hof",
     "rank": 978,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Höfe"
   },
   "garage": {
     "german": "Garage",
@@ -7829,7 +8279,8 @@
     "lemma": "garage",
     "rank": 979,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Garagen"
   },
   "basement": {
     "german": "Keller",
@@ -7853,7 +8304,8 @@
     "lemma": "balkon",
     "rank": 982,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Balkone"
   },
   "apartment": {
     "german": "Wohnung",
@@ -7861,7 +8313,8 @@
     "lemma": "wohnung",
     "rank": 983,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Wohnungen"
   },
   "rent": {
     "german": "Miete",
@@ -7869,7 +8322,8 @@
     "lemma": "miete",
     "rank": 984,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Mieten"
   },
   "owner": {
     "german": "Besitzer",
@@ -7877,7 +8331,8 @@
     "lemma": "besitzer",
     "rank": 985,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Besitzerin"
   },
   "address": {
     "german": "Adresse",
@@ -7885,7 +8340,8 @@
     "lemma": "adresse",
     "rank": 986,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Adressen"
   },
   "mail": {
     "german": "Post",
@@ -7901,7 +8357,8 @@
     "lemma": "paket",
     "rank": 988,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Pakete"
   },
   "stamp": {
     "german": "Briefmarke",
@@ -7909,7 +8366,8 @@
     "lemma": "briefmarke",
     "rank": 989,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Briefmarken"
   },
   "traffic": {
     "german": "Verkehr",
@@ -7933,7 +8391,8 @@
     "lemma": "autobahn",
     "rank": 992,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Autobahnen"
   },
   "path": {
     "german": "Pfad",
@@ -7941,7 +8400,8 @@
     "lemma": "pfad",
     "rank": 993,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Pfade"
   },
   "direction": {
     "german": "Richtung",
@@ -7949,7 +8409,8 @@
     "lemma": "richtung",
     "rank": 994,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Richtungen"
   },
   "turn": {
     "german": "Kurve",
@@ -7957,7 +8418,8 @@
     "lemma": "kurve",
     "rank": 995,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Kurven"
   },
   "flight": {
     "german": "Flug",
@@ -7965,7 +8427,8 @@
     "lemma": "flug",
     "rank": 996,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Flüge"
   },
   "pilot": {
     "german": "Pilot",
@@ -7973,7 +8436,8 @@
     "lemma": "pilot",
     "rank": 997,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Piloten"
   },
   "passenger": {
     "german": "Passagier",
@@ -7981,7 +8445,8 @@
     "lemma": "passagier",
     "rank": 998,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Passagiere"
   },
   "suitcase": {
     "german": "Koffer",
@@ -7997,7 +8462,8 @@
     "lemma": "reisepass",
     "rank": 1000,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Reisepässe"
   },
   "tourist": {
     "german": "Tourist",
@@ -8005,7 +8471,8 @@
     "lemma": "tourist",
     "rank": 1001,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Touristen"
   },
   "guide": {
     "german": "Führer",
@@ -8029,7 +8496,8 @@
     "lemma": "entdeckung",
     "rank": 1004,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Entdeckungen"
   },
   "invention": {
     "german": "Erfindung",
@@ -8037,7 +8505,8 @@
     "lemma": "erfindung",
     "rank": 1005,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Erfindungen"
   },
   "experiment": {
     "german": "Experiment",
@@ -8045,7 +8514,8 @@
     "lemma": "experiment",
     "rank": 1006,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Experimente"
   },
   "evidence": {
     "german": "Beweis",
@@ -8053,7 +8523,8 @@
     "lemma": "beweis",
     "rank": 1007,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Beweise"
   },
   "proof": {
     "german": "Beweis",
@@ -8069,7 +8540,8 @@
     "lemma": "hinweis",
     "rank": 1009,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Hinweise"
   },
   "mystery": {
     "german": "Rätsel",
@@ -8093,7 +8565,8 @@
     "lemma": "falle",
     "rank": 1012,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Fallen"
   },
   "escape": {
     "german": "Flucht",
@@ -8109,7 +8582,8 @@
     "lemma": "mission",
     "rank": 1014,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Missionen"
   },
   "target": {
     "german": "Ziel",
@@ -8125,7 +8599,8 @@
     "lemma": "strategie",
     "rank": 1016,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Strategien"
   },
   "battle": {
     "german": "Schlacht",
@@ -8133,7 +8608,8 @@
     "lemma": "schlacht",
     "rank": 1017,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schlachten"
   },
   "fight": {
     "german": "Kampf",
@@ -8141,7 +8617,8 @@
     "lemma": "kampf",
     "rank": 1018,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Kämpfe"
   },
   "attack": {
     "german": "Angriff",
@@ -8149,7 +8626,8 @@
     "lemma": "angriff",
     "rank": 1019,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Angriffe"
   },
   "defense": {
     "german": "Verteidigung",
@@ -8165,7 +8643,8 @@
     "lemma": "schild",
     "rank": 1021,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schilde"
   },
   "sword": {
     "german": "Schwert",
@@ -8173,7 +8652,8 @@
     "lemma": "schwert",
     "rank": 1022,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schwerter"
   },
   "gun": {
     "german": "Pistole",
@@ -8181,7 +8661,8 @@
     "lemma": "pistole",
     "rank": 1023,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Pistolen"
   },
   "bullet": {
     "german": "Kugel",
@@ -8189,7 +8670,8 @@
     "lemma": "kugel",
     "rank": 1024,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Kugeln"
   },
   "bomb": {
     "german": "Bombe",
@@ -8197,7 +8679,8 @@
     "lemma": "bombe",
     "rank": 1025,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bomben"
   },
   "explosion": {
     "german": "Explosion",
@@ -8205,7 +8688,8 @@
     "lemma": "explosion",
     "rank": 1026,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Explosionen"
   },
   "damage": {
     "german": "Schaden",
@@ -8213,7 +8697,8 @@
     "lemma": "schaden",
     "rank": 1027,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schäden"
   },
   "loss": {
     "german": "Verlust",
@@ -8221,7 +8706,8 @@
     "lemma": "verlust",
     "rank": 1028,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Verluste"
   },
   "profit": {
     "german": "Gewinn",
@@ -8229,7 +8715,8 @@
     "lemma": "gewinn",
     "rank": 1029,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gewinne"
   },
   "benefit": {
     "german": "Vorteil",
@@ -8237,7 +8724,8 @@
     "lemma": "vorteil",
     "rank": 1030,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Vorteile"
   },
   "advantage": {
     "german": "Vorteil",
@@ -8253,7 +8741,8 @@
     "lemma": "nachteil",
     "rank": 1032,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Nachteile"
   },
   "opportunity": {
     "german": "Gelegenheit",
@@ -8261,7 +8750,8 @@
     "lemma": "gelegenheit",
     "rank": 1033,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gelegenheiten"
   },
   "challenge": {
     "german": "Herausforderung",
@@ -8269,7 +8759,8 @@
     "lemma": "herausforderung",
     "rank": 1034,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Herausforderungen"
   },
   "responsibility": {
     "german": "Verantwortung",
@@ -8285,7 +8776,8 @@
     "lemma": "pflicht",
     "rank": 1036,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Pflichten"
   },
   "permission": {
     "german": "Erlaubnis",
@@ -8309,7 +8801,8 @@
     "lemma": "vereinbarung",
     "rank": 1039,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Vereinbarungen"
   },
   "offer": {
     "german": "Angebot",
@@ -8317,7 +8810,8 @@
     "lemma": "angebot",
     "rank": 1040,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Angebote"
   },
   "request": {
     "german": "Bitte",
@@ -8325,7 +8819,8 @@
     "lemma": "bitte",
     "rank": 1041,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Bitten"
   },
   "demand": {
     "german": "Forderung",
@@ -8333,7 +8828,8 @@
     "lemma": "forderung",
     "rank": 1042,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Forderungen"
   },
   "order": {
     "german": "Befehl",
@@ -8341,7 +8837,8 @@
     "lemma": "befehl",
     "rank": 1043,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Befehle"
   },
   "command": {
     "german": "Befehl",
@@ -8357,7 +8854,8 @@
     "lemma": "warnung",
     "rank": 1045,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Warnungen"
   },
   "threat": {
     "german": "Drohung",
@@ -8365,7 +8863,8 @@
     "lemma": "drohung",
     "rank": 1046,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Drohungen"
   },
   "joke": {
     "german": "Witz",
@@ -8373,7 +8872,8 @@
     "lemma": "witz",
     "rank": 1047,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Witze"
   },
   "speech": {
     "german": "Rede",
@@ -8381,7 +8881,8 @@
     "lemma": "rede",
     "rank": 1048,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Reden"
   },
   "lecture": {
     "german": "Vorlesung",
@@ -8389,7 +8890,8 @@
     "lemma": "vorlesung",
     "rank": 1049,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Vorlesungen"
   },
   "topic": {
     "german": "Thema",
@@ -8397,7 +8899,8 @@
     "lemma": "thema",
     "rank": 1050,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Themen"
   },
   "subject": {
     "german": "Fach",
@@ -8405,7 +8908,8 @@
     "lemma": "fach",
     "rank": 1051,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Fächer"
   },
   "chapter": {
     "german": "Kapitel",
@@ -8421,7 +8925,8 @@
     "lemma": "autor",
     "rank": 1053,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Autoren"
   },
   "poem": {
     "german": "Gedicht",
@@ -8429,7 +8934,8 @@
     "lemma": "gedicht",
     "rank": 1054,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gedichte"
   },
   "novel": {
     "german": "Roman",
@@ -8437,7 +8943,8 @@
     "lemma": "roman",
     "rank": 1055,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Romane"
   },
   "character": {
     "german": "Charakter",
@@ -8445,7 +8952,8 @@
     "lemma": "charakter",
     "rank": 1056,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Charaktere"
   },
   "scene": {
     "german": "Szene",
@@ -8453,7 +8961,8 @@
     "lemma": "szene",
     "rank": 1057,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Szenen"
   },
   "role": {
     "german": "Rolle",
@@ -8461,7 +8970,8 @@
     "lemma": "rolle",
     "rank": 1058,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Rollen"
   },
   "talent": {
     "german": "Talent",
@@ -8469,7 +8979,8 @@
     "lemma": "talent",
     "rank": 1059,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Talente"
   },
   "skill": {
     "german": "Fähigkeit",
@@ -8477,7 +8988,8 @@
     "lemma": "fähigkeit",
     "rank": 1060,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Fähigkeiten"
   },
   "ability": {
     "german": "Fähigkeit",
@@ -8493,7 +9005,8 @@
     "lemma": "übung",
     "rank": 1062,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Übungen"
   },
   "training": {
     "german": "Training",
@@ -8517,7 +9030,8 @@
     "lemma": "einstellung",
     "rank": 1065,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Einstellungen"
   },
   "personality": {
     "german": "Persönlichkeit",
@@ -8525,7 +9039,8 @@
     "lemma": "persönlichkeit",
     "rank": 1066,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Persönlichkeiten"
   },
   "confidence": {
     "german": "Selbstvertrauen",
@@ -8589,7 +9104,8 @@
     "lemma": "glaube",
     "rank": 1074,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Glauben"
   },
   "faith": {
     "german": "Glaube",
@@ -8613,7 +9129,8 @@
     "lemma": "interesse",
     "rank": 1077,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Interessen"
   },
   "passion": {
     "german": "Leidenschaft",
@@ -8621,7 +9138,8 @@
     "lemma": "leidenschaft",
     "rank": 1078,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Leidenschaften"
   },
   "desire": {
     "german": "Wunsch",
@@ -8629,7 +9147,8 @@
     "lemma": "wunsch",
     "rank": 1079,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Wünsche"
   },
   "wish": {
     "german": "Wunsch",
@@ -8645,7 +9164,8 @@
     "lemma": "bedürfnis",
     "rank": 1081,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bedürfnisse"
   },
   "lack": {
     "german": "Mangel",
@@ -8653,7 +9173,8 @@
     "lemma": "mangel",
     "rank": 1082,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Mängel"
   },
   "limit": {
     "german": "Grenze",
@@ -8685,7 +9206,8 @@
     "lemma": "schönheit",
     "rank": 1086,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schönheiten"
   },
   "grace": {
     "german": "Anmut",
@@ -8709,7 +9231,8 @@
     "lemma": "marke",
     "rank": 1089,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Marken"
   },
   "trend": {
     "german": "Trend",
@@ -8717,7 +9240,8 @@
     "lemma": "trend",
     "rank": 1090,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Trends"
   },
   "record": {
     "german": "Rekord",
@@ -8725,7 +9249,8 @@
     "lemma": "rekord",
     "rank": 1091,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Rekorde"
   },
   "score": {
     "german": "Punktestand",
@@ -8741,7 +9266,8 @@
     "lemma": "liga",
     "rank": 1093,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ligen"
   },
   "coach": {
     "german": "Trainer",
@@ -8749,7 +9275,8 @@
     "lemma": "trainer",
     "rank": 1094,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Trainerin"
   },
   "stadium": {
     "german": "Stadion",
@@ -8757,7 +9284,8 @@
     "lemma": "stadion",
     "rank": 1095,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Stadien"
   },
   "field": {
     "german": "Feld",
@@ -8765,7 +9293,8 @@
     "lemma": "feld",
     "rank": 1096,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Felder"
   },
   "farm": {
     "german": "Bauernhof",
@@ -8773,7 +9302,8 @@
     "lemma": "bauernhof",
     "rank": 1097,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Bauernhöfe"
   },
   "cow": {
     "german": "Kuh",
@@ -8781,7 +9311,8 @@
     "lemma": "kuh",
     "rank": 1098,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Kühe"
   },
   "pig": {
     "german": "Schwein",
@@ -8789,7 +9320,8 @@
     "lemma": "schwein",
     "rank": 1099,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Schweine"
   },
   "sheep": {
     "german": "Schaf",
@@ -8797,7 +9329,8 @@
     "lemma": "schaf",
     "rank": 1100,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schafe"
   },
   "chicken": {
     "german": "Huhn",
@@ -8805,7 +9338,8 @@
     "lemma": "huhn",
     "rank": 1101,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Hühner"
   },
   "duck": {
     "german": "Ente",
@@ -8813,7 +9347,8 @@
     "lemma": "ente",
     "rank": 1102,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Enten"
   },
   "mouse": {
     "german": "Maus",
@@ -8821,7 +9356,8 @@
     "lemma": "maus",
     "rank": 1103,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Mäuse"
   },
   "bear": {
     "german": "Bär",
@@ -8829,7 +9365,8 @@
     "lemma": "bär",
     "rank": 1104,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Bären"
   },
   "wolf": {
     "german": "Wolf",
@@ -8837,7 +9374,8 @@
     "lemma": "wolf",
     "rank": 1105,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Wölfe"
   },
   "lion": {
     "german": "Löwe",
@@ -8845,7 +9383,8 @@
     "lemma": "löwe",
     "rank": 1106,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Löwen"
   },
   "tiger": {
     "german": "Tiger",
@@ -8861,7 +9400,8 @@
     "lemma": "elefant",
     "rank": 1108,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Elefanten"
   },
   "monkey": {
     "german": "Affe",
@@ -8869,7 +9409,8 @@
     "lemma": "affe",
     "rank": 1109,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Affen"
   },
   "snake": {
     "german": "Schlange",
@@ -8877,7 +9418,8 @@
     "lemma": "schlange",
     "rank": 1110,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schlangen"
   },
   "spider": {
     "german": "Spinne",
@@ -8885,7 +9427,8 @@
     "lemma": "spinne",
     "rank": 1111,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Spinnen"
   },
   "bee": {
     "german": "Biene",
@@ -8893,7 +9436,8 @@
     "lemma": "biene",
     "rank": 1112,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Bienen"
   },
   "butterfly": {
     "german": "Schmetterling",
@@ -8901,7 +9445,8 @@
     "lemma": "schmetterling",
     "rank": 1113,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schmetterlinge"
   },
   "wing": {
     "german": "Flügel",
@@ -8917,7 +9462,8 @@
     "lemma": "schwanz",
     "rank": 1115,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schwänze"
   },
   "feather": {
     "german": "Feder",
@@ -8925,7 +9471,8 @@
     "lemma": "feder",
     "rank": 1116,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Federn"
   },
   "nest": {
     "german": "Nest",
@@ -8933,7 +9480,8 @@
     "lemma": "nest",
     "rank": 1117,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Nester"
   },
   "cage": {
     "german": "Käfig",
@@ -8941,7 +9489,8 @@
     "lemma": "käfig",
     "rank": 1118,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Käfige"
   },
   "zoo": {
     "german": "Zoo",
@@ -8949,7 +9498,8 @@
     "lemma": "zoo",
     "rank": 1119,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Zoos"
   },
   "coffeehouse": {
     "german": "Café",
@@ -8957,7 +9507,8 @@
     "lemma": "café",
     "rank": 1120,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Cafés"
   },
   "bakery": {
     "german": "Bäckerei",
@@ -8965,7 +9516,8 @@
     "lemma": "bäckerei",
     "rank": 1121,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Bäckereien"
   },
   "supermarket": {
     "german": "Supermarkt",
@@ -8973,7 +9525,8 @@
     "lemma": "supermarkt",
     "rank": 1122,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Supermärkte"
   },
   "mall": {
     "german": "Einkaufszentrum",
@@ -8997,7 +9550,8 @@
     "lemma": "statue",
     "rank": 1125,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Statuen"
   },
   "monument": {
     "german": "Denkmal",
@@ -9005,7 +9559,8 @@
     "lemma": "denkmal",
     "rank": 1126,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Denkmäler"
   },
   "harbor": {
     "german": "Hafen",
@@ -9013,7 +9568,8 @@
     "lemma": "hafen",
     "rank": 1127,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Häfen"
   },
   "lighthouse": {
     "german": "Leuchtturm",
@@ -9021,7 +9577,8 @@
     "lemma": "leuchtturm",
     "rank": 1128,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Leuchttürme"
   },
   "cave": {
     "german": "Höhle",
@@ -9029,7 +9586,8 @@
     "lemma": "höhle",
     "rank": 1129,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Höhlen"
   },
   "valley": {
     "german": "Tal",
@@ -9037,7 +9595,8 @@
     "lemma": "tal",
     "rank": 1130,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Täler"
   },
   "desert": {
     "german": "Wüste",
@@ -9045,7 +9604,8 @@
     "lemma": "wüste",
     "rank": 1131,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Wüsten"
   },
   "jungle": {
     "german": "Dschungel",
@@ -9061,7 +9621,8 @@
     "lemma": "vulkan",
     "rank": 1133,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Vulkane"
   },
   "earthquake": {
     "german": "Erdbeben",
@@ -9077,7 +9638,8 @@
     "lemma": "flut",
     "rank": 1135,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Fluten"
   },
   "lightning": {
     "german": "Blitz",
@@ -9085,7 +9647,8 @@
     "lemma": "blitz",
     "rank": 1136,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Blitze"
   },
   "thunder": {
     "german": "Donner",
@@ -9125,7 +9688,8 @@
     "lemma": "brise",
     "rank": 1141,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Brisen"
   },
   "shade": {
     "german": "Schatten",
@@ -9173,7 +9737,8 @@
     "lemma": "nachmittag",
     "rank": 1147,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Nachmittage"
   },
   "calendar": {
     "german": "Kalender",
@@ -9189,7 +9754,8 @@
     "lemma": "tagebuch",
     "rank": 1149,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Tagebücher"
   },
   "notebook": {
     "german": "Notizbuch",
@@ -9197,7 +9763,8 @@
     "lemma": "notizbuch",
     "rank": 1150,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Notizbücher"
   },
   "dictionary": {
     "german": "Wörterbuch",
@@ -9205,7 +9772,8 @@
     "lemma": "wörterbuch",
     "rank": 1151,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Wörterbücher"
   },
   "magazine": {
     "german": "Zeitschrift",
@@ -9213,7 +9781,8 @@
     "lemma": "zeitschrift",
     "rank": 1152,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Zeitschriften"
   },
   "comic": {
     "german": "Comic",
@@ -9221,7 +9790,8 @@
     "lemma": "comic",
     "rank": 1153,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Comics"
   },
   "poster": {
     "german": "Plakat",
@@ -9229,7 +9799,8 @@
     "lemma": "plakat",
     "rank": 1154,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Plakate"
   },
   "painting": {
     "german": "Gemälde",
@@ -9245,7 +9816,8 @@
     "lemma": "zeichnung",
     "rank": 1156,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Zeichnungen"
   },
   "sculpture": {
     "german": "Skulptur",
@@ -9253,7 +9825,8 @@
     "lemma": "skulptur",
     "rank": 1157,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Skulpturen"
   },
   "instrument": {
     "german": "Instrument",
@@ -9261,7 +9834,8 @@
     "lemma": "instrument",
     "rank": 1158,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Instrumente"
   },
   "guitar": {
     "german": "Gitarre",
@@ -9269,7 +9843,8 @@
     "lemma": "gitarre",
     "rank": 1159,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Gitarren"
   },
   "piano": {
     "german": "Klavier",
@@ -9277,7 +9852,8 @@
     "lemma": "klavier",
     "rank": 1160,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Klaviere"
   },
   "violin": {
     "german": "Geige",
@@ -9285,7 +9861,8 @@
     "lemma": "geige",
     "rank": 1161,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Geigen"
   },
   "drum": {
     "german": "Trommel",
@@ -9293,7 +9870,8 @@
     "lemma": "trommel",
     "rank": 1162,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Trommeln"
   },
   "melody": {
     "german": "Melodie",
@@ -9301,7 +9879,8 @@
     "lemma": "melodie",
     "rank": 1163,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Melodien"
   },
   "rhythm": {
     "german": "Rhythmus",
@@ -9309,7 +9888,8 @@
     "lemma": "rhythmus",
     "rank": 1164,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Rhythmen"
   },
   "ballet": {
     "german": "Ballett",
@@ -9325,7 +9905,8 @@
     "lemma": "oper",
     "rank": 1166,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Opern"
   },
   "festival": {
     "german": "Festival",
@@ -9333,7 +9914,8 @@
     "lemma": "festival",
     "rank": 1167,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Festivals"
   },
   "carnival": {
     "german": "Karneval",
@@ -9349,7 +9931,8 @@
     "lemma": "parade",
     "rank": 1169,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Paraden"
   },
   "fireworks": {
     "german": "Feuerwerk",
@@ -9365,7 +9948,8 @@
     "lemma": "luftballon",
     "rank": 1171,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Luftballons"
   },
   "toy": {
     "german": "Spielzeug",
@@ -9373,7 +9957,8 @@
     "lemma": "spielzeug",
     "rank": 1172,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Spielzeuge"
   },
   "doll": {
     "german": "Puppe",
@@ -9381,7 +9966,8 @@
     "lemma": "puppe",
     "rank": 1173,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Puppen"
   },
   "robot": {
     "german": "Roboter",
@@ -9413,7 +9999,8 @@
     "lemma": "pokal",
     "rank": 1177,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Pokale"
   },
   "medal": {
     "german": "Medaille",
@@ -9421,7 +10008,8 @@
     "lemma": "medaille",
     "rank": 1178,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Medaillen"
   },
   "champion": {
     "german": "Meister",
@@ -9429,7 +10017,8 @@
     "lemma": "meister",
     "rank": 1179,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Meisterin"
   },
   "referee": {
     "german": "Schiedsrichter",
@@ -9485,7 +10074,8 @@
     "lemma": "zelt",
     "rank": 1186,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Zelte"
   },
   "backpack": {
     "german": "Rucksack",
@@ -9493,7 +10083,8 @@
     "lemma": "rucksack",
     "rank": 1187,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Rucksäcke"
   },
   "compass": {
     "german": "Kompass",
@@ -9509,7 +10100,8 @@
     "lemma": "taschenlampe",
     "rank": 1189,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Taschenlampen"
   },
   "umbrella": {
     "german": "Regenschirm",
@@ -9517,7 +10109,8 @@
     "lemma": "regenschirm",
     "rank": 1190,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Regenschirme"
   },
   "sunglasses": {
     "german": "Sonnenbrille",
@@ -9525,7 +10118,8 @@
     "lemma": "sonnenbrille",
     "rank": 1191,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Sonnenbrillen"
   },
   "glasses": {
     "german": "Brille",
@@ -9533,7 +10127,8 @@
     "lemma": "brille",
     "rank": 1192,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Brillen"
   },
   "glove": {
     "german": "Handschuh",
@@ -9541,7 +10136,8 @@
     "lemma": "handschuh",
     "rank": 1193,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Handschuhe"
   },
   "scarf": {
     "german": "Schal",
@@ -9557,7 +10153,8 @@
     "lemma": "jacke",
     "rank": 1195,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Jacken"
   },
   "sweater": {
     "german": "Pullover",
@@ -9573,7 +10170,8 @@
     "lemma": "kleid",
     "rank": 1197,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Kleider"
   },
   "skirt": {
     "german": "Rock",
@@ -9581,7 +10179,8 @@
     "lemma": "rock",
     "rank": 1198,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Röcke"
   },
   "pants": {
     "german": "Hose",
@@ -9589,7 +10188,8 @@
     "lemma": "hose",
     "rank": 1199,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Hosen"
   },
   "jeans": {
     "german": "Jeans",
@@ -9605,7 +10205,8 @@
     "lemma": "socke",
     "rank": 1201,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Socken"
   },
   "boot": {
     "german": "Stiefel",
@@ -9621,7 +10222,8 @@
     "lemma": "anzug",
     "rank": 1203,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Anzüge"
   },
   "tie": {
     "german": "Krawatte",
@@ -9629,7 +10231,8 @@
     "lemma": "krawatte",
     "rank": 1204,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Krawatten"
   },
   "uniform": {
     "german": "Uniform",
@@ -9637,7 +10240,8 @@
     "lemma": "uniform",
     "rank": 1205,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Uniformen"
   },
   "helmet": {
     "german": "Helm",
@@ -9645,7 +10249,8 @@
     "lemma": "helm",
     "rank": 1206,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Helme"
   },
   "mask": {
     "german": "Maske",
@@ -9653,7 +10258,8 @@
     "lemma": "maske",
     "rank": 1207,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Masken"
   },
   "crown": {
     "german": "Krone",
@@ -9661,7 +10267,8 @@
     "lemma": "krone",
     "rank": 1208,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Kronen"
   },
   "necklace": {
     "german": "Halskette",
@@ -9669,7 +10276,8 @@
     "lemma": "halskette",
     "rank": 1209,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Halsketten"
   },
   "earring": {
     "german": "Ohrring",
@@ -9677,7 +10285,8 @@
     "lemma": "ohrring",
     "rank": 1210,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Ohrringe"
   },
   "bracelet": {
     "german": "Armband",
@@ -9685,7 +10294,8 @@
     "lemma": "armband",
     "rank": 1211,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Armbänder"
   },
   "diamond": {
     "german": "Diamant",
@@ -9693,7 +10303,8 @@
     "lemma": "diamant",
     "rank": 1212,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Diamanten"
   },
   "pearl": {
     "german": "Perle",
@@ -9701,7 +10312,8 @@
     "lemma": "perle",
     "rank": 1213,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Perlen"
   },
   "treasure": {
     "german": "Schatz",
@@ -9709,7 +10321,8 @@
     "lemma": "schatz",
     "rank": 1214,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schätze"
   },
   "banner": {
     "german": "Banner",
@@ -9725,7 +10338,8 @@
     "lemma": "quittung",
     "rank": 1216,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Quittungen"
   },
   "discount": {
     "german": "Rabatt",
@@ -9733,7 +10347,8 @@
     "lemma": "rabatt",
     "rank": 1217,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Rabatte"
   },
   "sale": {
     "german": "Ausverkauf",
@@ -9749,7 +10364,8 @@
     "lemma": "budget",
     "rank": 1219,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Budgets"
   },
   "debt": {
     "german": "Schuld",
@@ -9757,7 +10373,8 @@
     "lemma": "schuld",
     "rank": 1220,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schulden"
   },
   "loan": {
     "german": "Kredit",
@@ -9765,7 +10382,8 @@
     "lemma": "kredit",
     "rank": 1221,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Kredite"
   },
   "insurance": {
     "german": "Versicherung",
@@ -9773,7 +10391,8 @@
     "lemma": "versicherung",
     "rank": 1222,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Versicherungen"
   },
   "investment": {
     "german": "Investition",
@@ -9781,7 +10400,8 @@
     "lemma": "investition",
     "rank": 1223,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Investitionen"
   },
   "stock": {
     "german": "Aktie",
@@ -9789,7 +10409,8 @@
     "lemma": "aktie",
     "rank": 1224,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Aktien"
   },
   "currency": {
     "german": "Währung",
@@ -9797,7 +10418,8 @@
     "lemma": "währung",
     "rank": 1225,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Währungen"
   },
   "euro": {
     "german": "Euro",
@@ -9829,7 +10451,8 @@
     "lemma": "unterschrift",
     "rank": 1229,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Unterschriften"
   },
   "document": {
     "german": "Dokument",
@@ -9837,7 +10460,8 @@
     "lemma": "dokument",
     "rank": 1230,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Dokumente"
   },
   "certificate": {
     "german": "Zeugnis",
@@ -9845,7 +10469,8 @@
     "lemma": "zeugnis",
     "rank": 1231,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Zeugnisse"
   },
   "license": {
     "german": "Führerschein",
@@ -9853,7 +10478,8 @@
     "lemma": "führerschein",
     "rank": 1232,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Führerscheine"
   },
   "visa": {
     "german": "Visum",
@@ -9861,7 +10487,8 @@
     "lemma": "visum",
     "rank": 1233,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Visa"
   },
   "embassy": {
     "german": "Botschaft",
@@ -9869,7 +10496,8 @@
     "lemma": "botschaft",
     "rank": 1234,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Botschaften"
   },
   "mayor": {
     "german": "Bürgermeister",
@@ -9893,7 +10521,8 @@
     "lemma": "parlament",
     "rank": 1237,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Parlamente"
   },
   "democracy": {
     "german": "Demokratie",
@@ -9901,7 +10530,8 @@
     "lemma": "demokratie",
     "rank": 1238,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Demokratien"
   },
   "constitution": {
     "german": "Verfassung",
@@ -9933,7 +10563,8 @@
     "lemma": "protest",
     "rank": 1242,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Proteste"
   },
   "strike": {
     "german": "Streik",
@@ -9949,7 +10580,8 @@
     "lemma": "revolution",
     "rank": 1244,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Revolutionen"
   },
   "crisis": {
     "german": "Krise",
@@ -9957,7 +10589,8 @@
     "lemma": "krise",
     "rank": 1245,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Krisen"
   },
   "disaster": {
     "german": "Katastrophe",
@@ -9965,7 +10598,8 @@
     "lemma": "katastrophe",
     "rank": 1246,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Katastrophen"
   },
   "climate": {
     "german": "Klima",
@@ -10021,7 +10655,8 @@
     "lemma": "gas",
     "rank": 1253,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Gase"
   },
   "fuel": {
     "german": "Kraftstoff",
@@ -10053,7 +10688,8 @@
     "lemma": "fabrik",
     "rank": 1257,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Fabriken"
   },
   "warehouse": {
     "german": "Lager",
@@ -10069,7 +10705,8 @@
     "lemma": "labor",
     "rank": 1259,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Labore"
   },
   "microscope": {
     "german": "Mikroskop",
@@ -10077,7 +10714,8 @@
     "lemma": "mikroskop",
     "rank": 1260,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Mikroskope"
   },
   "telescope": {
     "german": "Teleskop",
@@ -10085,7 +10723,8 @@
     "lemma": "teleskop",
     "rank": 1261,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Teleskope"
   },
   "satellite": {
     "german": "Satellit",
@@ -10093,7 +10732,8 @@
     "lemma": "satellit",
     "rank": 1262,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Satelliten"
   },
   "rocket": {
     "german": "Rakete",
@@ -10101,7 +10741,8 @@
     "lemma": "rakete",
     "rank": 1263,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Raketen"
   },
   "astronaut": {
     "german": "Astronaut",
@@ -10109,7 +10750,8 @@
     "lemma": "astronaut",
     "rank": 1264,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Astronauten"
   },
   "gravity": {
     "german": "Schwerkraft",
@@ -10125,7 +10767,8 @@
     "lemma": "atom",
     "rank": 1266,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Atome"
   },
   "cell": {
     "german": "Zelle",
@@ -10133,7 +10776,8 @@
     "lemma": "zelle",
     "rank": 1267,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zellen"
   },
   "virus": {
     "german": "Virus",
@@ -10141,7 +10785,8 @@
     "lemma": "virus",
     "rank": 1268,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Viren"
   },
   "bacteria": {
     "german": "Bakterie",
@@ -10149,7 +10794,8 @@
     "lemma": "bakterie",
     "rank": 1269,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bakterien"
   },
   "vaccine": {
     "german": "Impfstoff",
@@ -10157,7 +10803,8 @@
     "lemma": "impfstoff",
     "rank": 1270,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Impfstoffe"
   },
   "oxygen": {
     "german": "Sauerstoff",
@@ -10269,7 +10916,8 @@
     "lemma": "akzent",
     "rank": 1284,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Akzente"
   },
   "pronunciation": {
     "german": "Aussprache",
@@ -10285,7 +10933,8 @@
     "lemma": "übersetzung",
     "rank": 1286,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Übersetzungen"
   },
   "subtitle": {
     "german": "Untertitel",
@@ -10301,7 +10950,8 @@
     "lemma": "tastatur",
     "rank": 1288,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Tastaturen"
   },
   "printer": {
     "german": "Drucker",
@@ -10333,7 +10983,8 @@
     "lemma": "mikrofon",
     "rank": 1292,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Mikrofone"
   },
   "software": {
     "german": "Software",
@@ -10357,7 +11008,8 @@
     "lemma": "webseite",
     "rank": 1295,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Webseiten"
   },
   "password": {
     "german": "Passwort",
@@ -10365,7 +11017,8 @@
     "lemma": "passwort",
     "rank": 1296,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Passwörter"
   },
   "username": {
     "german": "Benutzername",
@@ -10389,7 +11042,8 @@
     "lemma": "link",
     "rank": 1299,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Links"
   },
   "update": {
     "german": "Aktualisierung",
@@ -10421,7 +11075,8 @@
     "lemma": "datenbank",
     "rank": 1303,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Datenbanken"
   },
   "algorithm": {
     "german": "Algorithmus",
@@ -10429,7 +11084,8 @@
     "lemma": "algorithmus",
     "rank": 1304,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Algorithmen"
   },
   "intelligence": {
     "german": "Intelligenz",
@@ -10469,7 +11125,8 @@
     "lemma": "einstellung",
     "rank": 1309,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Einstellungen"
   },
   "profile": {
     "german": "Profil",
@@ -10477,7 +11134,8 @@
     "lemma": "profil",
     "rank": 1310,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Profile"
   },
   "comment": {
     "german": "Kommentar",
@@ -10485,7 +11143,8 @@
     "lemma": "kommentar",
     "rank": 1311,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Kommentare"
   },
   "review": {
     "german": "Bewertung",
@@ -10493,7 +11152,8 @@
     "lemma": "bewertung",
     "rank": 1312,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bewertungen"
   },
   "rating": {
     "german": "Bewertung",
@@ -10517,7 +11177,8 @@
     "lemma": "banane",
     "rank": 1315,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Bananen"
   },
   "lemon": {
     "german": "Zitrone",
@@ -10525,7 +11186,8 @@
     "lemma": "zitrone",
     "rank": 1316,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Zitronen"
   },
   "strawberry": {
     "german": "Erdbeere",
@@ -10533,7 +11195,8 @@
     "lemma": "erdbeere",
     "rank": 1317,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Erdbeeren"
   },
   "grape": {
     "german": "Traube",
@@ -10541,7 +11204,8 @@
     "lemma": "traube",
     "rank": 1318,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Trauben"
   },
   "cherry": {
     "german": "Kirsche",
@@ -10549,7 +11213,8 @@
     "lemma": "kirsche",
     "rank": 1319,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Kirschen"
   },
   "peach": {
     "german": "Pfirsich",
@@ -10557,7 +11222,8 @@
     "lemma": "pfirsich",
     "rank": 1320,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Pfirsiche"
   },
   "pear": {
     "german": "Birne",
@@ -10565,7 +11231,8 @@
     "lemma": "birne",
     "rank": 1321,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Birnen"
   },
   "carrot": {
     "german": "Karotte",
@@ -10573,7 +11240,8 @@
     "lemma": "karotte",
     "rank": 1322,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Karotten"
   },
   "garlic": {
     "german": "Knoblauch",
@@ -10597,7 +11265,8 @@
     "lemma": "gurke",
     "rank": 1325,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Gurken"
   },
   "bean": {
     "german": "Bohne",
@@ -10605,7 +11274,8 @@
     "lemma": "bohne",
     "rank": 1326,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Bohnen"
   },
   "corn": {
     "german": "Mais",
@@ -10621,7 +11291,8 @@
     "lemma": "pilz",
     "rank": 1328,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Pilze"
   },
   "nut": {
     "german": "Nuss",
@@ -10629,7 +11300,8 @@
     "lemma": "nuss",
     "rank": 1329,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Nüsse"
   },
   "sausage": {
     "german": "Wurst",
@@ -10637,7 +11309,8 @@
     "lemma": "wurst",
     "rank": 1330,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Würste"
   },
   "ham": {
     "german": "Schinken",
@@ -10653,7 +11326,8 @@
     "lemma": "steak",
     "rank": 1332,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Steaks"
   },
   "pasta": {
     "german": "Nudeln",
@@ -10669,7 +11343,8 @@
     "lemma": "pizza",
     "rank": 1334,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Pizzen"
   },
   "sandwich": {
     "german": "Butterbrot",
@@ -10685,7 +11360,8 @@
     "lemma": "keks",
     "rank": 1336,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Kekse"
   },
   "yogurt": {
     "german": "Joghurt",
@@ -10717,7 +11393,8 @@
     "lemma": "gewürz",
     "rank": 1340,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gewürze"
   },
   "vinegar": {
     "german": "Essig",
@@ -10741,7 +11418,8 @@
     "lemma": "kühlschrank",
     "rank": 1343,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Kühlschränke"
   },
   "oven": {
     "german": "Ofen",
@@ -10749,7 +11427,8 @@
     "lemma": "ofen",
     "rank": 1344,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Öfen"
   },
   "stove": {
     "german": "Herd",
@@ -10757,7 +11436,8 @@
     "lemma": "herd",
     "rank": 1345,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Herde"
   },
   "sink": {
     "german": "Spüle",
@@ -10765,7 +11445,8 @@
     "lemma": "spüle",
     "rank": 1346,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Spülen"
   },
   "pan": {
     "german": "Pfanne",
@@ -10773,7 +11454,8 @@
     "lemma": "pfanne",
     "rank": 1347,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Pfannen"
   },
   "pot": {
     "german": "Topf",
@@ -10781,7 +11463,8 @@
     "lemma": "topf",
     "rank": 1348,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Töpfe"
   },
   "bowl": {
     "german": "Schüssel",
@@ -10789,7 +11472,8 @@
     "lemma": "schüssel",
     "rank": 1349,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schüsseln"
   },
   "kettle": {
     "german": "Wasserkocher",
@@ -10837,7 +11521,8 @@
     "lemma": "schwamm",
     "rank": 1355,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schwämme"
   },
   "sofa": {
     "german": "Sofa",
@@ -10845,7 +11530,8 @@
     "lemma": "sofa",
     "rank": 1356,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Sofas"
   },
   "couch": {
     "german": "Couch",
@@ -10869,7 +11555,8 @@
     "lemma": "schrank",
     "rank": 1359,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Schränke"
   },
   "drawer": {
     "german": "Schublade",
@@ -10877,7 +11564,8 @@
     "lemma": "schublade",
     "rank": 1360,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schubladen"
   },
   "mattress": {
     "german": "Matratze",
@@ -10885,7 +11573,8 @@
     "lemma": "matratze",
     "rank": 1361,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Matratzen"
   },
   "shower": {
     "german": "Dusche",
@@ -10893,7 +11582,8 @@
     "lemma": "dusche",
     "rank": 1362,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Duschen"
   },
   "bathtub": {
     "german": "Badewanne",
@@ -10901,7 +11591,8 @@
     "lemma": "badewanne",
     "rank": 1363,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Badewannen"
   },
   "toilet": {
     "german": "Toilette",
@@ -10909,7 +11600,8 @@
     "lemma": "toilette",
     "rank": 1364,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Toiletten"
   },
   "toothbrush": {
     "german": "Zahnbürste",
@@ -10917,7 +11609,8 @@
     "lemma": "zahnbürste",
     "rank": 1365,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Zahnbürsten"
   },
   "toothpaste": {
     "german": "Zahnpasta",
@@ -10965,7 +11658,8 @@
     "lemma": "schere",
     "rank": 1371,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Scheren"
   },
   "needle": {
     "german": "Nadel",
@@ -10973,7 +11667,8 @@
     "lemma": "nadel",
     "rank": 1372,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Nadeln"
   },
   "thread": {
     "german": "Faden",
@@ -10981,7 +11676,8 @@
     "lemma": "faden",
     "rank": 1373,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Fäden"
   },
   "hammer": {
     "german": "Hammer",
@@ -10989,7 +11685,8 @@
     "lemma": "hammer",
     "rank": 1374,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Hämmer"
   },
   "nail": {
     "german": "Nagel",
@@ -10997,7 +11694,8 @@
     "lemma": "nagel",
     "rank": 1375,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Nägel"
   },
   "screw": {
     "german": "Schraube",
@@ -11005,7 +11703,8 @@
     "lemma": "schraube",
     "rank": 1376,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Schrauben"
   },
   "saw": {
     "german": "Säge",
@@ -11013,7 +11712,8 @@
     "lemma": "säge",
     "rank": 1377,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Sägen"
   },
   "drill": {
     "german": "Bohrer",
@@ -11029,7 +11729,8 @@
     "lemma": "leiter",
     "rank": 1379,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Leitern"
   },
   "glue": {
     "german": "Kleber",
@@ -11053,7 +11754,8 @@
     "lemma": "anzeige",
     "rank": 1382,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Anzeigen"
   },
   "post": {
     "german": "Beitrag",
@@ -11061,7 +11763,8 @@
     "lemma": "beitrag",
     "rank": 1383,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Beiträge"
   },
   "developer": {
     "german": "Entwickler",
@@ -11069,7 +11772,8 @@
     "lemma": "entwickler",
     "rank": 1384,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Entwicklerin"
   },
   "coding": {
     "german": "Programmieren",
@@ -11101,7 +11805,8 @@
     "lemma": "sektor",
     "rank": 1388,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Sektoren"
   },
   "decline": {
     "german": "Rückgang",
@@ -11109,7 +11814,8 @@
     "lemma": "rückgang",
     "rank": 1389,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Rückgänge"
   },
   "increase": {
     "german": "Anstieg",
@@ -11117,7 +11823,8 @@
     "lemma": "anstieg",
     "rank": 1390,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Anstiege"
   },
   "rise": {
     "german": "Aufstieg",
@@ -11141,7 +11848,8 @@
     "lemma": "faktor",
     "rank": 1393,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Faktoren"
   },
   "percent": {
     "german": "Prozent",
@@ -11149,7 +11857,8 @@
     "lemma": "prozent",
     "rank": 1394,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Prozente"
   },
   "percentage": {
     "german": "Prozentsatz",
@@ -11181,7 +11890,8 @@
     "lemma": "zufall",
     "rank": 1398,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zufälle"
   },
   "introduction": {
     "german": "Einführung",
@@ -11189,7 +11899,8 @@
     "lemma": "einführung",
     "rank": 1399,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Einführungen"
   },
   "conclusion": {
     "german": "Fazit",
@@ -11221,7 +11932,8 @@
     "lemma": "detail",
     "rank": 1403,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Details"
   },
   "context": {
     "german": "Kontext",
@@ -11237,7 +11949,8 @@
     "lemma": "hintergrund",
     "rank": 1405,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Hintergründe"
   },
   "vision": {
     "german": "Vision",
@@ -11245,7 +11958,8 @@
     "lemma": "vision",
     "rank": 1406,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Visionen"
   },
   "impact": {
     "german": "Auswirkung",
@@ -11253,7 +11967,8 @@
     "lemma": "auswirkung",
     "rank": 1407,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Auswirkungen"
   },
   "interaction": {
     "german": "Interaktion",
@@ -11261,7 +11976,8 @@
     "lemma": "interaktion",
     "rank": 1408,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Interaktionen"
   },
   "feature": {
     "german": "Funktion",
@@ -11269,7 +11985,8 @@
     "lemma": "funktion",
     "rank": 1409,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Funktionen"
   },
   "version": {
     "german": "Version",
@@ -11277,7 +11994,8 @@
     "lemma": "version",
     "rank": 1410,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Versionen"
   },
   "platform": {
     "german": "Plattform",
@@ -11285,7 +12003,8 @@
     "lemma": "plattform",
     "rank": 1411,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Plattformen"
   },
   "app": {
     "german": "App",
@@ -11293,7 +12012,8 @@
     "lemma": "app",
     "rank": 1412,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Apps"
   },
   "user": {
     "german": "Nutzer",
@@ -11301,7 +12021,8 @@
     "lemma": "nutzer",
     "rank": 1413,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Nutzerin"
   },
   "client": {
     "german": "Klient",
@@ -11309,7 +12030,8 @@
     "lemma": "klient",
     "rank": 1414,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Klienten"
   },
   "browser": {
     "german": "Browser",
@@ -11325,7 +12047,8 @@
     "lemma": "erweiterung",
     "rank": 1416,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Erweiterungen"
   },
   "creator": {
     "german": "Ersteller",
@@ -11341,7 +12064,8 @@
     "lemma": "abonnent",
     "rank": 1418,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Abonnenten"
   },
   "viewer": {
     "german": "Zuschauer",
@@ -11357,7 +12081,8 @@
     "lemma": "ansicht",
     "rank": 1420,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ansichten"
   },
   "episode": {
     "german": "Folge",
@@ -11365,7 +12090,8 @@
     "lemma": "folge",
     "rank": 1421,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Folgen"
   },
   "series": {
     "german": "Serie",
@@ -11373,7 +12099,8 @@
     "lemma": "serie",
     "rank": 1422,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Serien"
   },
   "stream": {
     "german": "Stream",
@@ -11381,7 +12108,8 @@
     "lemma": "stream",
     "rank": 1423,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Streams"
   },
   "podcast": {
     "german": "Podcast",
@@ -11389,7 +12117,8 @@
     "lemma": "podcast",
     "rank": 1424,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Podcasts"
   },
   "host": {
     "german": "Gastgeber",
@@ -11405,7 +12134,8 @@
     "lemma": "zitat",
     "rank": 1426,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zitate"
   },
   "chart": {
     "german": "Diagramm",
@@ -11413,7 +12143,8 @@
     "lemma": "diagramm",
     "rank": 1427,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Diagramme"
   },
   "graph": {
     "german": "Grafik",
@@ -11421,7 +12152,8 @@
     "lemma": "grafik",
     "rank": 1428,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Grafiken"
   },
   "survey": {
     "german": "Umfrage",
@@ -11429,7 +12161,8 @@
     "lemma": "umfrage",
     "rank": 1429,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Umfragen"
   },
   "finding": {
     "german": "Erkenntnis",
@@ -11437,7 +12170,8 @@
     "lemma": "erkenntnis",
     "rank": 1430,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Erkenntnisse"
   },
   "source": {
     "german": "Quelle",
@@ -11445,7 +12179,8 @@
     "lemma": "quelle",
     "rank": 1431,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Quellen"
   },
   "claim": {
     "german": "Behauptung",
@@ -11453,7 +12188,8 @@
     "lemma": "behauptung",
     "rank": 1432,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Behauptungen"
   },
   "issue": {
     "german": "Problem",
@@ -11477,7 +12213,8 @@
     "lemma": "absturz",
     "rank": 1435,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Abstürze"
   },
   "performance": {
     "german": "Leistung",
@@ -11485,7 +12222,8 @@
     "lemma": "leistung",
     "rank": 1436,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Leistungen"
   },
   "storage": {
     "german": "Speicher",
@@ -11517,7 +12255,8 @@
     "lemma": "zugang",
     "rank": 1440,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zugänge"
   },
   "response": {
     "german": "Antwort",
@@ -11533,7 +12272,8 @@
     "lemma": "rate",
     "rank": 1442,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Raten"
   },
   "ratio": {
     "german": "Verhältnis",
@@ -11541,7 +12281,8 @@
     "lemma": "verhältnis",
     "rank": 1443,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Verhältnisse"
   },
   "average": {
     "german": "Durchschnitt",
@@ -11557,7 +12298,8 @@
     "lemma": "summe",
     "rank": 1445,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Summen"
   },
   "range": {
     "german": "Bereich",
@@ -11565,7 +12307,8 @@
     "lemma": "bereich",
     "rank": 1446,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bereiche"
   },
   "scale": {
     "german": "Maßstab",
@@ -11589,7 +12332,8 @@
     "lemma": "umsatz",
     "rank": 1449,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Umsätze"
   },
   "funding": {
     "german": "Finanzierung",
@@ -11605,7 +12349,8 @@
     "lemma": "investor",
     "rank": 1451,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Investoren"
   },
   "founder": {
     "german": "Gründer",
@@ -11613,7 +12358,8 @@
     "lemma": "gründer",
     "rank": 1452,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gründerin"
   },
   "department": {
     "german": "Abteilung",
@@ -11621,7 +12367,8 @@
     "lemma": "abteilung",
     "rank": 1453,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Abteilungen"
   },
   "employee": {
     "german": "Mitarbeiter",
@@ -11629,7 +12376,8 @@
     "lemma": "mitarbeiter",
     "rank": 1454,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Mitarbeiterin"
   },
   "employer": {
     "german": "Arbeitgeber",
@@ -11645,7 +12393,8 @@
     "lemma": "praktikant",
     "rank": 1456,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Praktikanten"
   },
   "internship": {
     "german": "Praktikum",
@@ -11653,7 +12402,8 @@
     "lemma": "praktikum",
     "rank": 1457,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Praktika"
   },
   "graduate": {
     "german": "Absolvent",
@@ -11661,7 +12411,8 @@
     "lemma": "absolvent",
     "rank": 1458,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Absolventen"
   },
   "college": {
     "german": "Hochschule",
@@ -11669,7 +12420,8 @@
     "lemma": "hochschule",
     "rank": 1459,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Hochschulen"
   },
   "campus": {
     "german": "Campus",
@@ -11685,7 +12437,8 @@
     "lemma": "lebenslauf",
     "rank": 1461,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Lebensläufe"
   },
   "application": {
     "german": "Bewerbung",
@@ -11693,7 +12446,8 @@
     "lemma": "bewerbung",
     "rank": 1462,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Bewerbungen"
   },
   "startup": {
     "german": "Startup",
@@ -11701,7 +12455,8 @@
     "lemma": "startup",
     "rank": 1463,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Startups"
   },
   "automation": {
     "german": "Automatisierung",
@@ -11741,7 +12496,8 @@
     "lemma": "prototyp",
     "rank": 1468,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Prototypen"
   },
   "milestone": {
     "german": "Meilenstein",
@@ -11749,7 +12505,8 @@
     "lemma": "meilenstein",
     "rank": 1469,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Meilensteine"
   },
   "policy": {
     "german": "Richtlinie",
@@ -11757,7 +12514,8 @@
     "lemma": "richtlinie",
     "rank": 1470,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Richtlinien"
   },
   "standard": {
     "german": "Standard",
@@ -11781,7 +12539,8 @@
     "lemma": "modul",
     "rank": 1473,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Module"
   },
   "component": {
     "german": "Komponente",
@@ -11789,7 +12548,8 @@
     "lemma": "komponente",
     "rank": 1474,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Komponenten"
   },
   "interface": {
     "german": "Schnittstelle",
@@ -11797,7 +12557,8 @@
     "lemma": "schnittstelle",
     "rank": 1475,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Schnittstellen"
   },
   "layout": {
     "german": "Layout",
@@ -11821,7 +12582,8 @@
     "lemma": "schriftart",
     "rank": 1478,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schriftarten"
   },
   "image": {
     "german": "Bild",
@@ -11861,7 +12623,8 @@
     "lemma": "ausdruck",
     "rank": 1483,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ausdrücke"
   },
   "beginner": {
     "german": "Anfänger",
@@ -11869,7 +12632,8 @@
     "lemma": "anfänger",
     "rank": 1484,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Anfängerin"
   },
   "expert": {
     "german": "Experte",
@@ -11877,7 +12641,8 @@
     "lemma": "experte",
     "rank": 1485,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Experten"
   },
   "hobby": {
     "german": "Hobby",
@@ -11893,7 +12658,8 @@
     "lemma": "routine",
     "rank": 1487,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Routinen"
   },
   "productivity": {
     "german": "Produktivität",
@@ -11917,7 +12683,8 @@
     "lemma": "ablenkung",
     "rank": 1490,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ablenkungen"
   },
   "stress": {
     "german": "Stress",
@@ -11981,7 +12748,8 @@
     "lemma": "debatte",
     "rank": 1498,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Debatten"
   },
   "hype": {
     "german": "Hype",
@@ -11997,7 +12765,8 @@
     "lemma": "blase",
     "rank": 1500,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Blasen"
   },
   "shift": {
     "german": "Wandel",
@@ -12021,7 +12790,8 @@
     "lemma": "generation",
     "rank": 1503,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Generationen"
   },
   "term": {
     "german": "Begriff",
@@ -12029,7 +12799,8 @@
     "lemma": "begriff",
     "rank": 1504,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Begriffe"
   },
   "mid": {
     "german": "Mitte",
@@ -12045,7 +12816,8 @@
     "lemma": "hälfte",
     "rank": 1506,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Hälften"
   },
   "quarter": {
     "german": "Viertel",
@@ -12069,7 +12841,8 @@
     "lemma": "sache",
     "rank": 1509,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Sachen"
   },
   "sort": {
     "german": "Sorte",
@@ -12077,7 +12850,8 @@
     "lemma": "sorte",
     "rank": 1510,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Sorten"
   },
   "type": {
     "german": "Typ",
@@ -12085,7 +12859,8 @@
     "lemma": "typ",
     "rank": 1511,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Typen"
   },
   "bit": {
     "german": "Stück",
@@ -12141,7 +12916,8 @@
     "lemma": "aspekt",
     "rank": 1518,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Aspekte"
   },
   "element": {
     "german": "Element",
@@ -12149,7 +12925,8 @@
     "lemma": "element",
     "rank": 1519,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Elemente"
   },
   "option": {
     "german": "Option",
@@ -12157,7 +12934,8 @@
     "lemma": "option",
     "rank": 1520,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Optionen"
   },
   "alternative": {
     "german": "Alternative",
@@ -12165,7 +12943,8 @@
     "lemma": "alternative",
     "rank": 1521,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Alternativen"
   },
   "technique": {
     "german": "Technik",
@@ -12173,7 +12952,8 @@
     "lemma": "technik",
     "rank": 1522,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Techniken"
   },
   "approach": {
     "german": "Ansatz",
@@ -12181,7 +12961,8 @@
     "lemma": "ansatz",
     "rank": 1523,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ansätze"
   },
   "process": {
     "german": "Prozess",
@@ -12189,7 +12970,8 @@
     "lemma": "prozess",
     "rank": 1524,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Prozesse"
   },
   "phase": {
     "german": "Phase",
@@ -12205,7 +12987,8 @@
     "lemma": "zyklus",
     "rank": 1526,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Zyklen"
   },
   "pattern": {
     "german": "Muster",
@@ -12221,7 +13004,8 @@
     "lemma": "struktur",
     "rank": 1528,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Strukturen"
   },
   "foundation": {
     "german": "Grundlage",
@@ -12229,7 +13013,8 @@
     "lemma": "grundlage",
     "rank": 1529,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Grundlagen"
   },
   "core": {
     "german": "Kern",
@@ -12237,7 +13022,8 @@
     "lemma": "kern",
     "rank": 1530,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Kerne"
   },
   "surface": {
     "german": "Oberfläche",
@@ -12245,7 +13031,8 @@
     "lemma": "oberfläche",
     "rank": 1531,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Oberflächen"
   },
   "layer": {
     "german": "Schicht",
@@ -12253,7 +13040,8 @@
     "lemma": "schicht",
     "rank": 1532,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schichten"
   },
   "block": {
     "german": "Block",
@@ -12261,7 +13049,8 @@
     "lemma": "block",
     "rank": 1533,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Blöcke"
   },
   "unit": {
     "german": "Einheit",
@@ -12269,7 +13058,8 @@
     "lemma": "einheit",
     "rank": 1534,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Einheiten"
   },
   "item": {
     "german": "Gegenstand",
@@ -12277,7 +13067,8 @@
     "lemma": "gegenstand",
     "rank": 1535,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Gegenstände"
   },
   "object": {
     "german": "Objekt",
@@ -12285,7 +13076,8 @@
     "lemma": "objekt",
     "rank": 1536,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Objekte"
   },
   "material": {
     "german": "Material",
@@ -12293,7 +13085,8 @@
     "lemma": "material",
     "rank": 1537,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Materialien"
   },
   "substance": {
     "german": "Substanz",
@@ -12301,7 +13094,8 @@
     "lemma": "substanz",
     "rank": 1538,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Substanzen"
   },
   "resource": {
     "german": "Ressource",
@@ -12309,7 +13103,8 @@
     "lemma": "ressource",
     "rank": 1539,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ressourcen"
   },
   "asset": {
     "german": "Vermögenswert",
@@ -12341,7 +13136,8 @@
     "lemma": "gebühr",
     "rank": 1543,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Gebühren"
   },
   "tip": {
     "german": "Tipp",
@@ -12349,7 +13145,8 @@
     "lemma": "tipp",
     "rank": 1544,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Tipps"
   },
   "trick": {
     "german": "Trick",
@@ -12357,7 +13154,8 @@
     "lemma": "trick",
     "rank": 1545,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Tricks"
   },
   "hack": {
     "german": "Kniff",
@@ -12373,7 +13171,8 @@
     "lemma": "abkürzung",
     "rank": 1547,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Abkürzungen"
   },
   "bond": {
     "german": "Bindung",
@@ -12381,7 +13180,8 @@
     "lemma": "bindung",
     "rank": 1548,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bindungen"
   },
   "gap": {
     "german": "Lücke",
@@ -12389,7 +13189,8 @@
     "lemma": "lücke",
     "rank": 1549,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Lücken"
   },
   "split": {
     "german": "Spaltung",
@@ -12405,7 +13206,8 @@
     "lemma": "konflikt",
     "rank": 1551,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Konflikte"
   },
   "pressure": {
     "german": "Druck",
@@ -12421,7 +13223,8 @@
     "lemma": "spannung",
     "rank": 1553,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Spannungen"
   },
   "relief": {
     "german": "Erleichterung",
@@ -12477,7 +13280,8 @@
     "lemma": "drama",
     "rank": 1560,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Dramen"
   },
   "motion": {
     "german": "Bewegung",
@@ -12485,7 +13289,8 @@
     "lemma": "bewegung",
     "rank": 1561,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Bewegungen"
   },
   "movement": {
     "german": "Bewegung",
@@ -12517,7 +13322,8 @@
     "lemma": "funke",
     "rank": 1565,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Funken"
   },
   "flame": {
     "german": "Flamme",
@@ -12525,7 +13331,8 @@
     "lemma": "flamme",
     "rank": 1566,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Flammen"
   },
   "glow": {
     "german": "Leuchten",
@@ -12549,7 +13356,8 @@
     "lemma": "strahl",
     "rank": 1569,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Strahlen"
   },
   "ray": {
     "german": "Strahl",
@@ -12565,7 +13373,8 @@
     "lemma": "ton",
     "rank": 1571,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Töne"
   },
   "pitch": {
     "german": "Tonhöhe",
@@ -12605,7 +13414,8 @@
     "lemma": "schrei",
     "rank": 1576,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schreie"
   },
   "cry": {
     "german": "Schrei",
@@ -12629,7 +13439,8 @@
     "lemma": "vortrag",
     "rank": 1579,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Vorträge"
   },
   "remark": {
     "german": "Bemerkung",
@@ -12637,7 +13448,8 @@
     "lemma": "bemerkung",
     "rank": 1580,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bemerkungen"
   },
   "statement": {
     "german": "Aussage",
@@ -12645,7 +13457,8 @@
     "lemma": "aussage",
     "rank": 1581,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Aussagen"
   },
   "rumor": {
     "german": "Gerücht",
@@ -12653,7 +13466,8 @@
     "lemma": "gerücht",
     "rank": 1582,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Gerüchte"
   },
   "gossip": {
     "german": "Klatsch",
@@ -12669,7 +13483,8 @@
     "lemma": "mythos",
     "rank": 1584,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Mythen"
   },
   "legend": {
     "german": "Legende",
@@ -12677,7 +13492,8 @@
     "lemma": "legende",
     "rank": 1585,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Legenden"
   },
   "tale": {
     "german": "Erzählung",
@@ -12685,7 +13501,8 @@
     "lemma": "erzählung",
     "rank": 1586,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Erzählungen"
   },
   "plot": {
     "german": "Handlung",
@@ -12709,7 +13526,8 @@
     "lemma": "wendung",
     "rank": 1589,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Wendungen"
   },
   "clip": {
     "german": "Ausschnitt",
@@ -12717,7 +13535,8 @@
     "lemma": "ausschnitt",
     "rank": 1590,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ausschnitte"
   },
   "shot": {
     "german": "Aufnahme",
@@ -12725,7 +13544,8 @@
     "lemma": "aufnahme",
     "rank": 1591,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Aufnahmen"
   },
   "frame": {
     "german": "Rahmen",
@@ -12757,7 +13577,8 @@
     "lemma": "blick",
     "rank": 1595,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Blicke"
   },
   "glance": {
     "german": "Blick",
@@ -12781,7 +13602,8 @@
     "lemma": "perspektive",
     "rank": 1598,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Perspektiven"
   },
   "standpoint": {
     "german": "Standpunkt",
@@ -12805,7 +13627,8 @@
     "lemma": "vorurteil",
     "rank": 1601,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Vorurteile"
   },
   "prejudice": {
     "german": "Vorurteil",
@@ -12821,7 +13644,8 @@
     "lemma": "urteil",
     "rank": 1603,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Urteile"
   },
   "verdict": {
     "german": "Urteil",
@@ -12837,7 +13661,8 @@
     "lemma": "einblick",
     "rank": 1605,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Einblicke"
   },
   "wisdom": {
     "german": "Weisheit",
@@ -12845,7 +13670,8 @@
     "lemma": "weisheit",
     "rank": 1606,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Weisheiten"
   },
   "logic": {
     "german": "Logik",
@@ -12861,7 +13687,8 @@
     "lemma": "formel",
     "rank": 1608,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Formeln"
   },
   "equation": {
     "german": "Gleichung",
@@ -12869,7 +13696,8 @@
     "lemma": "gleichung",
     "rank": 1609,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Gleichungen"
   },
   "variable": {
     "german": "Variable",
@@ -12877,7 +13705,8 @@
     "lemma": "variable",
     "rank": 1610,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Variablen"
   },
   "function": {
     "german": "Funktion",
@@ -12901,7 +13730,8 @@
     "lemma": "ausgabe",
     "rank": 1613,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ausgaben"
   },
   "input": {
     "german": "Eingabe",
@@ -12909,7 +13739,8 @@
     "lemma": "eingabe",
     "rank": 1614,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Eingaben"
   },
   "loop": {
     "german": "Schleife",
@@ -12917,7 +13748,8 @@
     "lemma": "schleife",
     "rank": 1615,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Schleifen"
   },
   "queue": {
     "german": "Warteschlange",
@@ -12949,7 +13781,8 @@
     "lemma": "zweig",
     "rank": 1619,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zweige"
   },
   "edition": {
     "german": "Ausgabe",
@@ -12965,7 +13798,8 @@
     "lemma": "entwurf",
     "rank": 1621,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Entwürfe"
   },
   "copy": {
     "german": "Kopie",
@@ -12973,7 +13807,8 @@
     "lemma": "kopie",
     "rank": 1622,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Kopien"
   },
   "sample": {
     "german": "Probe",
@@ -12981,7 +13816,8 @@
     "lemma": "probe",
     "rank": 1623,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Proben"
   },
   "demo": {
     "german": "Demo",
@@ -12997,7 +13833,8 @@
     "lemma": "versuch",
     "rank": 1625,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Versuche"
   },
   "attempt": {
     "german": "Versuch",
@@ -13021,7 +13858,8 @@
     "lemma": "hindernis",
     "rank": 1628,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Hindernisse"
   },
   "barrier": {
     "german": "Barriere",
@@ -13029,7 +13867,8 @@
     "lemma": "barriere",
     "rank": 1629,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Barrieren"
   },
   "hurdle": {
     "german": "Hürde",
@@ -13037,7 +13876,8 @@
     "lemma": "hürde",
     "rank": 1630,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Hürden"
   },
   "setback": {
     "german": "Rückschlag",
@@ -13045,7 +13885,8 @@
     "lemma": "rückschlag",
     "rank": 1631,
     "pos": "noun",
-    "cefr": "B2"
+    "cefr": "B2",
+    "plural": "Rückschläge"
   },
   "breakthrough": {
     "german": "Durchbruch",
@@ -13077,7 +13918,8 @@
     "lemma": "auszeichnung",
     "rank": 1635,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Auszeichnungen"
   },
   "honor": {
     "german": "Ehre",
@@ -13117,7 +13959,8 @@
     "lemma": "rang",
     "rank": 1640,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Ränge"
   },
   "grade": {
     "german": "Note",
@@ -13125,7 +13968,8 @@
     "lemma": "note",
     "rank": 1641,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Noten"
   },
   "mark": {
     "german": "Markierung",
@@ -13141,7 +13985,8 @@
     "lemma": "stelle",
     "rank": 1643,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Stellen"
   },
   "site": {
     "german": "Standort",
@@ -13149,7 +13994,8 @@
     "lemma": "standort",
     "rank": 1644,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Standorte"
   },
   "location": {
     "german": "Ort",
@@ -13165,7 +14011,8 @@
     "lemma": "position",
     "rank": 1646,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Positionen"
   },
   "zone": {
     "german": "Zone",
@@ -13173,7 +14020,8 @@
     "lemma": "zone",
     "rank": 1647,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zonen"
   },
   "district": {
     "german": "Bezirk",
@@ -13181,7 +14029,8 @@
     "lemma": "bezirk",
     "rank": 1648,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Bezirke"
   },
   "neighborhood": {
     "german": "Nachbarschaft",
@@ -13197,7 +14046,8 @@
     "lemma": "vorort",
     "rank": 1650,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Vororte"
   },
   "downtown": {
     "german": "Innenstadt",
@@ -13213,7 +14063,8 @@
     "lemma": "allee",
     "rank": 1652,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Alleen"
   },
   "lane": {
     "german": "Spur",
@@ -13221,7 +14072,8 @@
     "lemma": "spur",
     "rank": 1653,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Spuren"
   },
   "route": {
     "german": "Route",
@@ -13229,7 +14081,8 @@
     "lemma": "route",
     "rank": 1654,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Routen"
   },
   "track": {
     "german": "Spur",
@@ -13261,7 +14114,8 @@
     "lemma": "modus",
     "rank": 1658,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Modi"
   },
   "pace": {
     "german": "Tempo",
@@ -13285,7 +14139,8 @@
     "lemma": "verspätung",
     "rank": 1661,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Verspätungen"
   },
   "pause": {
     "german": "Pause",
@@ -13293,7 +14148,8 @@
     "lemma": "pause",
     "rank": 1662,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Pausen"
   },
   "break": {
     "german": "Pause",
@@ -13317,7 +14173,8 @@
     "lemma": "zeitraum",
     "rank": 1665,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zeiträume"
   },
   "duration": {
     "german": "Dauer",
@@ -13333,7 +14190,8 @@
     "lemma": "datum",
     "rank": 1667,
     "pos": "noun",
-    "cefr": "A1"
+    "cefr": "A1",
+    "plural": "Daten"
   },
   "occasion": {
     "german": "Anlass",
@@ -13341,7 +14199,8 @@
     "lemma": "anlass",
     "rank": 1668,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Anlässe"
   },
   "ceremony": {
     "german": "Zeremonie",
@@ -13349,7 +14208,8 @@
     "lemma": "zeremonie",
     "rank": 1669,
     "pos": "noun",
-    "cefr": "B1"
+    "cefr": "B1",
+    "plural": "Zeremonien"
   },
   "celebration": {
     "german": "Feier",
@@ -13357,7 +14217,8 @@
     "lemma": "feier",
     "rank": 1670,
     "pos": "noun",
-    "cefr": "A2"
+    "cefr": "A2",
+    "plural": "Feiern"
   },
   "go": {
     "german": "gehen",
@@ -18432,9 +19293,9 @@
     "cefr": "A1"
   },
   "that": {
-    "german": "dass",
+    "german": "das",
     "article": null,
-    "lemma": "dass",
+    "lemma": "das",
     "rank": 2305,
     "pos": "func",
     "cefr": "A1"
@@ -18968,9 +19829,9 @@
     "cefr": "A1"
   },
   "from": {
-    "german": "aus",
+    "german": "von",
     "article": null,
-    "lemma": "aus",
+    "lemma": "von",
     "rank": 2372,
     "pos": "func",
     "cefr": "A1"

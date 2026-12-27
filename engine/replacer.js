@@ -230,14 +230,146 @@
     "decade", "decades", "century", "centuries", "hour", "hours", "few", "several",
   ]);
 
-  function disambiguateEntry(original, baseEnglish, entry, prevWord, nextWord) {
+  const THAT_CONJ_PRECEDERS = new Set([
+    "think", "thought", "know", "knew", "say", "said", "says", "believe", "believed",
+    "mean", "means", "meant", "show", "shows", "showed", "prove", "proves", "proved",
+    "hope", "hoped", "wish", "feel", "felt", "see", "saw", "hear", "heard", "find", "found",
+    "realize", "realized", "notice", "noticed", "suggest", "suggests", "imply", "implies",
+    "claim", "claims", "argue", "ensure", "assume", "expect", "so", "fact", "idea", "reason",
+  ]);
+
+  const DURATION_FOLLOWERS = new Set([
+    "year", "years", "month", "months", "week", "weeks", "day", "days",
+    "hour", "hours", "minute", "minutes", "decade", "decades", "ages", "ever",
+  ]);
+
+  const IRREGULAR_PLURALS = new Set([
+    "men", "women", "children", "feet", "teeth", "mice", "lives", "knives", "wives", "leaves", "wolves", "people",
+  ]);
+
+  function isEnglishPlural(original, baseEnglish) {
+    const lower = original.toLowerCase().replace(/’/g, "'");
+    if (lower === baseEnglish) return false;
+    if (IRREGULAR_PLURALS.has(lower)) return true;
+    if (lower.endsWith("s") && !lower.endsWith("'s") && !lower.endsWith("ss")) {
+      return true;
+    }
+    return false;
+  }
+
+  function findUpcomingNounInfo(wordIndices, tokens, startWi, dictionary) {
+    for (let j = startWi + 1; j <= Math.min(wordIndices.length - 1, startWi + 3); j++) {
+      const nextTok = tokens[wordIndices[j]];
+      const lk = lookupEnglishWord(nextTok.original, dictionary);
+      if (!lk) continue;
+      // Treat "past" before a time word as an adjective, not a noun
+      const afterWord =
+        j + 1 < wordIndices.length
+          ? tokens[wordIndices[j + 1]].original.toLowerCase()
+          : "";
+      if (lk.baseEnglish === "past" && TIME_FOLLOWERS.has(afterWord)) {
+        continue;
+      }
+      if (lk.entry.pos === "noun") {
+        return {
+          article: lk.entry.article,
+          isPlural: isEnglishPlural(nextTok.original, lk.baseEnglish),
+        };
+      }
+      if (lk.entry.pos !== "adj" && lk.entry.pos !== "adv") break;
+    }
+    return null;
+  }
+
+  function disambiguateEntry(original, baseEnglish, entry, ctx) {
     if (!entry) return entry;
-    const prev = (prevWord || "").toLowerCase().replace(/’/g, "'");
-    const next = (nextWord || "").toLowerCase().replace(/’/g, "'");
+    const prev = (ctx.prevWord || "").toLowerCase().replace(/’/g, "'");
+    const next = (ctx.nextWord || "").toLowerCase().replace(/’/g, "'");
+    const nextRaw = ctx.nextRaw || "";
+    const upcomingNoun = ctx.upcomingNoun || null;
+
+    // Pluralize German nouns when English source token is plural
+    if (entry.pos === "noun" && entry.plural && isEnglishPlural(original, baseEnglish)) {
+      entry = { ...entry, german: entry.plural, _singularGerman: entry.german };
+    }
 
     switch (baseEnglish) {
+      case "the": {
+        if (upcomingNoun) {
+          const art = upcomingNoun.isPlural ? "die" : (upcomingNoun.article || "die");
+          return { ...entry, german: art, lemma: art, pos: "func" };
+        }
+        return entry;
+      }
+
+      case "a":
+      case "an": {
+        if (upcomingNoun && !upcomingNoun.isPlural && upcomingNoun.article === "die") {
+          return { ...entry, german: "eine", lemma: "ein", pos: "func" };
+        }
+        return entry;
+      }
+
+      case "my":
+      case "your":
+      case "our": {
+        if (upcomingNoun && (upcomingNoun.isPlural || upcomingNoun.article === "die")) {
+          const fem = baseEnglish === "my" ? "meine" : baseEnglish === "your" ? "deine" : "unsere";
+          return { ...entry, german: fem, pos: "func" };
+        }
+        return entry;
+      }
+
+      case "that": {
+        if (THAT_CONJ_PRECEDERS.has(prev)) {
+          return { ...entry, german: "dass", lemma: "dass", pos: "func" };
+        }
+        return { ...entry, german: "das", lemma: "das", pos: "func" };
+      }
+
+      case "are": {
+        if (prev === "you") return { ...entry, german: "bist", lemma: "sein", pos: "func" };
+        return { ...entry, german: "sind", lemma: "sein", pos: "func" };
+      }
+
+      case "have": {
+        if (prev === "i") return { ...entry, german: "habe", lemma: "haben", pos: "func" };
+        if (prev === "you") return { ...entry, german: "hast", lemma: "haben", pos: "func" };
+        return { ...entry, german: "haben", lemma: "haben", pos: "func" };
+      }
+
+      case "can": {
+        if (prev === "we" || prev === "they") return { ...entry, german: "können", lemma: "können", pos: "func" };
+        if (prev === "you") return { ...entry, german: "kannst", lemma: "können", pos: "func" };
+        return { ...entry, german: "kann", lemma: "können", pos: "func" };
+      }
+
+      case "will": {
+        if (prev === "i") return { ...entry, german: "werde", lemma: "werden", pos: "func" };
+        if (prev === "you") return { ...entry, german: "wirst", lemma: "werden", pos: "func" };
+        if (prev === "we" || prev === "they") return { ...entry, german: "werden", lemma: "werden", pos: "func" };
+        return { ...entry, german: "wird", lemma: "werden", pos: "func" };
+      }
+
+      case "should": {
+        if (prev === "we" || prev === "they") return { ...entry, german: "sollten", lemma: "sollen", pos: "func" };
+        if (prev === "you") return { ...entry, german: "solltest", lemma: "sollen", pos: "func" };
+        return { ...entry, german: "sollte", lemma: "sollen", pos: "func" };
+      }
+
+      case "would": {
+        if (prev === "we" || prev === "they") return { ...entry, german: "würden", lemma: "werden", pos: "func" };
+        if (prev === "you") return { ...entry, german: "würdest", lemma: "werden", pos: "func" };
+        return { ...entry, german: "würde", lemma: "werden", pos: "func" };
+      }
+
+      case "must": {
+        if (prev === "we" || prev === "they") return { ...entry, german: "müssen", lemma: "müssen", pos: "func" };
+        if (prev === "you") return { ...entry, german: "musst", lemma: "müssen", pos: "func" };
+        return { ...entry, german: "muss", lemma: "müssen", pos: "func" };
+      }
+
       case "like": {
-        // "I like", "would like", "don't like", "to like" -> mögen; otherwise "wie" (like Amazon, looks like)
         const isVerbContext =
           (prev &&
             (prev === "i" ||
@@ -255,10 +387,72 @@
               prev === "never")) ||
           original.toLowerCase() === "liked" ||
           original.toLowerCase() === "liking";
-        if (isVerbContext && next !== "a" && next !== "the" && next !== "this" && next !== "that") {
+        if (isVerbContext) {
           return { ...entry, german: "mögen", article: null, lemma: "mögen", pos: "verb" };
         }
         return { ...entry, german: "wie", article: null, lemma: "wie", pos: "func" };
+      }
+
+      case "for": {
+        if (DURATION_FOLLOWERS.has(next)) {
+          return { ...entry, german: "seit", lemma: "seit", pos: "func" };
+        }
+        return entry;
+      }
+
+      case "by": {
+        if (/^\d/.test(nextRaw)) {
+          return { ...entry, german: nextRaw.includes("%") ? "um" : "bis", lemma: "bis", pos: "func" };
+        }
+        return { ...entry, german: "von", lemma: "von", pos: "func" };
+      }
+
+      case "since": {
+        if (prev === "" || next === "we" || next === "i" || next === "they" || next === "it" || next === "you") {
+          return { ...entry, german: "da", lemma: "da", pos: "func" };
+        }
+        return { ...entry, german: "seit", lemma: "seit", pos: "func" };
+      }
+
+      case "so": {
+        if (prev === "" || next === "i" || next === "we" || next === "you" || next === "they") {
+          return { ...entry, german: "also", lemma: "also", pos: "func" };
+        }
+        return { ...entry, german: "so", lemma: "so", pos: "func" };
+      }
+
+      case "just": {
+        if (next === "a" || next === "an" || next === "one" || next === "two" || next === "few") {
+          return { ...entry, german: "nur", lemma: "nur", pos: "func" };
+        }
+        if (next.endsWith("ed")) {
+          return { ...entry, german: "gerade", lemma: "gerade", pos: "adv" };
+        }
+        return { ...entry, german: "einfach", lemma: "einfach", pos: "adv" };
+      }
+
+      case "as": {
+        if (prev === "even") {
+          return { ...entry, german: "während", lemma: "während", pos: "func" };
+        }
+        if (prev === "such" || next === "well" || next === "fast" || next === "good" || next === "much" || next === "many") {
+          return { ...entry, german: "wie", lemma: "wie", pos: "func" };
+        }
+        return { ...entry, german: "als", lemma: "als", pos: "func" };
+      }
+
+      case "over": {
+        if (prev === "is" || prev === "was" || prev === "it's" || next === "") {
+          return { ...entry, german: "vorbei", lemma: "vorbei", pos: "adv" };
+        }
+        return entry;
+      }
+
+      case "about": {
+        if (/^\d/.test(nextRaw)) {
+          return { ...entry, german: "ungefähr", lemma: "ungefähr", pos: "adv" };
+        }
+        return entry;
       }
 
       case "back": {
@@ -279,7 +473,7 @@
           prev === "every" ||
           original.toLowerCase() === "rights"
         ) {
-          return { ...entry, german: "Recht", article: "das", lemma: "recht", pos: "noun" };
+          return { ...entry, german: original.toLowerCase() === "rights" ? "Rechte" : "Recht", article: "das", lemma: "recht", pos: "noun" };
         }
         if (prev === "the" || prev === "your" || prev === "my" || prev === "on") {
           return { ...entry, german: "rechts", article: null, lemma: "rechts", pos: "adv" };
@@ -308,7 +502,7 @@
 
       case "kind": {
         if (next === "of" || prev === "what" || prev === "this" || prev === "that" || prev === "some" || prev === "any" || prev === "all" || original.toLowerCase() === "kinds") {
-          return { ...entry, german: "Art", article: "die", lemma: "art", pos: "noun" };
+          return { ...entry, german: original.toLowerCase() === "kinds" ? "Arten" : "Art", article: "die", lemma: "art", pos: "noun" };
         }
         return entry;
       }
@@ -344,6 +538,22 @@
       case "change": {
         if (VERB_PRECEDERS.has(prev) && !NOUN_PRECEDERS.has(prev)) {
           return { ...entry, german: "ändern", article: null, lemma: "ändern", pos: "verb" };
+        }
+        return entry;
+      }
+
+      case "decline": {
+        if (
+          prev === "to" ||
+          prev === "slowly" ||
+          prev === "rapidly" ||
+          prev === "quickly" ||
+          prev === "sharply" ||
+          VERB_PRECEDERS.has(prev) ||
+          original.toLowerCase() === "declined" ||
+          original.toLowerCase() === "declining"
+        ) {
+          return { ...entry, german: "sinken", article: null, lemma: "sinken", pos: "verb" };
         }
         return entry;
       }
@@ -459,13 +669,23 @@
 
         const prevWord = wi > 0 ? tokens[wordIndices[wi - 1]].original : "";
         const nextWord = wi < wordIndices.length - 1 ? tokens[wordIndices[wi + 1]].original : "";
-        const entry = disambiguateEntry(
-          tok.original,
-          lookup.baseEnglish,
-          lookup.entry,
+        const nextTokAfter = idx + 1 < tokens.length ? tokens[idx + 1].original.trim() : "";
+        const nextRaw = nextTokAfter || nextWord;
+        const upcomingNoun =
+          lookup.baseEnglish === "the" ||
+          lookup.baseEnglish === "a" ||
+          lookup.baseEnglish === "an" ||
+          lookup.baseEnglish === "my" ||
+          lookup.baseEnglish === "your" ||
+          lookup.baseEnglish === "our"
+            ? findUpcomingNounInfo(wordIndices, tokens, wi, this.dictionary)
+            : null;
+        const entry = disambiguateEntry(tok.original, lookup.baseEnglish, lookup.entry, {
           prevWord,
-          nextWord
-        );
+          nextWord,
+          nextRaw,
+          upcomingNoun,
+        });
 
         const lemma = this.resolveLemma(entry.lemma || entry.german);
         const vocabEntry = vocab[lemma];
@@ -536,9 +756,10 @@
         if (tok.replaced && tok.candidate) {
           const entry = tok.candidate.entry;
           const displayGerman = applyCase(tok.original, entry.german, entry.pos);
+          const tooltipBaseGerman = entry._singularGerman || entry.german;
           const fullGerman = entry.article
-            ? `${entry.article} ${entry.german}`
-            : entry.german;
+            ? `${entry.article} ${tooltipBaseGerman}`
+            : tooltipBaseGerman;
 
           tok.text = displayGerman;
           tok.lemma = tok.candidate.lemma;

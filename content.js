@@ -258,6 +258,9 @@
       if (this.youtubeAdapter) {
         this.youtubeAdapter.reset();
       }
+      try {
+        global.postMessage({ source: "DEUTSCHSTREAM_CONTENT", type: "RESET_VIDEO" }, "*");
+      } catch (_) {}
       if (this.netflixAdapter) {
         this.netflixAdapter.reset();
       }
