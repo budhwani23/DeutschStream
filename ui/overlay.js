@@ -77,7 +77,7 @@
       this.host.id = "deutschstream-overlay-host";
       this.host.setAttribute("data-deutschstream", "true");
       this.host.style.cssText =
-        "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483640;";
+        "display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483640;";
 
       this.shadow = this.host.attachShadow({ mode: "open" });
 
@@ -127,8 +127,12 @@
     async _loadExternalCss(styleEl) {
       try {
         if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
-          const cssUrl = chrome.runtime.getURL("ui/overlay.css");
-          const resp = await fetch(cssUrl);
+          const ver =
+            chrome.runtime.getManifest && chrome.runtime.getManifest().version
+              ? `?v=${encodeURIComponent(chrome.runtime.getManifest().version)}`
+              : "";
+          const cssUrl = chrome.runtime.getURL("ui/overlay.css") + ver;
+          const resp = await fetch(cssUrl, { cache: "no-store" });
           if (resp.ok) {
             const cssText = await resp.text();
             if (!this._destroyed && styleEl) {
@@ -141,23 +145,50 @@
       }
     }
 
-    _handleFullscreenChange() {
-      if (this._destroyed || !this.host) return;
+    _ensureMounted() {
+      if (this._destroyed || !this.host || !this.video) return;
       const fsEl =
         document.fullscreenElement || document.webkitFullscreenElement || null;
+      const playerContainer = findBestContainer(this.video);
 
       if (fsEl && fsEl.tagName !== "VIDEO" && fsEl.contains(this.video)) {
-        if (this.host.parentElement !== fsEl) {
-          this._ensureContainerPositioned(fsEl);
-          fsEl.appendChild(this.host);
+        // Keep the overlay inside the video player container (e.g. .html5-video-player)
+        // when it is already inside the fullscreen root (e.g. YouTube's scrollable ytd-watch-flexy),
+        // so subtitles stay pinned to the video viewport instead of the bottom of the page.
+        if (playerContainer && fsEl.contains(playerContainer)) {
+          if (this.host.parentElement !== playerContainer) {
+            this._ensureContainerPositioned(playerContainer);
+            playerContainer.appendChild(this.host);
+          }
+          this.host.style.position = "absolute";
+          this.host.style.width = "100%";
+          this.host.style.height = "100%";
+          this.container = playerContainer;
+        } else {
+          if (this.host.parentElement !== fsEl) {
+            this._ensureContainerPositioned(fsEl);
+            fsEl.appendChild(this.host);
+          }
+          this.host.style.position = "fixed";
+          this.host.style.width = "100vw";
+          this.host.style.height = "100vh";
+          this.container = fsEl;
         }
-      } else {
-        const target = findBestContainer(this.video);
-        if (target && this.host.parentElement !== target) {
-          this._ensureContainerPositioned(target);
-          target.appendChild(this.host);
+      } else if (playerContainer) {
+        if (this.host.parentElement !== playerContainer) {
+          this._ensureContainerPositioned(playerContainer);
+          playerContainer.appendChild(this.host);
         }
+        this.host.style.position = "absolute";
+        this.host.style.width = "100%";
+        this.host.style.height = "100%";
+        this.container = playerContainer;
       }
+    }
+
+    _handleFullscreenChange() {
+      if (this._destroyed || !this.host) return;
+      this._ensureMounted();
 
       // Re-apply native caption hiding if needed
       if (this._nativeHidden) {
@@ -198,6 +229,10 @@
 
     renderTokens(tokens) {
       if (this._destroyed || !this.subtitleBox || !this.subtitleRegion) return;
+
+      if (!this.host || !this.host.isConnected) {
+        this._ensureMounted();
+      }
 
       if (!tokens || tokens.length === 0) {
         this.clearCue();
