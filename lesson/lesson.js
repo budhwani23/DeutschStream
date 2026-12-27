@@ -427,7 +427,13 @@
 
   async function init() {
     try {
-      const resp = await fetch(chrome.runtime.getURL("data/de_freq_1000.json"));
+      const ver =
+        chrome.runtime.getManifest && chrome.runtime.getManifest().version
+          ? `?v=${encodeURIComponent(chrome.runtime.getManifest().version)}`
+          : "";
+      const resp = await fetch(chrome.runtime.getURL("data/de_freq_1000.json") + ver, {
+        cache: "no-store",
+      });
       if (resp.ok) {
         dictionary = await resp.json();
       }

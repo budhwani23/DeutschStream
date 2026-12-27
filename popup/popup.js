@@ -45,9 +45,14 @@
       btn.classList.toggle("active", btnMinutes === interval);
     });
 
-    statusMessage.textContent = settings.enabled
-      ? "Active on video players"
-      : "Paused — native subtitles restored";
+    const ver =
+      chrome.runtime && chrome.runtime.getManifest
+        ? ` • v${chrome.runtime.getManifest().version}`
+        : "";
+    statusMessage.textContent =
+      (settings.enabled
+        ? "Active on video players"
+        : "Paused — native subtitles restored") + ver;
   }
 
   function renderStats(vocab) {

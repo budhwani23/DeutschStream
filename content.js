@@ -183,9 +183,13 @@
         return;
       }
       try {
+        const ver =
+          chrome.runtime.getManifest && chrome.runtime.getManifest().version
+            ? `?v=${encodeURIComponent(chrome.runtime.getManifest().version)}`
+            : "";
         const [dictResp, lemmaResp] = await Promise.all([
-          fetch(chrome.runtime.getURL("data/de_freq_1000.json")),
-          fetch(chrome.runtime.getURL("data/lemma_map.json")),
+          fetch(chrome.runtime.getURL("data/de_freq_1000.json") + ver, { cache: "no-store" }),
+          fetch(chrome.runtime.getURL("data/lemma_map.json") + ver, { cache: "no-store" }),
         ]);
         if (dictResp.ok) {
           this.dictionary = await dictResp.json();
