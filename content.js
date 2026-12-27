@@ -100,7 +100,10 @@
       this.overlay = null;
       this.quizTimer = null;
       this.quizModal = null;
+      this.summaryModal = null;
 
+      this.sessionWords = new Map();
+      this._summaryShownForVideo = false;
       this._lastCueKey = "";
       this._currentHtml5Cue = null;
       this._lastUrl = global.location ? global.location.href : "";
@@ -108,6 +111,7 @@
       this._domObserver = null;
       this._urlCheckInterval = null;
       this._onVideoTimeUpdate = this._handleVideoTimeUpdate.bind(this);
+      this._onVideoEnded = this._handleVideoEnded.bind(this);
       this._onWindowMessage = this._handleWindowMessage.bind(this);
       this._onNavigate = this._handleSpaNavigation.bind(this);
 
@@ -122,8 +126,11 @@
 
       if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
         chrome.runtime.onMessage.addListener((message) => {
-          if (message && message.type === "DEUTSCHSTREAM_SETTINGS_UPDATED" && message.settings) {
+          if (!message) return;
+          if (message.type === "DEUTSCHSTREAM_SETTINGS_UPDATED" && message.settings) {
             this._applySettings(message.settings);
+          } else if (message.type === "DEUTSCHSTREAM_OPEN_SUMMARY") {
+            this.openVideoSummary();
           }
         });
       }
@@ -253,7 +260,13 @@
       this._lastUrl = global.location ? global.location.href : "";
       this._lastCueKey = "";
       this._currentHtml5Cue = null;
+      this.sessionWords.clear();
+      this._summaryShownForVideo = false;
       this.replacer.clearRecent();
+
+      if (this.summaryModal) {
+        this.summaryModal.close();
+      }
 
       if (this.youtubeAdapter) {
         this.youtubeAdapter.reset();
@@ -298,10 +311,15 @@
     _teardownVideo() {
       if (this.activeVideo) {
         this.activeVideo.removeEventListener("timeupdate", this._onVideoTimeUpdate);
+        this.activeVideo.removeEventListener("ended", this._onVideoEnded);
       }
       if (this.html5Adapter) {
         this.html5Adapter.destroy();
         this.html5Adapter = null;
+      }
+      if (this.summaryModal) {
+        this.summaryModal.destroy();
+        this.summaryModal = null;
       }
       if (this.quizModal) {
         this.quizModal.destroy();
@@ -318,6 +336,8 @@
       this.activeVideo = null;
       this._lastCueKey = "";
       this._currentHtml5Cue = null;
+      this.sessionWords.clear();
+      this._summaryShownForVideo = false;
     }
 
     _hasActiveSubtitleCues() {
@@ -383,13 +403,26 @@
         },
       });
 
+      this.summaryModal = DS.VideoSummaryModal
+        ? new DS.VideoSummaryModal({
+            video,
+            overlay: this.overlay,
+            onOpen: () => {
+              if (this.quizTimer) this.quizTimer.setSuspended(true);
+            },
+            onClose: () => {
+              if (this.quizTimer) this.quizTimer.setSuspended(false);
+            },
+          })
+        : null;
+
       this.quizTimer = new DS.QuizTimer(video, {
         intervalMinutes: this.settings.quizIntervalMinutes,
         getActiveCue: (t) => this._getActiveCue(t),
         getRecentShownWords: () => this.replacer.getRecentShownWords(),
         getVocab: () => this.vocabTracker.getVocab(),
         onTriggerQuiz: (wordItem) => {
-          if (this.settings.enabled && this.quizModal) {
+          if (this.settings.enabled && this.quizModal && !(this.summaryModal && this.summaryModal.isOpen)) {
             this.quizModal.open(wordItem);
           }
         },
@@ -397,6 +430,7 @@
       this.quizTimer.setEnabled(Boolean(this.settings.enabled));
 
       video.addEventListener("timeupdate", this._onVideoTimeUpdate);
+      video.addEventListener("ended", this._onVideoEnded);
       this._renderCurrentCue(true);
     }
 
@@ -430,7 +464,67 @@
     }
 
     _handleVideoTimeUpdate() {
+      if (
+        this._summaryShownForVideo &&
+        this.activeVideo &&
+        Number.isFinite(this.activeVideo.duration) &&
+        this.activeVideo.currentTime < this.activeVideo.duration - 5
+      ) {
+        this._summaryShownForVideo = false;
+      }
       this._renderCurrentCue(false);
+    }
+
+    _handleVideoEnded() {
+      if (!this.settings.enabled || this._summaryShownForVideo) return;
+      if (this.sessionWords.size === 0) return;
+      this._summaryShownForVideo = true;
+      this.openVideoSummary();
+    }
+
+    openVideoSummary() {
+      if (!this.summaryModal) return;
+      if (this.quizModal && this.quizModal.isOpen) return;
+      if (this.activeVideo && !this.activeVideo.paused) {
+        try {
+          this.activeVideo.pause();
+        } catch (_) {}
+      }
+      const vocab = this.vocabTracker.getVocab();
+      const words = Array.from(this.sessionWords.values()).map((w) => ({
+        ...w,
+        status: vocab[w.lemma] ? vocab[w.lemma].status : w.status || "new",
+      }));
+      this.summaryModal.open(words);
+    }
+
+    _recordSessionWords(swapped) {
+      if (!Array.isArray(swapped) || swapped.length === 0) return;
+      for (const item of swapped) {
+        if (!item || !item.lemma) continue;
+        const existing = this.sessionWords.get(item.lemma);
+        if (existing) {
+          existing.count += 1;
+          existing.status = item.status || existing.status;
+        } else {
+          const fullGerman = item.fullGerman || item.german || item.displayGerman;
+          const phonetic =
+            DS.Pronunciation && typeof DS.Pronunciation.toEnglishPronunciation === "function"
+              ? DS.Pronunciation.toEnglishPronunciation(fullGerman)
+              : "";
+          this.sessionWords.set(item.lemma, {
+            lemma: item.lemma,
+            german: item.german,
+            article: item.article,
+            fullGerman: fullGerman,
+            english: item.english || item.originalEnglish,
+            phonetic: phonetic,
+            pos: item.pos || "other",
+            status: item.status || "new",
+            count: 1,
+          });
+        }
+      }
     }
 
     _renderCurrentCue(force) {
@@ -466,6 +560,10 @@
       });
 
       this.overlay.renderTokens(result.tokens);
+
+      if (isNewCue && result.swapped.length > 0) {
+        this._recordSessionWords(result.swapped);
+      }
 
       const trackableSwapped = result.swapped.filter((item) => item.pos !== "func");
       if (isNewCue && trackableSwapped.length > 0) {

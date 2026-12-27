@@ -253,9 +253,14 @@
           const tooltip = document.createElement("span");
           tooltip.className = "ds-tooltip";
 
+          const topRow = document.createElement("span");
+          topRow.className = "ds-tooltip-row";
+
+          const speakText = tok.fullGerman || tok.german || tok.text;
+
           const dePart = document.createElement("span");
           dePart.className = "ds-tooltip-de";
-          dePart.textContent = tok.fullGerman || tok.german;
+          dePart.textContent = speakText;
 
           const eqPart = document.createElement("span");
           eqPart.className = "ds-tooltip-eq";
@@ -265,16 +270,50 @@
           enPart.className = "ds-tooltip-en";
           enPart.textContent = tok.english || tok.originalEnglish;
 
-          tooltip.appendChild(dePart);
-          tooltip.appendChild(eqPart);
-          tooltip.appendChild(enPart);
+          topRow.appendChild(dePart);
+          topRow.appendChild(eqPart);
+          topRow.appendChild(enPart);
+
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "ds-speak-btn";
+          speakBtn.title = `Listen to pronunciation: ${speakText}`;
+          speakBtn.setAttribute("aria-label", `Pronounce ${speakText}`);
+          speakBtn.textContent = "🔊";
+          speakBtn.addEventListener("mousedown", (e) => e.stopPropagation());
+          speakBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (DS.Pronunciation && typeof DS.Pronunciation.speakGerman === "function") {
+              speakBtn.classList.add("ds-speaking");
+              DS.Pronunciation.speakGerman(speakText, {
+                onEnd: () => speakBtn.classList.remove("ds-speaking"),
+              });
+            }
+          });
+          topRow.appendChild(speakBtn);
 
           if (tok.status && tok.status !== "new") {
             const meta = document.createElement("span");
             meta.className = "ds-tooltip-meta";
             meta.textContent = tok.status;
-            tooltip.appendChild(meta);
+            topRow.appendChild(meta);
           }
+
+          tooltip.appendChild(topRow);
+
+          if (DS.Pronunciation && typeof DS.Pronunciation.toEnglishPronunciation === "function") {
+            const phonetic = DS.Pronunciation.toEnglishPronunciation(speakText);
+            if (phonetic) {
+              const phonEl = document.createElement("span");
+              phonEl.className = "ds-tooltip-phonetic";
+              phonEl.textContent = `Pronounce: "${phonetic}"`;
+              tooltip.appendChild(phonEl);
+            }
+          }
+
+          tooltip.addEventListener("click", (e) => e.stopPropagation());
+          tooltip.addEventListener("mousedown", (e) => e.stopPropagation());
 
           span.appendChild(tooltip);
           frag.appendChild(span);

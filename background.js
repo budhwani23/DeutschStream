@@ -118,9 +118,15 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message && message.type === "DEUTSCHSTREAM_UPDATE_BADGE") {
+  if (!message) return false;
+  if (message.type === "DEUTSCHSTREAM_UPDATE_BADGE") {
     updateBadge(false).then((dueCount) => sendResponse({ dueCount }));
     return true;
+  }
+  if (message.type === "DEUTSCHSTREAM_OPEN_LESSON") {
+    chrome.tabs.create({ url: chrome.runtime.getURL("lesson/lesson.html") });
+    sendResponse({ ok: true });
+    return false;
   }
   return false;
 });

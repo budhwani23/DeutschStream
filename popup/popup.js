@@ -17,6 +17,7 @@
   const learningCountEl = document.getElementById("learningCount");
   const dueCountEl = document.getElementById("dueCount");
   const openLessonBtn = document.getElementById("openLessonBtn");
+  const openSummaryBtn = document.getElementById("openSummaryBtn");
   const lessonDuePill = document.getElementById("lessonDuePill");
   const statusMessage = document.getElementById("statusMessage");
 
@@ -149,6 +150,22 @@
     openLessonBtn.addEventListener("click", () => {
       chrome.tabs.create({ url: chrome.runtime.getURL("lesson/lesson.html") });
     });
+
+    if (openSummaryBtn) {
+      openSummaryBtn.addEventListener("click", async () => {
+        try {
+          const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+          if (activeTab && activeTab.id) {
+            await chrome.tabs.sendMessage(activeTab.id, {
+              type: "DEUTSCHSTREAM_OPEN_SUMMARY",
+            });
+            window.close();
+          }
+        } catch (_) {
+          statusMessage.textContent = "Open a video tab to view its summary";
+        }
+      });
+    }
 
     chrome.storage.onChanged.addListener((changes, areaName) => {
       if (areaName !== "local") return;

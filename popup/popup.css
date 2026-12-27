@@ -311,6 +311,24 @@ body {
   display: none;
 }
 
+.secondary-action-btn {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.secondary-action-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--gold);
+}
+
 .footer {
   text-align: center;
   padding-top: 2px;
