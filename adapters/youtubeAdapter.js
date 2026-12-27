@@ -135,9 +135,17 @@
     if (!url || typeof url !== "string") return true;
     try {
       const parsed = new URL(url, "https://www.youtube.com");
-      const lang = (parsed.searchParams.get("lang") || parsed.searchParams.get("tlang") || "").toLowerCase();
-      if (!lang) return true;
-      return lang === "en" || lang.startsWith("en-") || lang.startsWith("en_");
+      // tlang (auto-translated target language) overrides lang (source language)
+      const tlang = (parsed.searchParams.get("tlang") || "").toLowerCase();
+      const lang = (parsed.searchParams.get("lang") || "").toLowerCase();
+      const effectiveLang = tlang || lang;
+      if (!effectiveLang) return true;
+      return (
+        effectiveLang === "en" ||
+        effectiveLang.startsWith("en-") ||
+        effectiveLang.startsWith("en_") ||
+        effectiveLang === "a.en"
+      );
     } catch (_) {
       return true;
     }
@@ -175,8 +183,8 @@
     }
 
     handlePayload(payload, url) {
-      // If we already have English cues and a non-English track arrives, ignore it
-      if (this.cues.length > 0 && !isLikelyEnglishUrl(url)) {
+      // Only load English source tracks so EN -> DE replacement density matches the slider
+      if (!isLikelyEnglishUrl(url)) {
         return false;
       }
 

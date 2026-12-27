@@ -107,13 +107,7 @@
         if (t.mode === "showing" && isEnglishOrDefaultTrack(t)) return t;
         if (isEnglishOrDefaultTrack(t) && !fallback) fallback = t;
       }
-      if (fallback) return fallback;
-
-      for (let i = 0; i < tracks.length; i++) {
-        const t = tracks[i];
-        if (t.mode === "showing") return t;
-      }
-      return tracks[0] || null;
+      return fallback;
     }
 
     _unbindTrackListeners() {

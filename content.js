@@ -76,7 +76,10 @@
       this.youtubeAdapter =
         this.platform === "youtube"
           ? new DS.YouTubeAdapter({
-              onCuesLoaded: () => this._renderCurrentCue(true),
+              onCuesLoaded: () => {
+                this._syncNativeCaptionVisibility();
+                this._renderCurrentCue(true);
+              },
               onReset: () => this._handleAdapterReset(),
             })
           : null;
@@ -84,7 +87,10 @@
       this.netflixAdapter =
         this.platform === "netflix"
           ? new DS.NetflixAdapter({
-              onCuesLoaded: () => this._renderCurrentCue(true),
+              onCuesLoaded: () => {
+                this._syncNativeCaptionVisibility();
+                this._renderCurrentCue(true);
+              },
               onReset: () => this._handleAdapterReset(),
             })
           : null;
@@ -270,6 +276,7 @@
       if (this.overlay) {
         this.overlay.clearCue();
       }
+      this._syncNativeCaptionVisibility();
     }
 
     _scanForVideo() {
@@ -306,21 +313,49 @@
       this._currentHtml5Cue = null;
     }
 
+    _hasActiveSubtitleCues() {
+      if (this.platform === "youtube" && this.youtubeAdapter && this.youtubeAdapter.getAllCues().length > 0) {
+        return true;
+      }
+      if (this.platform === "netflix" && this.netflixAdapter && this.netflixAdapter.getAllCues().length > 0) {
+        return true;
+      }
+      if (this._currentHtml5Cue) {
+        return true;
+      }
+      if (this.html5Adapter && this.html5Adapter.getAllCues().length > 0) {
+        return true;
+      }
+      return false;
+    }
+
+    _syncNativeCaptionVisibility() {
+      const shouldHide = Boolean(this.settings.enabled) && this._hasActiveSubtitleCues();
+      if (this.overlay) {
+        this.overlay.setNativeCaptionsHidden(shouldHide);
+      }
+      if (this.html5Adapter) {
+        this.html5Adapter.setSuppressNative(Boolean(this.settings.enabled));
+      }
+    }
+
     _bindVideo(video) {
       this._teardownVideo();
       if (!video) return;
 
       this.activeVideo = video;
       this.overlay = new DS.SubtitleOverlay(video);
-      this.overlay.setNativeCaptionsHidden(Boolean(this.settings.enabled));
+      this._syncNativeCaptionVisibility();
 
       this.html5Adapter = new DS.Html5Adapter(video, {
         suppressNative: Boolean(this.settings.enabled),
         onCueChange: (cue) => {
           this._currentHtml5Cue = cue;
+          this._syncNativeCaptionVisibility();
           this._renderCurrentCue(false);
         },
         onCuesLoaded: () => {
+          this._syncNativeCaptionVisibility();
           this._renderCurrentCue(true);
         },
       });
@@ -436,13 +471,7 @@
 
     _applySettings(newSettings) {
       this.settings = { ...DEFAULT_SETTINGS, ...newSettings };
-
-      if (this.overlay) {
-        this.overlay.setNativeCaptionsHidden(Boolean(this.settings.enabled));
-      }
-      if (this.html5Adapter) {
-        this.html5Adapter.setSuppressNative(Boolean(this.settings.enabled));
-      }
+      this._syncNativeCaptionVisibility();
       if (this.quizTimer) {
         this.quizTimer.setEnabled(Boolean(this.settings.enabled));
         this.quizTimer.setIntervalMinutes(this.settings.quizIntervalMinutes);
