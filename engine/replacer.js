@@ -4,7 +4,8 @@
   const DS = (global.DeutschStream = global.DeutschStream || {});
 
   const RECENT_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
-  const TOKEN_REGEX = /([A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’][A-Za-z]+)?)|([^A-Za-zÀ-ÖØ-öø-ÿ]+)/g;
+  // Group 1: bracketed stage cue like [Music], Group 2: word/contraction, Group 3: separator
+  const TOKEN_REGEX = /(\[[^\]]+\])|([A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’][A-Za-z]+)?)|([^A-Za-zÀ-ÖØ-öø-ÿ\[]+|\[\s*)/g;
 
   const IRREGULAR_EN_STEMS = {
     men: "man",
@@ -50,7 +51,9 @@
     slept: "sleep",
     ran: "run",
     flew: "fly",
+    flown: "fly",
     swam: "swim",
+    swum: "swim",
     drove: "drive",
     driven: "drive",
     left: "leave",
@@ -87,7 +90,145 @@
     became: "become",
     stole: "steal",
     stolen: "steal",
+    led: "lead",
+    drew: "draw",
+    drawn: "draw",
+    chose: "choose",
+    chosen: "choose",
+    fled: "escape",
+    struck: "hit",
+    fought: "fight",
+    meant: "mean",
+    taught: "teach",
+    sought: "seek",
+    bent: "bend",
+    burnt: "burn",
+    dealt: "deal",
+    fed: "feed",
+    hung: "hang",
+    laid: "lay",
+    lent: "lend",
+    lit: "light",
+    rode: "ride",
+    ridden: "ride",
+    rose: "rise",
+    risen: "rise",
+    shook: "shake",
+    shaken: "shake",
+    shot: "shoot",
+    shrank: "shrink",
+    sank: "sink",
+    sunk: "sink",
+    slid: "slide",
+    swore: "swear",
+    swept: "sweep",
+    torn: "tear",
+    tore: "tear",
+    woke: "wake",
+    woken: "wake",
+    wore: "wear",
+    worn: "wear",
+    bitten: "bite",
+    bit: "bite",
+    proven: "prove",
+    hidden: "hide",
+    hid: "hide",
+    dying: "die",
+    lying: "lie",
+    tying: "tie",
   };
+
+  // Explicit ALL-CAPS acronyms (prevents "US" -> "UNS", "AM" -> "BIN", "IT" -> "ES")
+  const ACRONYM_TRANSLATIONS = {
+    US: { german: "USA", article: "die", lemma: "usa", pos: "noun", cefr: "A1", rank: 400 },
+    AI: { german: "KI", article: "die", lemma: "ki", pos: "noun", cefr: "B1", rank: 350 },
+  };
+
+  const SKIP_ALL_CAPS_ACRONYMS = new Set([
+    "AM", "PM", "IT", "UK", "EU", "TV", "PC", "CS", "HR", "PR", "OS", "ID", "OK",
+    "CEO", "CTO", "CFO", "IBM", "API", "GPU", "CPU", "LLM", "ETF", "II", "III", "IV",
+    "LED", "SQL", "CSS", "HTML", "AWS", "NASA", "MIT", "USB", "RAM", "SSD", "DNS",
+    "HTTP", "URL", "SDK", "CLI", "UI", "UX",
+  ]);
+
+  // High-frequency 2-word English idioms mapped cleanly to idiomatic German
+  const TWO_WORD_IDIOMS = {
+    "of course": { german: "natürlich", lemma: "natürlich", english: "of course", pos: "adv", rank: 120 },
+    "there is": { german: "es gibt", lemma: "es gibt", english: "there is", pos: "func", rank: 2100 },
+    "there are": { german: "es gibt", lemma: "es gibt", english: "there are", pos: "func", rank: 2100 },
+    "because of": { german: "wegen", lemma: "wegen", english: "because of", pos: "func", rank: 2150 },
+    "instead of": { german: "anstatt", lemma: "anstatt", english: "instead of", pos: "func", rank: 2160 },
+    "for example": { german: "zum Beispiel", lemma: "beispiel", english: "for example", pos: "adv", rank: 140 },
+    "a lot": { german: "sehr viel", lemma: "viel", english: "a lot", pos: "adv", rank: 180 },
+    "a bit": { german: "ein bisschen", lemma: "bisschen", english: "a bit", pos: "adv", rank: 190 },
+    "a few": { german: "ein paar", lemma: "paar", english: "a few", pos: "adv", rank: 195 },
+    "kind of": { german: "irgendwie", lemma: "irgendwie", english: "kind of", pos: "adv", rank: 220 },
+    "sort of": { german: "irgendwie", lemma: "irgendwie", english: "sort of", pos: "adv", rank: 225 },
+    "in fact": { german: "tatsächlich", lemma: "tatsächlich", english: "in fact", pos: "adv", rank: 200 },
+    "at least": { german: "mindestens", lemma: "mindestens", english: "at least", pos: "adv", rank: 210 },
+    "at all": { german: "überhaupt", lemma: "überhaupt", english: "at all", pos: "adv", rank: 230 },
+    "as well": { german: "ebenfalls", lemma: "ebenfalls", english: "as well", pos: "adv", rank: 240 },
+    "even though": { german: "obwohl", lemma: "obwohl", english: "even though", pos: "func", rank: 2180 },
+    "so far": { german: "bisher", lemma: "bisher", english: "so far", pos: "adv", rank: 250 },
+    "right now": { german: "genau jetzt", lemma: "jetzt", english: "right now", pos: "adv", rank: 150 },
+    "right away": { german: "sofort", lemma: "sofort", english: "right away", pos: "adv", rank: 260 },
+    "no longer": { german: "nicht mehr", lemma: "nicht mehr", english: "no longer", pos: "adv", rank: 270 },
+    "have to": { german: "müssen", lemma: "müssen", english: "have to", pos: "func", rank: 2120 },
+    "has to": { german: "muss", lemma: "müssen", english: "has to", pos: "func", rank: 2120 },
+    "had to": { german: "musste", lemma: "müssen", english: "had to", pos: "func", rank: 2120 },
+    "going to": { german: "werden", lemma: "werden", english: "going to", pos: "func", rank: 2130 },
+    "used to": { german: "früher", lemma: "früher", english: "used to", pos: "adv", rank: 280 },
+    "such as": { german: "wie", lemma: "wie", english: "such as", pos: "func", rank: 2190 },
+  };
+
+  const VERB_PRECEDERS = new Set([
+    "i", "you", "we", "they", "he", "she", "it",
+    "to", "will", "would", "can", "could", "should", "must", "might", "may",
+    "do", "does", "did", "don't", "doesn't", "didn't", "won't", "can't", "wouldn't",
+    "really", "also", "always", "never", "still", "actually", "just", "even",
+    "probably", "definitely", "usually", "often", "sometimes", "people", "who", "that",
+    "let's", "first", "please",
+  ]);
+
+  const NOUN_PRECEDERS = new Set([
+    "a", "an", "the", "my", "your", "his", "her", "its", "our", "their",
+    "this", "that", "these", "those", "some", "any", "every", "each", "no",
+    "one", "two", "three", "new", "old", "big", "small", "good", "bad",
+    "human", "legal", "civil", "equal", "first", "next", "last", "other",
+    "largest", "biggest", "huge", "sharp", "major", "minor",
+  ]);
+
+  const BODY_PRECEDERS = new Set([
+    "my", "your", "his", "her", "their", "our", "the", "lower", "upper", "sore", "broken",
+  ]);
+
+  const TIME_FOLLOWERS = new Set([
+    "year", "years", "month", "months", "week", "weeks", "day", "days",
+    "decade", "decades", "century", "centuries", "hour", "hours", "few", "several",
+  ]);
+
+  const MONTHS = new Set([
+    "january", "february", "march", "april", "may", "june",
+    "july", "august", "september", "october", "november", "december",
+  ]);
+
+  const THAT_CONJ_PRECEDERS = new Set([
+    "think", "thought", "know", "knew", "say", "said", "says", "believe", "believed",
+    "mean", "means", "meant", "show", "shows", "showed", "prove", "proves", "proved",
+    "hope", "hoped", "wish", "feel", "felt", "see", "saw", "hear", "heard", "find", "found",
+    "realize", "realized", "notice", "noticed", "suggest", "suggests", "imply", "implies",
+    "claim", "claims", "argue", "ensure", "assume", "expect", "so", "fact", "idea", "reason",
+    "report", "reported", "reports", "indicators", "strategies",
+  ]);
+
+  const DURATION_FOLLOWERS = new Set([
+    "year", "years", "month", "months", "week", "weeks", "day", "days",
+    "hour", "hours", "minute", "minutes", "decade", "decades", "ages", "ever",
+  ]);
+
+  const IRREGULAR_PLURALS = new Set([
+    "men", "women", "children", "feet", "teeth", "mice", "lives", "knives", "wives", "leaves", "wolves", "people", "guys",
+  ]);
 
   function hashString(str) {
     let h = 2166136261;
@@ -117,8 +258,34 @@
     return germanWord;
   }
 
-  function lookupEnglishWord(word, dictionary) {
+  function isEnglishPlural(original, baseEnglish) {
+    const lower = original.toLowerCase().replace(/’/g, "'");
+    if (lower === baseEnglish) return false;
+    if (IRREGULAR_PLURALS.has(lower)) return true;
+    if (lower.endsWith("s") && !lower.endsWith("'s") && !lower.endsWith("ss")) {
+      return true;
+    }
+    return false;
+  }
+
+  function lookupEnglishWord(word, dictionary, isShoutingCue) {
     if (!word || !dictionary) return null;
+
+    // Handle explicit ALL-CAPS acronyms before lowercasing
+    const isAllCaps =
+      word.length >= 2 &&
+      word === word.toUpperCase() &&
+      /^[A-Z]+$/.test(word);
+
+    if (isAllCaps && !isShoutingCue) {
+      if (Object.prototype.hasOwnProperty.call(ACRONYM_TRANSLATIONS, word)) {
+        return { baseEnglish: word.toLowerCase(), entry: ACRONYM_TRANSLATIONS[word] };
+      }
+      if (SKIP_ALL_CAPS_ACRONYMS.has(word)) {
+        return null;
+      }
+    }
+
     const lower = word.toLowerCase().replace(/’/g, "'");
     if (Object.prototype.hasOwnProperty.call(dictionary, lower)) {
       return { baseEnglish: lower, entry: dictionary[lower] };
@@ -141,57 +308,57 @@
     }
 
     // Regular English plural / verb / adverb / comparative endings
-    if (lower.length > 3) {
+    if (lower.length >= 4) {
       const candidates = [];
-      if (lower.endsWith("ies") && lower.length > 4) {
+      if (lower.endsWith("ies") && lower.length >= 4) {
         candidates.push(lower.slice(0, -3) + "y");
       }
-      if (lower.endsWith("ied") && lower.length > 4) {
+      if (lower.endsWith("ied") && lower.length >= 4) {
         candidates.push(lower.slice(0, -3) + "y");
       }
-      if (lower.endsWith("ily") && lower.length > 5) {
+      if (lower.endsWith("ily") && lower.length >= 5) {
         candidates.push(lower.slice(0, -3) + "y");
       }
-      if (lower.endsWith("ly") && lower.length > 4) {
+      if (lower.endsWith("ly") && lower.length >= 4) {
         candidates.push(lower.slice(0, -2));
         candidates.push(lower.slice(0, -2) + "e");
         candidates.push(lower.slice(0, -1) + "e");
       }
-      if (lower.endsWith("es") && lower.length > 4) {
+      if (lower.endsWith("es") && lower.length >= 4) {
         candidates.push(lower.slice(0, -2));
         candidates.push(lower.slice(0, -1));
       } else if (lower.endsWith("s") && !lower.endsWith("ss")) {
         candidates.push(lower.slice(0, -1));
       }
-      if (lower.endsWith("ing") && lower.length > 5) {
+      if (lower.endsWith("ing") && lower.length >= 5) {
         candidates.push(lower.slice(0, -3));
         candidates.push(lower.slice(0, -3) + "e");
-        if (lower[lower.length - 4] === lower[lower.length - 5]) {
+        if (lower.length >= 6 && lower[lower.length - 4] === lower[lower.length - 5]) {
           candidates.push(lower.slice(0, -4));
         }
       }
-      if (lower.endsWith("ed") && lower.length > 4) {
+      if (lower.endsWith("ed") && lower.length >= 4) {
         candidates.push(lower.slice(0, -2));
         candidates.push(lower.slice(0, -1));
-        if (lower[lower.length - 3] === lower[lower.length - 4]) {
+        if (lower.length >= 5 && lower[lower.length - 3] === lower[lower.length - 4]) {
           candidates.push(lower.slice(0, -3));
         }
       }
-      if (lower.endsWith("ier") && lower.length > 4) {
+      if (lower.endsWith("ier") && lower.length >= 4) {
         candidates.push(lower.slice(0, -3) + "y");
-      } else if (lower.endsWith("er") && lower.length > 4) {
+      } else if (lower.endsWith("er") && lower.length >= 4) {
         candidates.push(lower.slice(0, -2));
         candidates.push(lower.slice(0, -1));
-        if (lower[lower.length - 3] === lower[lower.length - 4]) {
+        if (lower.length >= 5 && lower[lower.length - 3] === lower[lower.length - 4]) {
           candidates.push(lower.slice(0, -3));
         }
       }
-      if (lower.endsWith("iest") && lower.length > 5) {
+      if (lower.endsWith("iest") && lower.length >= 5) {
         candidates.push(lower.slice(0, -4) + "y");
-      } else if (lower.endsWith("est") && lower.length > 5) {
+      } else if (lower.endsWith("est") && lower.length >= 5) {
         candidates.push(lower.slice(0, -3));
         candidates.push(lower.slice(0, -2));
-        if (lower[lower.length - 4] === lower[lower.length - 5]) {
+        if (lower.length >= 6 && lower[lower.length - 4] === lower[lower.length - 5]) {
           candidates.push(lower.slice(0, -4));
         }
       }
@@ -206,63 +373,11 @@
     return null;
   }
 
-  const VERB_PRECEDERS = new Set([
-    "i", "you", "we", "they", "he", "she", "it",
-    "to", "will", "would", "can", "could", "should", "must", "might", "may",
-    "do", "does", "did", "don't", "doesn't", "didn't", "won't", "can't", "wouldn't",
-    "really", "also", "always", "never", "still", "actually", "just", "even",
-    "probably", "definitely", "usually", "often", "sometimes", "people", "who", "that",
-  ]);
-
-  const NOUN_PRECEDERS = new Set([
-    "a", "an", "the", "my", "your", "his", "her", "its", "our", "their",
-    "this", "that", "these", "those", "some", "any", "every", "each", "no",
-    "one", "two", "three", "new", "old", "big", "small", "good", "bad",
-    "human", "legal", "civil", "equal", "first", "next", "last", "other",
-  ]);
-
-  const BODY_PRECEDERS = new Set([
-    "my", "your", "his", "her", "their", "our", "the", "lower", "upper", "sore", "broken",
-  ]);
-
-  const TIME_FOLLOWERS = new Set([
-    "year", "years", "month", "months", "week", "weeks", "day", "days",
-    "decade", "decades", "century", "centuries", "hour", "hours", "few", "several",
-  ]);
-
-  const THAT_CONJ_PRECEDERS = new Set([
-    "think", "thought", "know", "knew", "say", "said", "says", "believe", "believed",
-    "mean", "means", "meant", "show", "shows", "showed", "prove", "proves", "proved",
-    "hope", "hoped", "wish", "feel", "felt", "see", "saw", "hear", "heard", "find", "found",
-    "realize", "realized", "notice", "noticed", "suggest", "suggests", "imply", "implies",
-    "claim", "claims", "argue", "ensure", "assume", "expect", "so", "fact", "idea", "reason",
-  ]);
-
-  const DURATION_FOLLOWERS = new Set([
-    "year", "years", "month", "months", "week", "weeks", "day", "days",
-    "hour", "hours", "minute", "minutes", "decade", "decades", "ages", "ever",
-  ]);
-
-  const IRREGULAR_PLURALS = new Set([
-    "men", "women", "children", "feet", "teeth", "mice", "lives", "knives", "wives", "leaves", "wolves", "people",
-  ]);
-
-  function isEnglishPlural(original, baseEnglish) {
-    const lower = original.toLowerCase().replace(/’/g, "'");
-    if (lower === baseEnglish) return false;
-    if (IRREGULAR_PLURALS.has(lower)) return true;
-    if (lower.endsWith("s") && !lower.endsWith("'s") && !lower.endsWith("ss")) {
-      return true;
-    }
-    return false;
-  }
-
-  function findUpcomingNounInfo(wordIndices, tokens, startWi, dictionary) {
+  function findUpcomingNounInfo(wordIndices, tokens, startWi, dictionary, isShoutingCue) {
     for (let j = startWi + 1; j <= Math.min(wordIndices.length - 1, startWi + 3); j++) {
       const nextTok = tokens[wordIndices[j]];
-      const lk = lookupEnglishWord(nextTok.original, dictionary);
+      const lk = lookupEnglishWord(nextTok.original, dictionary, isShoutingCue);
       if (!lk) continue;
-      // Treat "past" before a time word as an adjective, not a noun
       const afterWord =
         j + 1 < wordIndices.length
           ? tokens[wordIndices[j + 1]].original.toLowerCase()
@@ -283,6 +398,7 @@
 
   function disambiguateEntry(original, baseEnglish, entry, ctx) {
     if (!entry) return entry;
+    const origLower = original.toLowerCase().replace(/’/g, "'");
     const prev = (ctx.prevWord || "").toLowerCase().replace(/’/g, "'");
     const next = (ctx.nextWord || "").toLowerCase().replace(/’/g, "'");
     const nextRaw = ctx.nextRaw || "";
@@ -306,6 +422,28 @@
       case "an": {
         if (upcomingNoun && !upcomingNoun.isPlural && upcomingNoun.article === "die") {
           return { ...entry, german: "eine", lemma: "ein", pos: "func" };
+        }
+        return entry;
+      }
+
+      case "this": {
+        if (upcomingNoun) {
+          if (upcomingNoun.isPlural || upcomingNoun.article === "die") {
+            return { ...entry, german: "diese", lemma: "dies", pos: "func" };
+          }
+          if (upcomingNoun.article === "der") {
+            return { ...entry, german: "dieser", lemma: "dies", pos: "func" };
+          }
+          return { ...entry, german: "dieses", lemma: "dies", pos: "func" };
+        }
+        return entry;
+      }
+
+      case "no": {
+        if (upcomingNoun) {
+          const form =
+            upcomingNoun.isPlural || upcomingNoun.article === "die" ? "keine" : "kein";
+          return { ...entry, german: form, lemma: "kein", pos: "func" };
         }
         return entry;
       }
@@ -385,8 +523,8 @@
               prev === "also" ||
               prev === "always" ||
               prev === "never")) ||
-          original.toLowerCase() === "liked" ||
-          original.toLowerCase() === "liking";
+          origLower === "liked" ||
+          origLower === "liking";
         if (isVerbContext) {
           return { ...entry, german: "mögen", article: null, lemma: "mögen", pos: "verb" };
         }
@@ -401,10 +539,119 @@
       }
 
       case "by": {
+        if (MONTHS.has(next) || next === "the" || next === "then" || next === "now") {
+          return { ...entry, german: "bis", lemma: "bis", pos: "func" };
+        }
         if (/^\d/.test(nextRaw)) {
           return { ...entry, german: nextRaw.includes("%") ? "um" : "bis", lemma: "bis", pos: "func" };
         }
         return { ...entry, german: "von", lemma: "von", pos: "func" };
+      }
+
+      case "number": {
+        if (next === "of") {
+          return { ...entry, german: "Anzahl", article: "die", lemma: "anzahl", pos: "noun" };
+        }
+        return entry;
+      }
+
+      case "major": {
+        if (
+          origLower === "majors" ||
+          origLower === "majoring" ||
+          prev === "science" ||
+          prev === "a" ||
+          prev === "any" ||
+          prev === "these" ||
+          prev === "your" ||
+          prev === "my" ||
+          next === "in"
+        ) {
+          return {
+            ...entry,
+            german: origLower === "majors" ? "Studienfächer" : "Studienfach",
+            article: "das",
+            lemma: "studienfach",
+            pos: "noun",
+          };
+        }
+        return entry;
+      }
+
+      case "fall": {
+        if (prev === "this" || prev === "last" || prev === "next" || prev === "in" || prev === "the") {
+          return { ...entry, german: "Herbst", article: "der", lemma: "herbst", pos: "noun" };
+        }
+        return entry;
+      }
+
+      case "drop": {
+        if (NOUN_PRECEDERS.has(prev)) {
+          return { ...entry, german: "Rückgang", article: "der", lemma: "rückgang", pos: "noun" };
+        }
+        return entry;
+      }
+
+      case "cut": {
+        if (origLower === "cuts" || prev === "job" || prev === "budget" || prev === "tax" || prev === "price") {
+          return {
+            ...entry,
+            german: origLower === "cuts" ? "Kürzungen" : "Kürzung",
+            article: "die",
+            lemma: "kürzung",
+            pos: "noun",
+          };
+        }
+        return entry;
+      }
+
+      case "talk": {
+        if (VERB_PRECEDERS.has(prev) || origLower === "talking" || origLower === "talked") {
+          return { ...entry, german: "sprechen", article: null, lemma: "sprechen", pos: "verb" };
+        }
+        return entry;
+      }
+
+      case "focus": {
+        if (VERB_PRECEDERS.has(prev) || origLower === "focusing" || origLower === "focused") {
+          return { ...entry, german: "konzentrieren", article: null, lemma: "konzentrieren", pos: "verb" };
+        }
+        return entry;
+      }
+
+      case "report": {
+        if (origLower === "reported" || origLower === "reporting" || VERB_PRECEDERS.has(prev)) {
+          return { ...entry, german: "berichten", article: null, lemma: "berichten", pos: "verb" };
+        }
+        return entry;
+      }
+
+      case "increase": {
+        if (origLower === "increased" || origLower === "increasing" || VERB_PRECEDERS.has(prev)) {
+          return { ...entry, german: "steigen", article: null, lemma: "steigen", pos: "verb" };
+        }
+        return entry;
+      }
+
+      case "start": {
+        if (origLower === "starting" || origLower === "started" || VERB_PRECEDERS.has(prev)) {
+          return { ...entry, german: "starten", article: null, lemma: "starten", pos: "verb" };
+        }
+        return entry;
+      }
+
+      case "conflict": {
+        if (origLower === "conflicting") {
+          return { ...entry, german: "widersprüchlich", article: null, lemma: "widersprüchlich", pos: "adj" };
+        }
+        return entry;
+      }
+
+      case "hiring": {
+        if (prev === "are" || prev === "is" || prev === "was" || prev === "were" || prev === "simply" || prev === "still") {
+          return { ...entry, german: "einstellen", article: null, lemma: "einstellen", pos: "verb" };
+        }
+        return entry;
       }
 
       case "since": {
@@ -471,9 +718,9 @@
           prev === "civil" ||
           prev === "legal" ||
           prev === "every" ||
-          original.toLowerCase() === "rights"
+          origLower === "rights"
         ) {
-          return { ...entry, german: original.toLowerCase() === "rights" ? "Rechte" : "Recht", article: "das", lemma: "recht", pos: "noun" };
+          return { ...entry, german: origLower === "rights" ? "Rechte" : "Recht", article: "das", lemma: "recht", pos: "noun" };
         }
         if (prev === "the" || prev === "your" || prev === "my" || prev === "on") {
           return { ...entry, german: "rechts", article: null, lemma: "rechts", pos: "adv" };
@@ -492,8 +739,8 @@
       case "watch": {
         if (
           NOUN_PRECEDERS.has(prev) &&
-          original.toLowerCase() !== "watching" &&
-          original.toLowerCase() !== "watched"
+          origLower !== "watching" &&
+          origLower !== "watched"
         ) {
           return { ...entry, german: "Uhr", article: "die", lemma: "uhr", pos: "noun" };
         }
@@ -501,8 +748,8 @@
       }
 
       case "kind": {
-        if (next === "of" || prev === "what" || prev === "this" || prev === "that" || prev === "some" || prev === "any" || prev === "all" || original.toLowerCase() === "kinds") {
-          return { ...entry, german: original.toLowerCase() === "kinds" ? "Arten" : "Art", article: "die", lemma: "art", pos: "noun" };
+        if (next === "of" || prev === "what" || prev === "this" || prev === "that" || prev === "some" || prev === "any" || prev === "all" || origLower === "kinds") {
+          return { ...entry, german: origLower === "kinds" ? "Arten" : "Art", article: "die", lemma: "art", pos: "noun" };
         }
         return entry;
       }
@@ -522,21 +769,21 @@
       }
 
       case "second": {
-        if (prev === "the" || prev === "my" || prev === "our" || prev === "your" || (next && !TIME_FOLLOWERS.has(next) && prev !== "a" && prev !== "one" && prev !== "per" && original.toLowerCase() !== "seconds")) {
+        if (prev === "the" || prev === "my" || prev === "our" || prev === "your" || (next && !TIME_FOLLOWERS.has(next) && prev !== "a" && prev !== "one" && prev !== "per" && origLower !== "seconds")) {
           return { ...entry, german: "zweite", article: null, lemma: "zweite", pos: "adj" };
         }
         return entry;
       }
 
       case "work": {
-        if (VERB_PRECEDERS.has(prev) && !NOUN_PRECEDERS.has(prev)) {
+        if (origLower === "working" || origLower === "worked" || (VERB_PRECEDERS.has(prev) && !NOUN_PRECEDERS.has(prev))) {
           return { ...entry, german: "arbeiten", article: null, lemma: "arbeiten", pos: "verb" };
         }
         return entry;
       }
 
       case "change": {
-        if (VERB_PRECEDERS.has(prev) && !NOUN_PRECEDERS.has(prev)) {
+        if (origLower === "changing" || origLower === "changed" || (VERB_PRECEDERS.has(prev) && !NOUN_PRECEDERS.has(prev))) {
           return { ...entry, german: "ändern", article: null, lemma: "ändern", pos: "verb" };
         }
         return entry;
@@ -550,8 +797,8 @@
           prev === "quickly" ||
           prev === "sharply" ||
           VERB_PRECEDERS.has(prev) ||
-          original.toLowerCase() === "declined" ||
-          original.toLowerCase() === "declining"
+          origLower === "declined" ||
+          origLower === "declining"
         ) {
           return { ...entry, german: "sinken", article: null, lemma: "sinken", pos: "verb" };
         }
@@ -559,7 +806,7 @@
       }
 
       case "plan": {
-        if (VERB_PRECEDERS.has(prev) && !NOUN_PRECEDERS.has(prev)) {
+        if (origLower === "planning" || origLower === "planned" || (VERB_PRECEDERS.has(prev) && !NOUN_PRECEDERS.has(prev))) {
           return { ...entry, german: "planen", article: null, lemma: "planen", pos: "verb" };
         }
         return entry;
@@ -609,17 +856,6 @@
       return lower;
     }
 
-    /**
-     * Transform an English cue string into tokenized hybrid EN/DE output.
-     *
-     * @param {string} text
-     * @param {Object} options
-     * @param {number} options.immersionPercent (1..100)
-     * @param {Object} options.vocab (map keyed by German lemma)
-     * @param {Object} [options.cue] ({ startTime, endTime, text })
-     * @param {boolean} [options.recordRecent=true]
-     * @returns {{ tokens: Array, hybridText: string, swapped: Array }}
-     */
     processCue(text, options) {
       const opts = options || {};
       const immersionPercent = Math.min(
@@ -633,38 +869,104 @@
         return { tokens: [], hybridText: "", swapped: [] };
       }
 
-      const tokens = [];
-      const wordIndices = [];
+      // Detect ALL-CAPS shouting captions so acronym filter doesn't suppress them
+      const lettersOnly = text.replace(/[^A-Za-z]/g, "");
+      const isShoutingCue =
+        lettersOnly.length >= 6 && lettersOnly === lettersOnly.toUpperCase();
+
+      const rawTokens = [];
       let match;
       TOKEN_REGEX.lastIndex = 0;
 
       while ((match = TOKEN_REGEX.exec(text)) !== null) {
         if (match[1]) {
-          const original = match[1];
-          const idx = tokens.length;
-          tokens.push({
+          // Stage direction like [Music] — keep untouched
+          rawTokens.push({
+            type: "separator",
+            original: match[1],
+            text: match[1],
+            replaced: false,
+          });
+        } else if (match[2]) {
+          rawTokens.push({
             type: "word",
-            original,
-            text: original,
+            original: match[2],
+            text: match[2],
             replaced: false,
             candidate: null,
           });
-          wordIndices.push(idx);
-        } else if (match[2]) {
-          tokens.push({
+        } else if (match[3]) {
+          rawTokens.push({
             type: "separator",
-            original: match[2],
-            text: match[2],
+            original: match[3],
+            text: match[3],
             replaced: false,
           });
         }
       }
 
-      // Resolve candidates with neighboring word context for homograph disambiguation
+      // Collapse high-frequency 2-word idioms (e.g. "of course" -> "natürlich")
+      const tokens = [];
+      for (let i = 0; i < rawTokens.length; i++) {
+        const cur = rawTokens[i];
+        const sep = rawTokens[i + 1];
+        const nxt = rawTokens[i + 2];
+        if (
+          cur &&
+          cur.type === "word" &&
+          sep &&
+          sep.type === "separator" &&
+          sep.original === " " &&
+          nxt &&
+          nxt.type === "word"
+        ) {
+          const phraseKey = `${cur.original.toLowerCase()} ${nxt.original.toLowerCase()}`;
+          if (Object.prototype.hasOwnProperty.call(TWO_WORD_IDIOMS, phraseKey)) {
+            const idiom = TWO_WORD_IDIOMS[phraseKey];
+            const originalPhrase = `${cur.original} ${nxt.original}`;
+            tokens.push({
+              type: "word",
+              original: originalPhrase,
+              text: originalPhrase,
+              replaced: false,
+              isIdiom: true,
+              idiomEntry: idiom,
+              candidate: null,
+            });
+            i += 2;
+            continue;
+          }
+        }
+        tokens.push(cur);
+      }
+
+      const wordIndices = [];
+      for (let i = 0; i < tokens.length; i++) {
+        if (tokens[i].type === "word") wordIndices.push(i);
+      }
+
+      // Resolve candidates with neighboring word context
       for (let wi = 0; wi < wordIndices.length; wi++) {
         const idx = wordIndices[wi];
         const tok = tokens[idx];
-        const lookup = lookupEnglishWord(tok.original, this.dictionary);
+
+        if (tok.isIdiom && tok.idiomEntry) {
+          const entry = tok.idiomEntry;
+          const lemma = this.resolveLemma(entry.lemma || entry.german);
+          const vocabEntry = vocab[lemma];
+          const status = vocabEntry ? vocabEntry.status : "new";
+          tok.candidate = {
+            baseEnglish: entry.english,
+            entry,
+            lemma,
+            status,
+            isKnown: status === "known" || status === "mastered",
+            priority: getPosPriorityOffset(entry.pos) + (Number(entry.rank) || 500),
+          };
+          continue;
+        }
+
+        const lookup = lookupEnglishWord(tok.original, this.dictionary, isShoutingCue);
         if (!lookup) continue;
 
         const prevWord = wi > 0 ? tokens[wordIndices[wi - 1]].original : "";
@@ -675,11 +977,14 @@
           lookup.baseEnglish === "the" ||
           lookup.baseEnglish === "a" ||
           lookup.baseEnglish === "an" ||
+          lookup.baseEnglish === "this" ||
+          lookup.baseEnglish === "no" ||
           lookup.baseEnglish === "my" ||
           lookup.baseEnglish === "your" ||
           lookup.baseEnglish === "our"
-            ? findUpcomingNounInfo(wordIndices, tokens, wi, this.dictionary)
+            ? findUpcomingNounInfo(wordIndices, tokens, wi, this.dictionary, isShoutingCue)
             : null;
+
         const entry = disambiguateEntry(tok.original, lookup.baseEnglish, lookup.entry, {
           prevWord,
           nextWord,
@@ -735,7 +1040,6 @@
 
         const extraSlots = Math.max(0, targetTotal - swappedCount);
         if (extraSlots > 0) {
-          // Prioritize high-frequency nouns & adjectives first
           eligibleCandidates.sort((a, b) => {
             const ca = tokens[a].candidate;
             const cb = tokens[b].candidate;
@@ -786,6 +1090,8 @@
           });
         }
         delete tok.candidate;
+        delete tok.idiomEntry;
+        delete tok.isIdiom;
       }
 
       const hybridText = tokens.map((t) => t.text).join("");
@@ -813,9 +1119,7 @@
       }
 
       for (const item of swapped) {
-        // Keep quizzes focused on meaningful vocabulary rather than bare function words
         if (item.pos === "func") continue;
-        // Keep latest appearance per lemma in recent buffer
         const existingIdx = this.recentShownWords.findIndex(
           (w) => w.lemma === item.lemma
         );
@@ -885,6 +1189,7 @@
 
       for (const [en, entry] of Object.entries(this.dictionary)) {
         if (entry.lemma === targetLemma) continue;
+        if (entry.pos === "func") continue;
         if (seenEnglish.has(en)) continue;
         if (targetPos && entry.pos !== targetPos) continue;
         seenEnglish.add(en);
@@ -897,7 +1202,6 @@
         });
       }
 
-      // Shuffle sample cleanly
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         const tmp = pool[i];

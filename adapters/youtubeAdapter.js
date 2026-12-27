@@ -21,6 +21,8 @@
       .replace(/<[^>]+>/g, " ")
       .replace(/\r?\n+/g, " ")
       .replace(/\s+/g, " ")
+      .replace(/^[.,;:!?]+\s+/, "")
+      .replace(/\s+([.,;:!?])/g, "$1")
       .trim();
   }
 
