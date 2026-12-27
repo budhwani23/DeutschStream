@@ -1,0 +1,328 @@
+:host {
+  all: initial;
+  position: absolute;
+  inset: 0;
+  z-index: 2147483640;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.ds-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Subtitle Bar */
+.ds-subtitle-region {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  transform: translateX(-50%);
+  max-width: 86%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.ds-subtitle-region.ds-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.ds-subtitle-box {
+  background: rgba(10, 14, 24, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #f8fafc;
+  font-size: clamp(16px, 2.2vw, 28px);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  padding: 8px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+/* German Replaced Word */
+.ds-de-word {
+  position: relative;
+  display: inline-block;
+  color: #ffd166;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(245, 184, 46, 0.14);
+  border-bottom: 2px solid rgba(245, 184, 46, 0.8);
+  pointer-events: auto;
+  cursor: help;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.ds-de-word:hover {
+  background: rgba(245, 184, 46, 0.3);
+  color: #fff3c4;
+}
+
+.ds-de-word.ds-status-known,
+.ds-de-word.ds-status-mastered {
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.12);
+  border-bottom-color: rgba(52, 211, 153, 0.7);
+}
+
+.ds-de-word.ds-status-known:hover,
+.ds-de-word.ds-status-mastered:hover {
+  background: rgba(52, 211, 153, 0.25);
+  color: #d1fae5;
+}
+
+/* Hover Tooltip */
+.ds-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(245, 184, 46, 0.55);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  z-index: 20;
+  text-shadow: none;
+}
+
+.ds-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px;
+  border-style: solid;
+  border-color: #0f172a transparent transparent transparent;
+}
+
+.ds-de-word:hover .ds-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.ds-tooltip-de {
+  color: #ffd166;
+  font-weight: 700;
+}
+
+.ds-tooltip-eq {
+  color: #94a3b8;
+  margin: 0 5px;
+}
+
+.ds-tooltip-en {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.ds-tooltip-meta {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+}
+
+/* Slow-Replay Banner */
+.ds-replay-banner {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(245, 184, 46, 0.7);
+  color: #ffd166;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 25;
+}
+
+.ds-replay-banner.ds-hidden {
+  display: none;
+}
+
+/* In-Video Quiz Modal */
+.ds-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 11, 20, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: auto;
+  z-index: 40;
+}
+
+.ds-modal-backdrop.ds-hidden {
+  display: none;
+}
+
+.ds-modal-card {
+  width: min(460px, 94%);
+  background: #131c2e;
+  border: 1px solid rgba(245, 184, 46, 0.38);
+  border-radius: 16px;
+  padding: 22px 24px;
+  color: #f8fafc;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ds-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ds-modal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f5b82e;
+  background: rgba(245, 184, 46, 0.14);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.ds-modal-skip {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #94a3b8;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ds-modal-skip:hover {
+  color: #f8fafc;
+  border-color: rgba(248, 250, 252, 0.5);
+}
+
+.ds-modal-prompt {
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.ds-modal-word {
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffd166;
+  letter-spacing: -0.01em;
+}
+
+.ds-modal-sentence {
+  font-size: 14px;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid #f5b82e;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-style: italic;
+}
+
+.ds-modal-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ds-option-btn {
+  background: #1d2942;
+  color: #f8fafc;
+  border: 1px solid #334569;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.ds-option-btn:hover:not(:disabled) {
+  background: #273759;
+  border-color: #f5b82e;
+  transform: translateY(-1px);
+}
+
+.ds-option-btn:disabled {
+  cursor: default;
+}
+
+.ds-option-btn.ds-correct {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #34d399;
+  color: #a7f3d0;
+}
+
+.ds-option-btn.ds-wrong {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+.ds-modal-feedback {
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 20px;
+  text-align: center;
+}
+
+.ds-modal-feedback.ds-correct {
+  color: #34d399;
+}
+
+.ds-modal-feedback.ds-wrong {
+  color: #fca5a5;
+}

@@ -1,0 +1,460 @@
+(function (global) {
+  "use strict";
+
+  const DS = (global.DeutschStream = global.DeutschStream || {});
+
+  const DEFAULT_SETTINGS = {
+    enabled: true,
+    immersionPercent: 10,
+    quizIntervalMinutes: 5,
+  };
+
+  const INTERCEPTOR_SOURCE = "DEUTSCHSTREAM_INTERCEPTOR";
+
+  // 1. Inject page-context interceptor immediately at document_start
+  function injectInterceptor() {
+    if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.getURL) {
+      return;
+    }
+    const target = document.head || document.documentElement;
+    if (!target) {
+      document.addEventListener("DOMContentLoaded", injectInterceptor, { once: true });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = chrome.runtime.getURL("interceptor.js");
+    script.async = false;
+    script.onload = function () {
+      script.remove();
+    };
+    script.onerror = function () {
+      script.remove();
+    };
+    target.appendChild(script);
+  }
+
+  function detectPlatform() {
+    const host = (global.location && global.location.hostname || "").toLowerCase();
+    if (host.includes("youtube.com") || host.includes("youtu.be")) return "youtube";
+    if (host.includes("netflix.com")) return "netflix";
+    return "html5";
+  }
+
+  function findPrimaryVideo() {
+    const videos = Array.from(document.querySelectorAll("video"));
+    if (videos.length === 0) return null;
+    if (videos.length === 1) return videos[0];
+
+    // Prefer largest visible or actively playing video
+    let best = null;
+    let bestScore = -1;
+    for (const v of videos) {
+      const rect = v.getBoundingClientRect();
+      const area = rect.width * rect.height;
+      let score = area;
+      if (!v.paused && !v.ended) score += 1e7;
+      if (v.readyState >= 2) score += 1e5;
+      if (score > bestScore) {
+        bestScore = score;
+        best = v;
+      }
+    }
+    return best;
+  }
+
+  class DeutschStreamController {
+    constructor() {
+      this.platform = detectPlatform();
+      this.settings = { ...DEFAULT_SETTINGS };
+      this.dictionary = {};
+      this.lemmaMap = {};
+      this.dataLoaded = false;
+
+      this.vocabTracker = new DS.VocabTracker();
+      this.replacer = new DS.ReplacerEngine({}, {});
+
+      this.youtubeAdapter =
+        this.platform === "youtube"
+          ? new DS.YouTubeAdapter({
+              onCuesLoaded: () => this._renderCurrentCue(true),
+              onReset: () => this._handleAdapterReset(),
+            })
+          : null;
+
+      this.netflixAdapter =
+        this.platform === "netflix"
+          ? new DS.NetflixAdapter({
+              onCuesLoaded: () => this._renderCurrentCue(true),
+              onReset: () => this._handleAdapterReset(),
+            })
+          : null;
+
+      this.activeVideo = null;
+      this.html5Adapter = null;
+      this.overlay = null;
+      this.quizTimer = null;
+      this.quizModal = null;
+
+      this._lastCueKey = "";
+      this._currentHtml5Cue = null;
+      this._lastUrl = global.location ? global.location.href : "";
+      this._pendingInterceptedPayloads = [];
+      this._domObserver = null;
+      this._urlCheckInterval = null;
+      this._onVideoTimeUpdate = this._handleVideoTimeUpdate.bind(this);
+      this._onWindowMessage = this._handleWindowMessage.bind(this);
+      this._onNavigate = this._handleSpaNavigation.bind(this);
+
+      this._initEarlyListeners();
+    }
+
+    _initEarlyListeners() {
+      // Listen for intercepted subtitles IMMEDIATELY before DOM is ready
+      global.addEventListener("message", this._onWindowMessage);
+      global.addEventListener("yt-navigate-finish", this._onNavigate);
+      global.addEventListener("popstate", this._onNavigate);
+
+      if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
+        chrome.runtime.onMessage.addListener((message) => {
+          if (message && message.type === "DEUTSCHSTREAM_SETTINGS_UPDATED" && message.settings) {
+            this._applySettings(message.settings);
+          }
+        });
+      }
+
+      if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.onChanged) {
+        chrome.storage.onChanged.addListener((changes, areaName) => {
+          if (areaName !== "local") return;
+          if (changes.settings && changes.settings.newValue) {
+            this._applySettings(changes.settings.newValue);
+          }
+          if (changes.vocab && changes.vocab.newValue) {
+            this.vocabTracker.setVocab(changes.vocab.newValue);
+            this._renderCurrentCue(true);
+          }
+        });
+      }
+    }
+
+    async start() {
+      await Promise.all([this._loadSettingsAndVocab(), this._loadDictionaries()]);
+      this.dataLoaded = true;
+
+      // Replay any payloads captured before dictionaries finished loading
+      for (const item of this._pendingInterceptedPayloads) {
+        this._dispatchInterceptedPayload(item);
+      }
+      this._pendingInterceptedPayloads = [];
+
+      const bootDom = () => {
+        this._scanForVideo();
+        this._startDomObserver();
+        this._urlCheckInterval = setInterval(() => this._checkUrlChange(), 1000);
+      };
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootDom, { once: true });
+      } else {
+        bootDom();
+      }
+    }
+
+    async _loadSettingsAndVocab() {
+      if (typeof chrome === "undefined" || !chrome.storage || !chrome.storage.local) {
+        return;
+      }
+      try {
+        const data = await chrome.storage.local.get(["settings", "vocab"]);
+        this.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
+        this.vocabTracker.setVocab(data.vocab || {});
+      } catch (err) {
+        console.error("[DeutschStream] Storage load error:", err);
+      }
+    }
+
+    async _loadDictionaries() {
+      if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.getURL) {
+        return;
+      }
+      try {
+        const [dictResp, lemmaResp] = await Promise.all([
+          fetch(chrome.runtime.getURL("data/de_freq_1000.json")),
+          fetch(chrome.runtime.getURL("data/lemma_map.json")),
+        ]);
+        if (dictResp.ok) {
+          this.dictionary = await dictResp.json();
+        }
+        if (lemmaResp.ok) {
+          this.lemmaMap = await lemmaResp.json();
+        }
+        this.replacer.setData(this.dictionary, this.lemmaMap);
+      } catch (err) {
+        console.error("[DeutschStream] Failed to load dictionary data:", err);
+      }
+    }
+
+    _handleWindowMessage(event) {
+      if (event.source !== global) return;
+      const msg = event.data;
+      if (!msg || msg.source !== INTERCEPTOR_SOURCE) return;
+
+      if (!this.dataLoaded) {
+        this._pendingInterceptedPayloads.push(msg);
+        return;
+      }
+      this._dispatchInterceptedPayload(msg);
+    }
+
+    _dispatchInterceptedPayload(msg) {
+      if (msg.platform === "youtube" && this.youtubeAdapter) {
+        this.youtubeAdapter.handlePayload(msg.payload, msg.url);
+      } else if (msg.platform === "netflix" && this.netflixAdapter) {
+        this.netflixAdapter.handlePayload(msg.payload, msg.url);
+      }
+    }
+
+    _startDomObserver() {
+      if (this._domObserver || !document.documentElement) return;
+      this._domObserver = new MutationObserver(() => {
+        if (!this.activeVideo || !document.contains(this.activeVideo)) {
+          this._scanForVideo();
+        } else {
+          const primary = findPrimaryVideo();
+          if (primary && primary !== this.activeVideo) {
+            this._bindVideo(primary);
+          }
+        }
+      });
+      this._domObserver.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+      });
+    }
+
+    _checkUrlChange() {
+      const current = global.location ? global.location.href : "";
+      if (current && current !== this._lastUrl) {
+        this._lastUrl = current;
+        this._handleSpaNavigation();
+      }
+    }
+
+    _handleSpaNavigation() {
+      this._lastUrl = global.location ? global.location.href : "";
+      this._lastCueKey = "";
+      this._currentHtml5Cue = null;
+      this.replacer.clearRecent();
+
+      if (this.youtubeAdapter) {
+        this.youtubeAdapter.reset();
+      }
+      if (this.netflixAdapter) {
+        this.netflixAdapter.reset();
+      }
+      if (this.quizModal) {
+        this.quizModal.cancelReplay();
+      }
+      if (this.quizTimer) {
+        this.quizTimer.reset();
+      }
+      if (this.overlay) {
+        this.overlay.clearCue();
+      }
+
+      // Re-scan for new video element after SPA transition settles
+      setTimeout(() => this._scanForVideo(), 300);
+    }
+
+    _handleAdapterReset() {
+      this._lastCueKey = "";
+      if (this.overlay) {
+        this.overlay.clearCue();
+      }
+    }
+
+    _scanForVideo() {
+      const video = findPrimaryVideo();
+      if (video && video !== this.activeVideo) {
+        this._bindVideo(video);
+      } else if (!video && this.activeVideo) {
+        this._teardownVideo();
+      }
+    }
+
+    _teardownVideo() {
+      if (this.activeVideo) {
+        this.activeVideo.removeEventListener("timeupdate", this._onVideoTimeUpdate);
+      }
+      if (this.html5Adapter) {
+        this.html5Adapter.destroy();
+        this.html5Adapter = null;
+      }
+      if (this.quizModal) {
+        this.quizModal.destroy();
+        this.quizModal = null;
+      }
+      if (this.quizTimer) {
+        this.quizTimer.destroy();
+        this.quizTimer = null;
+      }
+      if (this.overlay) {
+        this.overlay.destroy();
+        this.overlay = null;
+      }
+      this.activeVideo = null;
+      this._lastCueKey = "";
+      this._currentHtml5Cue = null;
+    }
+
+    _bindVideo(video) {
+      this._teardownVideo();
+      if (!video) return;
+
+      this.activeVideo = video;
+      this.overlay = new DS.SubtitleOverlay(video);
+      this.overlay.setNativeCaptionsHidden(Boolean(this.settings.enabled));
+
+      this.html5Adapter = new DS.Html5Adapter(video, {
+        suppressNative: Boolean(this.settings.enabled),
+        onCueChange: (cue) => {
+          this._currentHtml5Cue = cue;
+          this._renderCurrentCue(false);
+        },
+        onCuesLoaded: () => {
+          this._renderCurrentCue(true);
+        },
+      });
+
+      this.quizModal = new DS.QuizModalController({
+        video,
+        overlay: this.overlay,
+        replacer: this.replacer,
+        vocabTracker: this.vocabTracker,
+        onQuizStart: () => {
+          if (this.quizTimer) this.quizTimer.setSuspended(true);
+        },
+        onQuizEnd: () => {
+          if (this.quizTimer) this.quizTimer.setSuspended(false);
+        },
+        onVocabUpdated: () => {
+          this._renderCurrentCue(true);
+        },
+      });
+
+      this.quizTimer = new DS.QuizTimer(video, {
+        intervalMinutes: this.settings.quizIntervalMinutes,
+        getActiveCue: (t) => this._getActiveCue(t),
+        getRecentShownWords: () => this.replacer.getRecentShownWords(),
+        getVocab: () => this.vocabTracker.getVocab(),
+        onTriggerQuiz: (wordItem) => {
+          if (this.settings.enabled && this.quizModal) {
+            this.quizModal.open(wordItem);
+          }
+        },
+      });
+      this.quizTimer.setEnabled(Boolean(this.settings.enabled));
+
+      video.addEventListener("timeupdate", this._onVideoTimeUpdate);
+      this._renderCurrentCue(true);
+    }
+
+    _getActiveCue(currentTime) {
+      const t =
+        typeof currentTime === "number"
+          ? currentTime
+          : this.activeVideo
+          ? this.activeVideo.currentTime
+          : 0;
+
+      if (this.platform === "youtube" && this.youtubeAdapter) {
+        const ytCue = this.youtubeAdapter.getActiveCue(t);
+        if (ytCue) return ytCue;
+      }
+
+      if (this.platform === "netflix" && this.netflixAdapter) {
+        const nfCue = this.netflixAdapter.getActiveCue(t);
+        if (nfCue) return nfCue;
+      }
+
+      if (this._currentHtml5Cue) {
+        return this._currentHtml5Cue;
+      }
+
+      if (this.html5Adapter) {
+        return this.html5Adapter.getActiveCue(t);
+      }
+
+      return null;
+    }
+
+    _handleVideoTimeUpdate() {
+      this._renderCurrentCue(false);
+    }
+
+    _renderCurrentCue(force) {
+      if (!this.overlay || !this.activeVideo) return;
+
+      if (!this.settings.enabled) {
+        this.overlay.clearCue();
+        this._lastCueKey = "";
+        return;
+      }
+
+      const cue = this._getActiveCue(this.activeVideo.currentTime);
+      if (!cue || !cue.text) {
+        if (this._lastCueKey !== "") {
+          this._lastCueKey = "";
+          this.overlay.clearCue();
+        }
+        return;
+      }
+
+      const cueKey = `${Math.round((cue.startTime || 0) * 10)}|${cue.text}`;
+      const isNewCue = cueKey !== this._lastCueKey;
+      if (!isNewCue && !force) {
+        return;
+      }
+      this._lastCueKey = cueKey;
+
+      const result = this.replacer.processCue(cue.text, {
+        immersionPercent: this.settings.immersionPercent,
+        vocab: this.vocabTracker.getVocab(),
+        cue: cue,
+        recordRecent: isNewCue,
+      });
+
+      this.overlay.renderTokens(result.tokens);
+
+      if (isNewCue && result.swapped.length > 0) {
+        this.vocabTracker.recordWordsSeen(result.swapped, {
+          sentence: result.hybridText,
+          url: global.location ? global.location.href : "",
+          timestamp: Number(cue.startTime) || Number(this.activeVideo.currentTime) || 0,
+        });
+      }
+    }
+
+    _applySettings(newSettings) {
+      this.settings = { ...DEFAULT_SETTINGS, ...newSettings };
+
+      if (this.overlay) {
+        this.overlay.setNativeCaptionsHidden(Boolean(this.settings.enabled));
+      }
+      if (this.html5Adapter) {
+        this.html5Adapter.setSuppressNative(Boolean(this.settings.enabled));
+      }
+      if (this.quizTimer) {
+        this.quizTimer.setEnabled(Boolean(this.settings.enabled));
+        this.quizTimer.setIntervalMinutes(this.settings.quizIntervalMinutes);
+      }
+
+      this._renderCurrentCue(true);
+    }
+  }
+
+  injectInterceptor();
+
+  const controller = new DeutschStreamController();
+  DS.controller = controller;
+  controller.start();
+})(typeof globalThis !== "undefined" ? globalThis : window);

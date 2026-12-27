@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeutschStream</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="flag-bar black"></span>
+          <span class="flag-bar red"></span>
+          <span class="flag-bar gold"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">DeutschStream</h1>
+          <p class="brand-subtitle">Progressive German Immersion</p>
+        </div>
+      </div>
+      <label class="switch" title="Enable or disable DeutschStream">
+        <input type="checkbox" id="enabledToggle" checked />
+        <span class="slider-toggle"></span>
+      </label>
+    </header>
+
+    <main id="controlsBody" class="controls-body">
+      <section class="card">
+        <div class="card-header">
+          <label for="immersionSlider" class="card-label">Immersion Level</label>
+          <span class="immersion-badge">
+            <strong id="immersionValue">10%</strong>
+            <span id="immersionTier" class="tier-tag">Starter</span>
+          </span>
+        </div>
+        <input
+          type="range"
+          id="immersionSlider"
+          min="1"
+          max="100"
+          step="1"
+          value="10"
+          class="range-slider"
+        />
+        <div class="range-marks">
+          <span>1%</span>
+          <span>25%</span>
+          <span>50%</span>
+          <span>75%</span>
+          <span>100%</span>
+        </div>
+        <p class="helper-text">
+          Known &amp; mastered words always stay in German regardless of slider.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span class="card-label">In-Video Quiz Interval</span>
+        </div>
+        <div class="interval-group" role="radiogroup" aria-label="Quiz interval">
+          <button type="button" class="interval-btn" data-minutes="5">5 min</button>
+          <button type="button" class="interval-btn" data-minutes="10">10 min</button>
+          <button type="button" class="interval-btn" data-minutes="30">30 min</button>
+          <button type="button" class="interval-btn" data-minutes="0">Off</button>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Vocabulary statistics">
+        <div class="stat-card">
+          <span class="stat-value" id="knownCount">0</span>
+          <span class="stat-label">Known Words</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="learningCount">0</span>
+          <span class="stat-label">Learning</span>
+        </div>
+        <div class="stat-card stat-card-due">
+          <span class="stat-value" id="dueCount">0</span>
+          <span class="stat-label">Due Today</span>
+        </div>
+      </section>
+
+      <button type="button" id="openLessonBtn" class="lesson-btn">
+        <span>Open Daily Lesson</span>
+        <span id="lessonDuePill" class="due-pill hidden">0 due</span>
+      </button>
+    </main>
+
+    <footer class="footer">
+      <span id="statusMessage" class="status-text">Active on video players</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

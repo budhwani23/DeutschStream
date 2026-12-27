@@ -1,0 +1,33 @@
+# DeutschStream
+
+A zero-build Manifest V3 Chrome extension that transforms any online video player (**YouTube**, **Netflix**, **Coursera**, **Vimeo**, and generic HTML5 `<video>` sites) into a progressive German immersion and spaced-repetition learning tool.
+
+## Features
+
+- **Progressive Immersion Slider (1%–100%):** Dynamically replaces English subtitle words with German equivalents prioritized by frequency and part of speech.
+- **Lemma-Based Vocabulary Tracker:** Tracks words by base German lemma (`new` → `learning` → `known` → `mastered`). Known and mastered words remain in German regardless of the slider.
+- **Shadow DOM Subtitle Overlay:** Renders isolated, fullscreen-safe hybrid subtitles with hover tooltips (`das Buch = book`) while cleanly hiding native host captions when active.
+- **Periodic In-Video Quizzes (5 / 10 / 30 min):** Pauses playback after the active cue finishes to quiz a recently displayed word.
+  - **Correct:** Promotes mastery and resumes playback.
+  - **Wrong:** Rewinds to the start of the cue, replays at `0.7x` speed, restores `1.0x`, demotes mastery, and saves the scene timestamp for next-day review.
+- **Daily SM-2 Lesson Dashboard:** Dedicated `lesson/lesson.html` page with fill-in-the-blank scene reviews (Multiple Choice & Type Answer), "Rewatch Scene" timestamp links, daily Chrome alarms, notifications, and action badge counts.
+
+## Install (Load Unpacked)
+
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/budhwani23/DeutschStream.git
+   ```
+2. Open `chrome://extensions` in Google Chrome and enable **Developer mode**.
+3. Click **Load unpacked** and select the `DeutschStream` folder.
+4. Open any video with English captions (YouTube, Netflix, Coursera, Vimeo, or HTML5 `<video>`) and adjust your immersion level from the extension popup.
+
+## Quick Dev Testing
+
+To trigger in-video quizzes every 15 seconds during testing instead of waiting 5 minutes, edit `DEBUG_QUIZ_SECONDS` in `engine/quizTimer.js`:
+
+```js
+const DEBUG_QUIZ_SECONDS = 15;
+```
+
+Then reload the extension in `chrome://extensions`.

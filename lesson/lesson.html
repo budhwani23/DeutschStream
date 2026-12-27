@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeutschStream — Daily Lesson</title>
+  <link rel="stylesheet" href="lesson.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="flag-icon" aria-hidden="true">
+          <span class="f-black"></span>
+          <span class="f-red"></span>
+          <span class="f-gold"></span>
+        </div>
+        <div>
+          <h1 class="title">DeutschStream Daily Lesson</h1>
+          <p class="subtitle">SM-2 Spaced Repetition from Your Video Scenes</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-toggle" role="group" aria-label="Answer input mode">
+          <button type="button" id="modeChoiceBtn" class="mode-btn active">Multiple Choice</button>
+          <button type="button" id="modeTypeBtn" class="mode-btn">Type Answer</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="progressSection" class="progress-section hidden">
+      <div class="progress-meta">
+        <span id="progressLabel">Card 1 of 5</span>
+        <span id="scoreLabel">0 correct</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <main id="lessonStage" class="lesson-stage">
+      <!-- Active Review Card -->
+      <article id="reviewCard" class="card review-card hidden">
+        <div class="card-top">
+          <span id="wordStatusPill" class="status-pill">learning</span>
+          <a
+            id="rewatchBtn"
+            class="rewatch-btn hidden"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ▶ Rewatch Scene <span id="rewatchTime"></span>
+          </a>
+        </div>
+
+        <p class="prompt-label">Complete the German word in this scene:</p>
+
+        <blockquote id="sceneSentence" class="scene-sentence"></blockquote>
+
+        <div class="hint-row">
+          <span class="hint-tag">English meaning:</span>
+          <strong id="englishHint" class="english-hint"></strong>
+        </div>
+
+        <!-- Multiple Choice Area -->
+        <div id="choicesContainer" class="choices-grid"></div>
+
+        <!-- Type-In Area -->
+        <form id="typeForm" class="type-form hidden">
+          <div class="type-input-row">
+            <input
+              type="text"
+              id="typeInput"
+              class="type-input"
+              placeholder="Type the German word (with or without article)..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="submit" id="checkTypeBtn" class="primary-btn">Check</button>
+          </div>
+          <div class="umlaut-bar">
+            <span class="umlaut-label">Insert:</span>
+            <button type="button" class="umlaut-btn" data-char="ä">ä</button>
+            <button type="button" class="umlaut-btn" data-char="ö">ö</button>
+            <button type="button" class="umlaut-btn" data-char="ü">ü</button>
+            <button type="button" class="umlaut-btn" data-char="ß">ß</button>
+            <button type="button" class="umlaut-btn" data-char="Ä">Ä</button>
+            <button type="button" class="umlaut-btn" data-char="Ö">Ö</button>
+            <button type="button" class="umlaut-btn" data-char="Ü">Ü</button>
+          </div>
+        </form>
+
+        <!-- Feedback Footer -->
+        <div id="feedbackBox" class="feedback-box hidden">
+          <div class="feedback-content">
+            <strong id="feedbackTitle"></strong>
+            <p id="feedbackDetail"></p>
+          </div>
+          <button type="button" id="nextCardBtn" class="primary-btn">Continue →</button>
+        </div>
+      </article>
+
+      <!-- Empty / All Caught Up State -->
+      <section id="emptyState" class="card center-card hidden">
+        <div class="hero-emoji">🎉</div>
+        <h2>All Caught Up!</h2>
+        <p id="emptyMessage" class="muted-text">
+          You have no German words due for review right now. Watch videos with DeutschStream enabled to keep building your vocabulary!
+        </p>
+        <div class="center-actions">
+          <button type="button" id="practiceAllBtn" class="primary-btn hidden">
+            Practice Tracked Words Anyway
+          </button>
+        </div>
+      </section>
+
+      <!-- Session Complete Summary -->
+      <section id="summaryState" class="card center-card hidden">
+        <div class="hero-emoji">🏆</div>
+        <h2>Lesson Complete!</h2>
+        <p id="summarySubtitle" class="muted-text"></p>
+        <div class="summary-stats">
+          <div class="summary-stat">
+            <span id="summaryCorrect" class="summary-val">0</span>
+            <span class="summary-lbl">Correct</span>
+          </div>
+          <div class="summary-stat">
+            <span id="summaryAccuracy" class="summary-val">0%</span>
+            <span class="summary-lbl">Accuracy</span>
+          </div>
+          <div class="summary-stat">
+            <span id="summaryKnown" class="summary-val">0</span>
+            <span class="summary-lbl">Known / Mastered</span>
+          </div>
+        </div>
+        <div class="center-actions">
+          <button type="button" id="refreshBtn" class="secondary-btn">Check Due Queue</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Vocabulary Overview Table -->
+    <section class="card vocab-overview">
+      <div class="overview-header">
+        <h2>Your Vocabulary Bank</h2>
+        <span id="vocabTotalBadge" class="count-badge">0 words</span>
+      </div>
+      <div id="vocabList" class="vocab-list"></div>
+    </section>
+  </div>
+
+  <script src="../engine/vocabTracker.js"></script>
+  <script src="lesson.js"></script>
+</body>
+</html>
