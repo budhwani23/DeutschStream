@@ -23,6 +23,8 @@ class SyncManager {
     this.activeBridge = this.manual;
     this._timer = null;
     this._polling = false;
+    this._paused = false;
+    this._lastProbeAt = 0;
   }
 
   updateSettings(settings) {
@@ -36,11 +38,16 @@ class SyncManager {
     this.mpv.configure({
       socketPath: this.settings.mpvSocketPath,
     });
+    this._lastProbeAt = 0;
+  }
+
+  setPaused(paused) {
+    this._paused = Boolean(paused);
   }
 
   start() {
     if (this._timer) return;
-    this._timer = setInterval(() => this._tick(), 120);
+    this._timer = setInterval(() => this._tick(), 150);
     this._tick();
   }
 
@@ -53,40 +60,62 @@ class SyncManager {
   }
 
   async _tick() {
-    if (this._polling) return;
+    if (this._polling || this._paused) return;
     this._polling = true;
 
     try {
       let state = null;
+      const now = Date.now();
+      const shouldProbeDisconnected = now - this._lastProbeAt >= 2000;
 
       if (this.mode === "mpv") {
-        state = await this.mpv.poll();
+        if (this.mpv.connected || shouldProbeDisconnected) {
+          this._lastProbeAt = now;
+          state = await this.mpv.poll();
+        }
         this.activeBridge = this.mpv;
       } else if (this.mode === "vlc") {
-        state = await this.vlc.poll();
+        if (this.vlc.connected || shouldProbeDisconnected) {
+          this._lastProbeAt = now;
+          state = await this.vlc.poll();
+        }
         this.activeBridge = this.vlc;
       } else if (this.mode === "manual") {
         state = await this.manual.poll();
         this.activeBridge = this.manual;
       } else {
-        // Auto mode: prefer mpv -> VLC -> Manual fallback
-        const mpvState = await this.mpv.poll();
-        if (mpvState.connected) {
-          state = mpvState;
+        // Auto mode: poll connected player fast (150ms), probe disconnected players only every 2s
+        if (this.mpv.connected) {
+          state = await this.mpv.poll();
           this.activeBridge = this.mpv;
-        } else {
-          const vlcState = await this.vlc.poll();
-          if (vlcState.connected) {
-            state = vlcState;
-            this.activeBridge = this.vlc;
+        } else if (this.vlc.connected) {
+          state = await this.vlc.poll();
+          this.activeBridge = this.vlc;
+        } else if (shouldProbeDisconnected) {
+          this._lastProbeAt = now;
+          const mpvState = await this.mpv.poll();
+          if (mpvState.connected) {
+            state = mpvState;
+            this.activeBridge = this.mpv;
           } else {
-            state = await this.manual.poll();
-            this.activeBridge = this.manual;
+            const vlcState = await this.vlc.poll();
+            if (vlcState.connected) {
+              state = vlcState;
+              this.activeBridge = this.vlc;
+            } else {
+              state = await this.manual.poll();
+              this.activeBridge = this.manual;
+            }
           }
+        } else {
+          state = await this.manual.poll();
+          this.activeBridge = this.manual;
         }
       }
 
-      this.onState(state);
+      if (state) {
+        this.onState(state);
+      }
     } finally {
       this._polling = false;
     }

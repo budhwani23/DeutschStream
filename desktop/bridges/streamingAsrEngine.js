@@ -85,14 +85,9 @@ class StreamingAsrEngine {
   pushAudioFrame(pcmData) {
     if (!this._ready || !this._worker || !pcmData || pcmData.length === 0) return;
 
-    // Rate guard: never flood worker faster than ~25 frames/sec
-    const now = Date.now();
-    if (now - this._lastFrameSentAt < 35) return;
-    this._lastFrameSentAt = now;
-
     const float32 =
       pcmData instanceof Float32Array ? pcmData : new Float32Array(pcmData);
-    // Transfer underlying ArrayBuffer (zero-copy!) so main process spends ~0ms
+    // Transfer underlying ArrayBuffer (zero-copy) so main process spends ~0ms
     const copy = new Float32Array(float32.length);
     copy.set(float32);
     this._worker.postMessage({ type: "audio", samples: copy }, [copy.buffer]);

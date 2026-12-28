@@ -268,7 +268,11 @@ function setupIpc() {
 
   ipcMain.handle("ds:asr-start", async () => {
     if (!asrEngine) return { ok: false, error: "Streaming ASR engine not initialized" };
-    return asrEngine.ensureStarted();
+    const res = await asrEngine.ensureStarted();
+    if (res && res.ok && syncManager) {
+      syncManager.setPaused(true);
+    }
+    return res;
   });
 
   ipcMain.on("ds:asr-frame", (_evt, pcmArray) => {
@@ -280,6 +284,9 @@ function setupIpc() {
   ipcMain.on("ds:asr-stop", () => {
     if (asrEngine) {
       asrEngine.stop();
+    }
+    if (syncManager) {
+      syncManager.setPaused(false);
     }
   });
 

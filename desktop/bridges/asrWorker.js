@@ -145,16 +145,16 @@ async function initRecognizer() {
         joiner: path.join(MODEL_DIR, "joiner-epoch-99-avg-1.int8.onnx"),
       },
       tokens: path.join(MODEL_DIR, "tokens.txt"),
-      // Cap threads strictly at 2 so it never hogs CPU or freezes the system
-      numThreads: 2,
+      // Single thread avoids ONNX Runtime multi-thread spin-wait CPU overhead on 64ms frames
+      numThreads: 1,
       provider: "cpu",
       debug: 0,
     },
     decodingMethod: "greedy_search",
     enableEndpoint: 1,
-    rule1MinTrailingSilence: 2.0,
-    rule2MinTrailingSilence: 0.7,
-    rule3MinUtteranceLength: 16,
+    rule1MinTrailingSilence: 1.6,
+    rule2MinTrailingSilence: 0.45,
+    rule3MinUtteranceLength: 14,
   });
 
   stream = recognizer.createStream();

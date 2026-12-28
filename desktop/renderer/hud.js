@@ -554,19 +554,36 @@
       });
     }
 
-    // Smart Click-Through Hover Detection
+    // Smart Click-Through Hover Detection (deduped so zero redundant IPC on mousemove)
+    let lastInteractiveSent = false;
+    let moveRafPending = false;
+    let lastMoveTarget = null;
+
+    function pushInteractive(next) {
+      const val = Boolean(next);
+      if (val === lastInteractiveSent) return;
+      lastInteractiveSent = val;
+      desktop.setInteractive(val);
+    }
+
     document.addEventListener("mousemove", (e) => {
-      if (quizModal.isOpen || summaryModal.isOpen || !configPanel.classList.contains("ds-hidden")) {
-        desktop.setInteractive(true);
-        return;
-      }
-      const target = e.target;
-      const overInteractive =
-        target &&
-        typeof target.closest === "function" &&
-        Boolean(target.closest(".ds-interactive, .ds-de-word, .ds-tooltip, .ds-modal-backdrop"));
-      desktop.setInteractive(overInteractive);
-    });
+      lastMoveTarget = e.target;
+      if (moveRafPending) return;
+      moveRafPending = true;
+      requestAnimationFrame(() => {
+        moveRafPending = false;
+        if (quizModal.isOpen || summaryModal.isOpen || !configPanel.classList.contains("ds-hidden")) {
+          pushInteractive(true);
+          return;
+        }
+        const target = lastMoveTarget;
+        const overInteractive =
+          target &&
+          typeof target.closest === "function" &&
+          Boolean(target.closest(".ds-interactive, .ds-de-word, .ds-tooltip, .ds-modal-backdrop"));
+        pushInteractive(overInteractive);
+      });
+    }, { passive: true });
 
     // Player state stream from SyncManager
     desktop.onPlayerState((state) => {
