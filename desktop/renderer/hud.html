@@ -74,7 +74,10 @@
         <button type="button" id="summaryBtn" class="ds-hud-btn" title="Video Word Summary (Ctrl+Shift+S)">
           Summary
         </button>
-        <button type="button" id="configBtn" class="ds-hud-btn" title="ASR (GPU/CPU/Deepgram), Kodi, VLC & Subtitle Settings">
+        <button type="button" id="keysBtn" class="ds-hud-btn" title="Enter Deepgram &amp; OpenSubtitles API Keys">
+          🔑 Keys
+        </button>
+        <button type="button" id="configBtn" class="ds-hud-btn" title="ASR (GPU/CPU/Deepgram), Kodi, VLC &amp; Subtitle Settings">
           ⚙
         </button>
         <button type="button" id="collapseBtn" class="ds-hud-btn" title="Hide Bar (Ctrl+Shift+D)">
@@ -108,7 +111,53 @@
       </div>
       <div id="fetchSubResults" class="ds-fetch-results"></div>
       <div class="ds-config-actions">
+        <button type="button" id="fetchSubKeysBtn" class="ds-hud-btn">🔑 Set OpenSubtitles Key</button>
         <button type="button" id="closeFetchSubBtn" class="ds-hud-btn">Close</button>
+      </div>
+    </div>
+
+    <!-- Dedicated API Keys Popover (Deepgram Cloud + OpenSubtitles) -->
+    <div id="apiKeysPanel" class="ds-config-panel ds-fetch-panel ds-interactive ds-hidden">
+      <h3>🔑 API Keys (Saved Locally Only)</h3>
+      <p class="ds-config-tip">
+        Keys are stored privately on your PC in <code>~/.deutschstream/settings.json</code> and never leave your machine except when calling their API.
+      </p>
+
+      <label>
+        <div class="ds-key-label-row">
+          <span>Deepgram API Key (Cloud Live Audio — ~0% PC load)</span>
+          <span id="dgKeyBadge" class="ds-key-badge">Not set</span>
+        </div>
+        <div class="ds-config-row">
+          <input type="password" id="quickDgKeyInput" placeholder="Paste your Deepgram API key..." autocomplete="off" spellcheck="false" />
+          <button type="button" id="toggleDgKeyBtn" class="ds-hud-btn" title="Show/Hide Key">👁</button>
+          <button type="button" id="pasteDgKeyBtn" class="ds-hud-btn" title="Paste from Clipboard">Paste</button>
+        </div>
+      </label>
+
+      <label>
+        <span>Deepgram Streaming Model</span>
+        <select id="quickDgModelInput" class="ds-hud-select">
+          <option value="nova-3">nova-3 (Best Accuracy — Recommended)</option>
+          <option value="nova-2">nova-2 (Fast Legacy)</option>
+        </select>
+      </label>
+
+      <label>
+        <div class="ds-key-label-row">
+          <span>OpenSubtitles API Key (1-Click Fetch Sub for Movies)</span>
+          <span id="osKeyBadge" class="ds-key-badge">Not set</span>
+        </div>
+        <div class="ds-config-row">
+          <input type="password" id="quickOsKeyInput" placeholder="Paste your OpenSubtitles API key..." autocomplete="off" spellcheck="false" />
+          <button type="button" id="toggleOsKeyBtn" class="ds-hud-btn" title="Show/Hide Key">👁</button>
+          <button type="button" id="pasteOsKeyBtn" class="ds-hud-btn" title="Paste from Clipboard">Paste</button>
+        </div>
+      </label>
+
+      <div class="ds-config-actions">
+        <button type="button" id="saveKeysBtn" class="ds-hud-btn ds-hud-btn-gold">Save Keys</button>
+        <button type="button" id="closeKeysBtn" class="ds-hud-btn">Close</button>
       </div>
     </div>
 

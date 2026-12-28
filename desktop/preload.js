@@ -17,6 +17,8 @@ contextBridge.exposeInMainWorld("dsDesktop", {
     ipcRenderer.send("ds:asr-frame", { samples, sampleRate: sampleRate || 16000 }),
   stopAsr: () => ipcRenderer.send("ds:asr-stop"),
   setInteractive: (interactive) => ipcRenderer.send("ds:set-interactive", Boolean(interactive)),
+  focusWindow: () => ipcRenderer.send("ds:focus-window"),
+  readClipboard: () => ipcRenderer.invoke("ds:read-clipboard"),
   playerCommand: (action, value) => ipcRenderer.invoke("ds:player-command", { action, value }),
   quit: () => ipcRenderer.send("ds:quit"),
 

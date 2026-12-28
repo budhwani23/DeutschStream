@@ -14,6 +14,7 @@ const {
   nativeImage,
   session,
   desktopCapturer,
+  clipboard,
 } = require("electron");
 
 const localStore = require("./store/localStore");
@@ -385,6 +386,23 @@ function setupIpc() {
 
   ipcMain.on("ds:set-interactive", (_evt, interactive) => {
     setClickThrough(interactive);
+  });
+
+  ipcMain.on("ds:focus-window", () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      setClickThrough(true);
+      try {
+        mainWindow.focus();
+      } catch (_) {}
+    }
+  });
+
+  ipcMain.handle("ds:read-clipboard", () => {
+    try {
+      return clipboard.readText() || "";
+    } catch (_) {
+      return "";
+    }
   });
 
   ipcMain.handle("ds:player-command", async (_evt, payload) => {

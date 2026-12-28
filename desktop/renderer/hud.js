@@ -262,6 +262,7 @@
     const timeReadout = document.getElementById("timeReadout");
     const syncBtn = document.getElementById("syncBtn");
     const summaryBtn = document.getElementById("summaryBtn");
+    const keysBtn = document.getElementById("keysBtn");
     const configBtn = document.getElementById("configBtn");
     const collapseBtn = document.getElementById("collapseBtn");
     const quitBtn = document.getElementById("quitBtn");
@@ -271,7 +272,21 @@
     const fetchSubSearchBtn = document.getElementById("fetchSubSearchBtn");
     const fetchSubStatus = document.getElementById("fetchSubStatus");
     const fetchSubResults = document.getElementById("fetchSubResults");
+    const fetchSubKeysBtn = document.getElementById("fetchSubKeysBtn");
     const closeFetchSubBtn = document.getElementById("closeFetchSubBtn");
+
+    const apiKeysPanel = document.getElementById("apiKeysPanel");
+    const quickDgKeyInput = document.getElementById("quickDgKeyInput");
+    const quickDgModelInput = document.getElementById("quickDgModelInput");
+    const toggleDgKeyBtn = document.getElementById("toggleDgKeyBtn");
+    const pasteDgKeyBtn = document.getElementById("pasteDgKeyBtn");
+    const dgKeyBadge = document.getElementById("dgKeyBadge");
+    const quickOsKeyInput = document.getElementById("quickOsKeyInput");
+    const toggleOsKeyBtn = document.getElementById("toggleOsKeyBtn");
+    const pasteOsKeyBtn = document.getElementById("pasteOsKeyBtn");
+    const osKeyBadge = document.getElementById("osKeyBadge");
+    const saveKeysBtn = document.getElementById("saveKeysBtn");
+    const closeKeysBtn = document.getElementById("closeKeysBtn");
 
     const configPanel = document.getElementById("configPanel");
     const beamWidthInput = document.getElementById("beamWidthInput");
@@ -293,6 +308,40 @@
 
     let activeAsrProviderLabel = "";
 
+    function syncKeyBadges() {
+      const hasDg = Boolean(settings.deepgramApiKey && settings.deepgramApiKey.trim());
+      const hasOs = Boolean(settings.openSubtitlesApiKey && settings.openSubtitlesApiKey.trim());
+      if (dgKeyBadge) {
+        dgKeyBadge.textContent = hasDg ? "✓ Saved" : "Not set";
+        dgKeyBadge.classList.toggle("saved", hasDg);
+      }
+      if (osKeyBadge) {
+        osKeyBadge.textContent = hasOs ? "✓ Saved" : "Not set";
+        osKeyBadge.classList.toggle("saved", hasOs);
+      }
+      if (keysBtn) {
+        keysBtn.textContent = hasDg || hasOs ? "🔑 Keys ✓" : "🔑 Keys";
+        keysBtn.classList.toggle("ds-synced", hasDg || hasOs);
+      }
+      if (quickDgKeyInput) quickDgKeyInput.value = settings.deepgramApiKey || "";
+      if (quickDgModelInput) quickDgModelInput.value = settings.deepgramModel || "nova-3";
+      if (quickOsKeyInput) quickOsKeyInput.value = settings.openSubtitlesApiKey || "";
+      if (deepgramKeyInput) deepgramKeyInput.value = settings.deepgramApiKey || "";
+      if (deepgramModelInput) deepgramModelInput.value = settings.deepgramModel || "nova-3";
+      if (openSubsKeyInput) openSubsKeyInput.value = settings.openSubtitlesApiKey || "";
+    }
+
+    function openApiKeysPanel(focusField) {
+      configPanel.classList.add("ds-hidden");
+      if (fetchSubPanel) fetchSubPanel.classList.add("ds-hidden");
+      if (!apiKeysPanel) return;
+      syncKeyBadges();
+      apiKeysPanel.classList.remove("ds-hidden");
+      if (typeof desktop.focusWindow === "function") desktop.focusWindow();
+      const target = focusField === "os" ? quickOsKeyInput : quickDgKeyInput;
+      if (target) setTimeout(() => target.focus(), 30);
+    }
+
     function hydrateControls() {
       modeSelect.value = settings.playerMode || "auto";
       if (asrPresetSelect) asrPresetSelect.value = settings.asrPreset || "parakeet-gpu";
@@ -304,9 +353,7 @@
       if (beamWidthInput) beamWidthInput.value = String(settings.asrBeamWidth || 8);
       if (enablePunctInput) enablePunctInput.checked = settings.asrEnablePunctuation !== false;
       if (hotwordsInput) hotwordsInput.value = settings.asrHotwords || "";
-      if (deepgramKeyInput) deepgramKeyInput.value = settings.deepgramApiKey || "";
-      if (deepgramModelInput) deepgramModelInput.value = settings.deepgramModel || "nova-3";
-      if (openSubsKeyInput) openSubsKeyInput.value = settings.openSubtitlesApiKey || "";
+      syncKeyBadges();
 
       vlcHostInput.value = settings.vlcHost || "127.0.0.1";
       vlcPortInput.value = String(settings.vlcPort || 8080);
@@ -669,7 +716,8 @@
           quizModal.isOpen ||
           summaryModal.isOpen ||
           !configPanel.classList.contains("ds-hidden") ||
-          (fetchSubPanel && !fetchSubPanel.classList.contains("ds-hidden"))
+          (fetchSubPanel && !fetchSubPanel.classList.contains("ds-hidden")) ||
+          (apiKeysPanel && !apiKeysPanel.classList.contains("ds-hidden"))
         ) {
           pushInteractive(true);
           return;
@@ -817,15 +865,20 @@
     if (fetchSubBtn && fetchSubPanel) {
       fetchSubBtn.addEventListener("click", () => {
         configPanel.classList.add("ds-hidden");
+        if (apiKeysPanel) apiKeysPanel.classList.add("ds-hidden");
         const opening = fetchSubPanel.classList.contains("ds-hidden");
         fetchSubPanel.classList.toggle("ds-hidden");
         if (opening && fetchSubQuery) {
+          if (typeof desktop.focusWindow === "function") desktop.focusWindow();
           if (!fetchSubQuery.value.trim() && currentMediaName && currentMediaName !== "Live Audio") {
             fetchSubQuery.value = currentMediaName;
           }
-          fetchSubQuery.focus();
+          setTimeout(() => fetchSubQuery.focus(), 30);
         }
       });
+    }
+    if (fetchSubKeysBtn) {
+      fetchSubKeysBtn.addEventListener("click", () => openApiKeysPanel("os"));
     }
     if (fetchSubSearchBtn) {
       fetchSubSearchBtn.addEventListener("click", runOnlineSubSearch);
@@ -841,11 +894,72 @@
       });
     }
 
+    if (keysBtn && apiKeysPanel) {
+      keysBtn.addEventListener("click", () => {
+        if (!apiKeysPanel.classList.contains("ds-hidden")) {
+          apiKeysPanel.classList.add("ds-hidden");
+        } else {
+          openApiKeysPanel("dg");
+        }
+      });
+    }
+    if (closeKeysBtn && apiKeysPanel) {
+      closeKeysBtn.addEventListener("click", () => {
+        apiKeysPanel.classList.add("ds-hidden");
+      });
+    }
+    if (toggleDgKeyBtn && quickDgKeyInput) {
+      toggleDgKeyBtn.addEventListener("click", () => {
+        quickDgKeyInput.type = quickDgKeyInput.type === "password" ? "text" : "password";
+      });
+    }
+    if (toggleOsKeyBtn && quickOsKeyInput) {
+      toggleOsKeyBtn.addEventListener("click", () => {
+        quickOsKeyInput.type = quickOsKeyInput.type === "password" ? "text" : "password";
+      });
+    }
+    if (pasteDgKeyBtn && quickDgKeyInput) {
+      pasteDgKeyBtn.addEventListener("click", async () => {
+        const text = typeof desktop.readClipboard === "function" ? await desktop.readClipboard() : "";
+        if (text && text.trim()) {
+          quickDgKeyInput.value = text.trim();
+        }
+      });
+    }
+    if (pasteOsKeyBtn && quickOsKeyInput) {
+      pasteOsKeyBtn.addEventListener("click", async () => {
+        const text = typeof desktop.readClipboard === "function" ? await desktop.readClipboard() : "";
+        if (text && text.trim()) {
+          quickOsKeyInput.value = text.trim();
+        }
+      });
+    }
+    if (saveKeysBtn && apiKeysPanel) {
+      saveKeysBtn.addEventListener("click", async () => {
+        settings = await desktop.saveSettings({
+          deepgramApiKey: quickDgKeyInput ? quickDgKeyInput.value.trim() : "",
+          deepgramModel: (quickDgModelInput && quickDgModelInput.value) || "nova-3",
+          openSubtitlesApiKey: quickOsKeyInput ? quickOsKeyInput.value.trim() : "",
+        });
+        syncKeyBadges();
+        apiKeysPanel.classList.add("ds-hidden");
+        overlay.showReplayBanner("✓ API keys saved locally!");
+        setTimeout(() => overlay.hideReplayBanner(), 2500);
+        if (liveAudioActive && (settings.asrPreset === "deepgram-cloud")) {
+          await startLiveAudio();
+        }
+      });
+    }
+
     if (asrPresetSelect) {
       asrPresetSelect.addEventListener("change", async () => {
         asrPresetSelect.blur();
         const preset = asrPresetSelect.value;
         settings = await desktop.saveSettings({ asrPreset: preset });
+        if (preset === "deepgram-cloud" && !(settings.deepgramApiKey && settings.deepgramApiKey.trim())) {
+          openApiKeysPanel("dg");
+          return;
+        }
         // Hot-swap immediately between GPU / CPU / Hybrid / Cloud if Live Audio is active!
         if (liveAudioActive) {
           await startLiveAudio();
@@ -926,7 +1040,12 @@
 
     configBtn.addEventListener("click", () => {
       if (fetchSubPanel) fetchSubPanel.classList.add("ds-hidden");
+      if (apiKeysPanel) apiKeysPanel.classList.add("ds-hidden");
+      const opening = configPanel.classList.contains("ds-hidden");
       configPanel.classList.toggle("ds-hidden");
+      if (opening && typeof desktop.focusWindow === "function") {
+        desktop.focusWindow();
+      }
     });
 
     closeConfigBtn.addEventListener("click", () => {
@@ -950,6 +1069,7 @@
         kodiPassword: kodiPassInput ? kodiPassInput.value : "",
         mpvSocketPath: mpvSocketInput.value.trim() || "/tmp/mpvsocket",
       });
+      syncKeyBadges();
       configPanel.classList.add("ds-hidden");
       if (liveAudioActive) {
         await startLiveAudio();

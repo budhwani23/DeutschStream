@@ -303,7 +303,8 @@ body {
   gap: 6px;
 }
 
-.ds-config-panel input {
+.ds-config-panel input,
+.ds-config-panel textarea {
   background: #0d1424;
   border: 1px solid #324468;
   border-radius: 6px;
@@ -311,6 +312,34 @@ body {
   color: #f8fafc;
   font-size: 12px;
   flex: 1;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.ds-config-panel input:focus {
+  outline: none;
+  border-color: #f5b82e;
+}
+
+.ds-key-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-key-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  color: #94a3b8;
+}
+
+.ds-key-badge.saved {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
 }
 
 .ds-config-tip {
