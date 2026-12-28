@@ -743,12 +743,9 @@ function handleZipformerFrame(samples16k, emitFinal) {
 
   if (formatted) {
     const stabilized = stabilizeStreamingText(formatted);
-    const displayText = paginateLongText(stabilized, 14);
 
     if (emitFinal && isEndpoint) {
-      const punctuated = applyPunctuation(stabilized);
-      const pWords = punctuated ? punctuated.split(" ") : [];
-      const finalText = pWords.length > 18 ? pWords.slice(-18).join(" ") : punctuated;
+      const finalText = applyPunctuation(stabilized);
       if (finalText) {
         parentPort.postMessage({
           type: "transcript",
@@ -762,11 +759,11 @@ function handleZipformerFrame(samples16k, emitFinal) {
       return;
     }
 
-    if (displayText && displayText !== lastZipText) {
-      lastZipText = displayText;
+    if (stabilized && stabilized !== lastZipText) {
+      lastZipText = stabilized;
       parentPort.postMessage({
         type: "transcript",
-        text: displayText,
+        text: stabilized,
         isFinal: false,
         pass: "preview",
       });
@@ -812,7 +809,7 @@ function flushParakeetFallbackBuffer(keepTailOverlap) {
   if (text) {
     parentPort.postMessage({
       type: "transcript",
-      text: paginateLongText(text, 22),
+      text,
       isFinal: true,
       pass: "final",
       decodeMs: lastParakeetDecodeMs,
@@ -876,7 +873,7 @@ function handleAudioFrame(samples, sampleRate, sentAt) {
           vadEmitted = true;
           parentPort.postMessage({
             type: "transcript",
-            text: paginateLongText(text, 22),
+            text,
             isFinal: true,
             pass: "final",
             decodeMs: lastParakeetDecodeMs,
@@ -922,7 +919,7 @@ function handleAudioFrame(samples, sampleRate, sentAt) {
       if (preview) {
         parentPort.postMessage({
           type: "transcript",
-          text: paginateLongText(preview, 18),
+          text: preview,
           isFinal: false,
           pass: "preview",
           decodeMs: lastParakeetDecodeMs,

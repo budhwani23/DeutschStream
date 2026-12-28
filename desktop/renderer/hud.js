@@ -241,8 +241,9 @@
     let liveCueClearTimer = null;
     let liveCapturer = null;
     const liveLockedLemmas = new Set();
-    let lastLiveWasFinal = true;
-    let lastLiveFirstWord = "";
+    const liveChunker = DS.LiveCaptionChunker
+      ? new DS.LiveCaptionChunker({ maxWordsPerView: 7 })
+      : null;
 
     const controlBarAnchor = document.getElementById("controlBarAnchor");
     const controlBar = document.getElementById("controlBar");
@@ -550,8 +551,7 @@
       liveAudioStarting = false;
       liveAudioCue = null;
       liveLockedLemmas.clear();
-      lastLiveWasFinal = true;
-      lastLiveFirstWord = "";
+      if (liveChunker) liveChunker.reset();
       if (liveCueClearTimer) {
         clearTimeout(liveCueClearTimer);
         liveCueClearTimer = null;
@@ -692,22 +692,24 @@
     if (typeof desktop.onAsrTranscript === "function") {
       desktop.onAsrTranscript((payload) => {
         if (!liveAudioActive || !payload || !payload.text) return;
-        const cleanText = String(payload.text).trim();
-        if (!cleanText) return;
+        const rawText = String(payload.text).trim();
+        if (!rawText) return;
 
-        // Start a fresh German-lock set whenever a new utterance begins
-        const firstWord = cleanText.split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9']/g, "");
-        if (lastLiveWasFinal || (lastLiveFirstWord && firstWord && firstWord !== lastLiveFirstWord)) {
-          liveLockedLemmas.clear();
+        let displayText = rawText;
+        if (liveChunker) {
+          const chunk = liveChunker.push(rawText, Boolean(payload.isFinal));
+          if (chunk.skip || !chunk.text) return;
+          if (chunk.isNewChunk) {
+            liveLockedLemmas.clear();
+          }
+          displayText = chunk.text;
         }
-        lastLiveFirstWord = firstWord;
-        lastLiveWasFinal = Boolean(payload.isFinal);
 
         const nowSec = virtualVideo.currentTime || Date.now() / 1000;
         liveAudioCue = {
           startTime: nowSec,
           endTime: nowSec + 5,
-          text: cleanText,
+          text: displayText,
           isPartial: !payload.isFinal,
         };
         renderCurrentCue(true);
@@ -716,11 +718,10 @@
           if (liveAudioActive) {
             liveAudioCue = null;
             liveLockedLemmas.clear();
-            lastLiveWasFinal = true;
-            lastLiveFirstWord = "";
+            if (liveChunker) liveChunker.reset();
             overlay.clearCue();
           }
-        }, 5500);
+        }, 5000);
       });
     }
 
