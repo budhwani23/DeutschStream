@@ -661,6 +661,7 @@
 
     // UI Controls
     modeSelect.addEventListener("change", async () => {
+      modeSelect.blur();
       settings = await desktop.saveSettings({ playerMode: modeSelect.value });
     });
 
@@ -687,7 +688,12 @@
       await desktop.saveSettings({ immersionPercent: pct });
     });
 
+    immersionSlider.addEventListener("change", () => {
+      immersionSlider.blur();
+    });
+
     quizSelect.addEventListener("change", async () => {
+      quizSelect.blur();
       const mins = Number(quizSelect.value);
       settings.quizIntervalMinutes = mins;
       quizTimer.setIntervalMinutes(mins);

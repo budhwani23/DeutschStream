@@ -1,6 +1,6 @@
 {
   "name": "deutschstream-desktop",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "description": "Cross-platform transparent click-through German immersion HUD for VLC, mpv/IINA, and any local media player",
   "main": "main.js",
   "scripts": {
@@ -11,6 +11,6 @@
     "sherpa-onnx-node": "^2.0.4"
   },
   "devDependencies": {
-    "electron": "^35.0.0"
+    "electron": "^39.0.0"
   }
 }

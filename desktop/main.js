@@ -84,11 +84,14 @@ function createHudWindow() {
     y: bounds.y,
     width: bounds.width,
     height: safeHeight,
+    title: "",
+    show: false,
     frame: false,
-    titleBarStyle: "hidden",
     thickFrame: false,
     transparent: true,
     backgroundColor: "#00000000",
+    backgroundMaterial: "none",
+    roundedCorners: false,
     autoHideMenuBar: true,
     alwaysOnTop: true,
     resizable: false,
@@ -97,7 +100,7 @@ function createHudWindow() {
     maximizable: false,
     fullscreenable: false,
     hasShadow: false,
-    skipTaskbar: false,
+    skipTaskbar: process.platform === "win32",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -107,16 +110,21 @@ function createHudWindow() {
   });
 
   // Ensure native menu bar is completely removed on Windows/Linux
-  mainWindow.setMenu(null);
+  mainWindow.removeMenu();
   mainWindow.setMenuBarVisibility(false);
-
-  // Stay above fullscreen desktop media players on macOS & Windows
-  try {
-    mainWindow.setAlwaysOnTop(true, "screen-saver", 1);
-    mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  } catch (_) {}
-
   mainWindow.setIgnoreMouseEvents(true, { forward: true });
+
+  mainWindow.once("ready-to-show", () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    // showInactive avoids initial white HWND frame flash & focus-stealing on Windows
+    mainWindow.showInactive();
+    // Stay above fullscreen desktop media players on macOS & Windows
+    try {
+      mainWindow.setAlwaysOnTop(true, "screen-saver", 1);
+      mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    } catch (_) {}
+  });
+
   mainWindow.loadFile(path.join(__dirname, "renderer", "hud.html"));
 
   mainWindow.on("closed", () => {
