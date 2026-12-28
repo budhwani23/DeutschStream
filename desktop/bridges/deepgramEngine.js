@@ -144,10 +144,11 @@ class DeepgramAsrEngine {
     const params = new URLSearchParams({
       model,
       language: "en",
-      smart_format: "true",
       punctuate: "true",
+      smart_format: "false",
+      no_delay: "true",
       interim_results: "true",
-      endpointing: "350",
+      endpointing: "180",
       encoding: "linear16",
       sample_rate: String(TARGET_RATE),
       channels: "1",

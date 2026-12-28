@@ -240,6 +240,9 @@
     let liveAudioCue = null;
     let liveCueClearTimer = null;
     let liveCapturer = null;
+    const liveLockedLemmas = new Set();
+    let lastLiveWasFinal = true;
+    let lastLiveFirstWord = "";
 
     const controlBarAnchor = document.getElementById("controlBarAnchor");
     const controlBar = document.getElementById("controlBar");
@@ -479,13 +482,23 @@
 
       // Skip vocab/summary recording on streaming partial updates until finalized
       const shouldRecord = isNewCue && !cue.isPartial;
+      const isLiveStreamingCue = Boolean(liveAudioActive && liveAudioCue && cue === liveAudioCue);
 
       const result = replacer.processCue(cue.text, {
         immersionPercent: settings.immersionPercent,
         vocab: vocabTracker.getVocab(),
         cue,
         recordRecent: shouldRecord,
+        pinnedLemmas: isLiveStreamingCue ? liveLockedLemmas : null,
+        streamingLock: isLiveStreamingCue,
       });
+
+      // Lock swapped German lemmas for the remainder of this live utterance so they NEVER revert to English
+      if (isLiveStreamingCue && result.swapped && result.swapped.length > 0) {
+        for (const item of result.swapped) {
+          if (item && item.lemma) liveLockedLemmas.add(item.lemma);
+        }
+      }
 
       overlay.renderTokens(result.tokens);
 
@@ -536,6 +549,9 @@
       liveAudioActive = false;
       liveAudioStarting = false;
       liveAudioCue = null;
+      liveLockedLemmas.clear();
+      lastLiveWasFinal = true;
+      lastLiveFirstWord = "";
       if (liveCueClearTimer) {
         clearTimeout(liveCueClearTimer);
         liveCueClearTimer = null;
@@ -676,11 +692,22 @@
     if (typeof desktop.onAsrTranscript === "function") {
       desktop.onAsrTranscript((payload) => {
         if (!liveAudioActive || !payload || !payload.text) return;
+        const cleanText = String(payload.text).trim();
+        if (!cleanText) return;
+
+        // Start a fresh German-lock set whenever a new utterance begins
+        const firstWord = cleanText.split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9']/g, "");
+        if (lastLiveWasFinal || (lastLiveFirstWord && firstWord && firstWord !== lastLiveFirstWord)) {
+          liveLockedLemmas.clear();
+        }
+        lastLiveFirstWord = firstWord;
+        lastLiveWasFinal = Boolean(payload.isFinal);
+
         const nowSec = virtualVideo.currentTime || Date.now() / 1000;
         liveAudioCue = {
           startTime: nowSec,
           endTime: nowSec + 5,
-          text: payload.text,
+          text: cleanText,
           isPartial: !payload.isFinal,
         };
         renderCurrentCue(true);
@@ -688,9 +715,12 @@
         liveCueClearTimer = setTimeout(() => {
           if (liveAudioActive) {
             liveAudioCue = null;
+            liveLockedLemmas.clear();
+            lastLiveWasFinal = true;
+            lastLiveFirstWord = "";
             overlay.clearCue();
           }
-        }, 4200);
+        }, 5500);
       });
     }
 
@@ -981,6 +1011,8 @@
       const pct = Number(immersionSlider.value);
       sliderReadout.textContent = `${pct}%`;
       settings.immersionPercent = pct;
+      // Allow lowering the slider to immediately reflect on the live caption
+      liveLockedLemmas.clear();
       renderCurrentCue(true);
       await desktop.saveSettings({ immersionPercent: pct });
     });

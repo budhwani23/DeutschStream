@@ -171,7 +171,9 @@
 
       const actualSampleRate = this._audioCtx.sampleRate || 48000;
       this._sampleRate = actualSampleRate;
-      const frameSize = actualSampleRate >= 44100 ? 4096 : 1024; // ~85ms at 48kHz, ~64ms at 16kHz
+      // Ultra-low-latency 32ms chunks (1536 @ 48kHz = 12x128 AudioWorklet quanta & exact 3:1 -> 512 @ 16kHz)
+      const workletFrameSize = actualSampleRate >= 44100 ? 1536 : 512;
+      const scriptFrameSize = actualSampleRate >= 44100 ? 2048 : 512;
 
       this._source = this._audioCtx.createMediaStreamSource(stream);
       this._muteGain = this._audioCtx.createGain();
@@ -191,7 +193,7 @@
               numberOfOutputs: 1,
               channelCount: 2,
               channelCountMode: "explicit",
-              processorOptions: { frameSize },
+              processorOptions: { frameSize: workletFrameSize },
             }
           );
           this._workletNode.port.onmessage = (evt) => {
@@ -211,7 +213,7 @@
 
       // Graceful fallback to ScriptProcessorNode if AudioWorklet is unavailable
       if (!usedWorklet) {
-        this._scriptNode = this._audioCtx.createScriptProcessor(frameSize, 2, 1);
+        this._scriptNode = this._audioCtx.createScriptProcessor(scriptFrameSize, 2, 1);
         const rc = 1 / (2 * Math.PI * 80);
         const dt = 1 / actualSampleRate;
         const alpha = rc / (rc + dt);

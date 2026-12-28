@@ -1010,14 +1010,17 @@
         return { tokens, hybridText: text, swapped: [] };
       }
 
-      // 1. Always swap known/mastered words regardless of slider
+      // 1. Always swap known/mastered words regardless of slider,
+      //    plus any lemmas pinned for the current streaming utterance (prevents DE->EN flicker!)
+      const pinnedLemmas = opts.pinnedLemmas instanceof Set ? opts.pinnedLemmas : null;
+      const streamingLock = Boolean(opts.streamingLock);
       let swappedCount = 0;
       const eligibleCandidates = [];
 
       for (const idx of wordIndices) {
         const tok = tokens[idx];
         if (!tok.candidate) continue;
-        if (tok.candidate.isKnown) {
+        if (tok.candidate.isKnown || (pinnedLemmas && pinnedLemmas.has(tok.candidate.lemma))) {
           tok.replaced = true;
           swappedCount += 1;
         } else {
@@ -1030,6 +1033,10 @@
         let targetTotal;
         if (immersionPercent >= 100) {
           targetTotal = totalWords;
+        } else if (streamingLock) {
+          // Monotonic count for live streaming captions (no random cueHash bouncing 0<->1)
+          const exact = (totalWords * immersionPercent) / 100;
+          targetTotal = Math.floor(exact + 0.35);
         } else {
           const exact = (totalWords * immersionPercent) / 100;
           const whole = Math.floor(exact);
