@@ -449,6 +449,7 @@ app.whenReady().then(async () => {
       }
     },
     onError: (message) => {
+      console.error("[DeutschStream Live Audio Error]", message);
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send("ds:asr-progress", {
           status: "error",

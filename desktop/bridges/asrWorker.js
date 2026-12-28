@@ -448,7 +448,6 @@ function createParakeetWithProvider(requestedDevice) {
   // If user requested GPU/Auto on Windows but hasn't installed the CUDA/DirectML DLLs yet,
   // avoid silently crashing and give an honest, actionable fallback note.
   let effectiveCandidates = candidates;
-  gpuFallbackNote = "";
   if (process.platform === "win32" && requestedDevice !== "cpu") {
     if (installedGpu === "cuda") {
       effectiveCandidates = ["cuda", "cpu"];
@@ -456,10 +455,12 @@ function createParakeetWithProvider(requestedDevice) {
       effectiveCandidates = ["directml", "cpu"];
     } else if (installedGpu === false) {
       effectiveCandidates = ["cpu"];
-      gpuFallbackNote =
-        requestedDevice === "gpu"
-          ? "Using CPU (run 'npm run setup-gpu' in desktop/ to enable RTX CUDA GPU)"
-          : "CPU mode (run 'npm run setup-gpu' in desktop/ for RTX GPU)";
+      if (!gpuFallbackNote) {
+        gpuFallbackNote =
+          requestedDevice === "gpu"
+            ? "Using CPU (run 'npm run setup-gpu' in desktop/ to enable RTX CUDA GPU)"
+            : "CPU mode (run 'npm run setup-gpu' in desktop/ for RTX GPU)";
+      }
     }
   }
 
@@ -534,19 +535,57 @@ function createZipformerRecognizer(config) {
   return new sherpa.OnlineRecognizer(recConfig);
 }
 
+function tryRestoreWindowsCpuBackup() {
+  if (process.platform !== "win32") return false;
+  try {
+    const winPkgDir = path.dirname(require.resolve("sherpa-onnx-win-x64/package.json"));
+    const backupDir = path.join(winPkgDir, ".cpu-backup");
+    const marker = path.join(winPkgDir, ".gpu-provider.json");
+    if (!fs.existsSync(backupDir)) return false;
+    for (const name of fs.readdirSync(backupDir)) {
+      fs.copyFileSync(path.join(backupDir, name), path.join(winPkgDir, name));
+    }
+    if (fs.existsSync(marker)) fs.unlinkSync(marker);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 async function initEngine(incomingConfig) {
   activeConfig = { ...activeConfig, ...(incomingConfig || {}) };
   const mode = activeConfig.asrMode || "parakeet";
   const device = activeConfig.asrDevice || "auto";
 
+  // Reset fallback note before load
+  gpuFallbackNote = "";
+
   try {
     sherpa = require("sherpa-onnx-node");
-    // CRITICAL for Electron V8 memory cage safety
-    if (typeof sherpa.setExternalBufferEnabled === "function") {
-      sherpa.setExternalBufferEnabled(false);
+  } catch (firstErr) {
+    // If CUDA DLLs were installed via setup-gpu without CUDA 12 / cuDNN 9 on PATH (or ABI mismatch),
+    // auto-restore the backed-up CPU DLLs so Live Audio works immediately instead of failing!
+    if (tryRestoreWindowsCpuBackup()) {
+      try {
+        delete require.cache[require.resolve("sherpa-onnx-node")];
+        sherpa = require("sherpa-onnx-node");
+        gpuFallbackNote =
+          "CUDA DLLs failed to load (install CUDA 12 + cuDNN 9 on PATH) — auto-restored CPU mode!";
+      } catch (retryErr) {
+        throw new Error(
+          `Failed loading sherpa-onnx-node: ${retryErr && retryErr.message ? retryErr.message : retryErr}`
+        );
+      }
+    } else {
+      throw new Error(
+        `Failed loading sherpa-onnx-node (${firstErr && firstErr.message ? firstErr.message : firstErr}). Run "npm install" inside desktop/.`
+      );
     }
-  } catch (_) {
-    throw new Error('Missing "sherpa-onnx-node". Run "npm install" inside desktop/ and restart.');
+  }
+
+  // CRITICAL for Electron V8 memory cage safety
+  if (typeof sherpa.setExternalBufferEnabled === "function") {
+    sherpa.setExternalBufferEnabled(false);
   }
 
   // Clean up any previous instances if re-initializing
@@ -559,7 +598,6 @@ async function initEngine(incomingConfig) {
   activeSpeechSamples = 0;
   resetStreamingStabilizer();
   activeProvider = "cpu";
-  gpuFallbackNote = "";
 
   const needsParakeet = mode === "parakeet" || mode === "hybrid";
   const needsZipformer = mode === "zipformer" || mode === "hybrid";
@@ -643,6 +681,7 @@ async function initEngine(incomingConfig) {
     progress: 100,
     provider: activeProvider,
     mode,
+    note: gpuFallbackNote,
     message: readyMsg,
   });
   parentPort.postMessage({

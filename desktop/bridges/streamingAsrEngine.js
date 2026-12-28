@@ -29,30 +29,8 @@ class StreamingAsrEngine {
     return this._activeProvider;
   }
 
-  async ensureStarted(config) {
-    const nextConfig = {
-      asrMode: (config && config.asrMode) || "parakeet",
-      asrDevice: (config && config.asrDevice) || "auto",
-      beamWidth: Number(config && config.beamWidth) || 8,
-      hotwords: (config && config.hotwords) || "",
-      enablePunctuation: config && config.enablePunctuation !== undefined ? Boolean(config.enablePunctuation) : true,
-    };
-
-    const configChanged =
-      this._activeConfig &&
-      JSON.stringify(this._activeConfig) !== JSON.stringify(nextConfig);
-
-    if (configChanged) {
-      this.stop();
-    }
-
-    if (this._ready && this._worker) {
-      return { ok: true, provider: this._activeProvider, mode: nextConfig.asrMode };
-    }
-    if (this._initPromise) return this._initPromise;
-
-    this._activeConfig = nextConfig;
-    this._initPromise = new Promise((resolve) => {
+  async _spawnAndInit(nextConfig) {
+    return new Promise((resolve) => {
       const workerPath = path.join(__dirname, "asrWorker.js");
       const worker = new Worker(workerPath, {
         workerData: { modelsRoot: MODELS_ROOT },
@@ -63,7 +41,6 @@ class StreamingAsrEngine {
       const finish = (result) => {
         if (!settled) {
           settled = true;
-          this._initPromise = null;
           resolve(result);
         }
       };
@@ -104,16 +81,67 @@ class StreamingAsrEngine {
         finish({ ok: false, error: message });
       });
 
-      worker.on("exit", () => {
+      worker.on("exit", (code) => {
         this._ready = false;
         this._worker = null;
         if (!settled) {
-          finish({ ok: false, error: "ASR worker exited unexpectedly" });
+          finish({ ok: false, error: `ASR worker exited unexpectedly (code ${code})`, crashed: true });
         }
       });
 
       worker.postMessage({ type: "init", config: nextConfig });
     });
+  }
+
+  async ensureStarted(config) {
+    const nextConfig = {
+      asrMode: (config && config.asrMode) || "parakeet",
+      asrDevice: (config && config.asrDevice) || "auto",
+      beamWidth: Number(config && config.beamWidth) || 8,
+      hotwords: (config && config.hotwords) || "",
+      enablePunctuation: config && config.enablePunctuation !== undefined ? Boolean(config.enablePunctuation) : true,
+    };
+
+    const configChanged =
+      this._activeConfig &&
+      JSON.stringify(this._activeConfig) !== JSON.stringify(nextConfig);
+
+    if (configChanged) {
+      this.stop();
+    }
+
+    if (this._ready && this._worker) {
+      return { ok: true, provider: this._activeProvider, mode: nextConfig.asrMode };
+    }
+    if (this._initPromise) return this._initPromise;
+
+    this._activeConfig = nextConfig;
+    this._initPromise = (async () => {
+      try {
+        const firstRes = await this._spawnAndInit(nextConfig);
+        if (firstRes && firstRes.ok) return firstRes;
+
+        // If GPU/Auto crashed natively (e.g. missing CUDA/cuDNN DLLs on Windows),
+        // retry automatically on CPU so Live Audio never silently fails!
+        if (nextConfig.asrDevice !== "cpu") {
+          this.stop();
+          const cpuCfg = { ...nextConfig, asrDevice: "cpu" };
+          this._activeConfig = cpuCfg;
+          const fallbackRes = await this._spawnAndInit(cpuCfg);
+          if (fallbackRes && fallbackRes.ok) {
+            return {
+              ...fallbackRes,
+              note:
+                fallbackRes.note ||
+                "GPU init failed (check CUDA 12 / cuDNN 9) — auto-switched to CPU mode!",
+            };
+          }
+        }
+        return firstRes;
+      } finally {
+        this._initPromise = null;
+      }
+    })();
 
     return this._initPromise;
   }

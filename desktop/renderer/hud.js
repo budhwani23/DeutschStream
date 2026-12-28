@@ -236,6 +236,7 @@
     let summaryShownForTrack = false;
     let currentMediaName = "";
     let liveAudioActive = false;
+    let liveAudioStarting = false;
     let liveAudioCue = null;
     let liveCueClearTimer = null;
     let liveCapturer = null;
@@ -483,8 +484,10 @@
       renderCurrentCue(true);
     }
 
-    async function stopLiveAudio() {
+    async function stopLiveAudio(options) {
+      const keepBanner = Boolean(options && options.keepBanner);
       liveAudioActive = false;
+      liveAudioStarting = false;
       liveAudioCue = null;
       if (liveCueClearTimer) {
         clearTimeout(liveCueClearTimer);
@@ -502,12 +505,15 @@
         liveAudioBtn.classList.remove("ds-live-active");
       }
       activeAsrProviderLabel = "";
-      overlay.hideReplayBanner();
+      if (!keepBanner) {
+        overlay.hideReplayBanner();
+      }
       renderCurrentCue(true);
     }
 
     async function startLiveAudio() {
-      if (!DS.LiveAudioCapturer || !desktop.startAsr) return;
+      if (!DS.LiveAudioCapturer || !desktop.startAsr || liveAudioStarting) return;
+      liveAudioStarting = true;
       const preset = (asrPresetSelect && asrPresetSelect.value) || settings.asrPreset || "parakeet-gpu";
       if (liveAudioBtn) {
         liveAudioBtn.textContent = "Loading...";
@@ -518,19 +524,28 @@
         preset === "deepgram-cloud"
           ? "Connecting to Deepgram cloud stream..."
           : preset.startsWith("parakeet")
-          ? "Starting Parakeet TDT 0.6B v2 (one-time ~660 MB download)..."
+          ? "Starting Parakeet TDT 0.6B v2 (first run downloads ~660 MB)..."
           : preset.startsWith("hybrid")
           ? "Starting Two-Pass Hybrid (Zipformer preview + Parakeet finalizer)..."
           : "Starting Zipformer HD streaming model (~69 MB)...";
       overlay.showReplayBanner(startMsg);
 
-      const initRes = await desktop.startAsr({ asrPreset: preset });
+      let initRes = null;
+      try {
+        initRes = await desktop.startAsr({ asrPreset: preset });
+      } catch (err) {
+        initRes = { ok: false, error: err && err.message ? err.message : String(err) };
+      }
+
       if (!initRes || !initRes.ok) {
-        overlay.showReplayBanner(
-          (initRes && initRes.error) || "Live Audio ASR unavailable — check settings or run npm install in desktop/"
-        );
-        setTimeout(() => overlay.hideReplayBanner(), 6500);
-        await stopLiveAudio();
+        const errMsg =
+          (initRes && initRes.error) ||
+          "Live Audio ASR unavailable — check terminal logs or run npm install in desktop/";
+        await stopLiveAudio({ keepBanner: true });
+        overlay.showReplayBanner(errMsg);
+        setTimeout(() => {
+          if (!liveAudioActive) overlay.hideReplayBanner();
+        }, 8500);
         return;
       }
 
@@ -548,7 +563,7 @@
         overlay.showReplayBanner(initRes.note);
         setTimeout(() => {
           if (liveAudioActive) overlay.hideReplayBanner();
-        }, 5500);
+        }, 6500);
       }
 
       if (!liveCapturer) {
@@ -578,6 +593,7 @@
           await liveCapturer.start();
         }
         liveAudioActive = true;
+        liveAudioStarting = false;
         currentMediaName = "Live Audio";
         if (liveAudioBtn) {
           liveAudioBtn.textContent = "⏹ Live";
@@ -586,11 +602,12 @@
         syncPill.className = "ds-sync-pill connected";
         chipSyncLabel.textContent = activeAsrProviderLabel;
       } catch (err) {
-        overlay.showReplayBanner(
-          `Audio capture failed: ${err && err.message ? err.message : "check OS audio permissions"}`
-        );
-        setTimeout(() => overlay.hideReplayBanner(), 5000);
-        await stopLiveAudio();
+        const capErr = `Audio capture failed: ${err && err.message ? err.message : "check OS audio permissions"}`;
+        await stopLiveAudio({ keepBanner: true });
+        overlay.showReplayBanner(capErr);
+        setTimeout(() => {
+          if (!liveAudioActive) overlay.hideReplayBanner();
+        }, 7000);
       }
     }
 
@@ -598,7 +615,11 @@
       desktop.onAsrProgress((info) => {
         if (!info || !info.message) return;
         if (info.status === "ready") {
-          overlay.hideReplayBanner();
+          if (info.note) {
+            overlay.showReplayBanner(info.note);
+          } else {
+            overlay.hideReplayBanner();
+          }
         } else {
           overlay.showReplayBanner(info.message);
         }

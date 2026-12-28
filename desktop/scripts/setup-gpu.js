@@ -155,9 +155,24 @@ async function main() {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   } catch (_) {}
 
-  console.log(`\nSuccess! Installed ${copied} CUDA GPU DLLs (${rel.tag_name}) into ${winPkgDir}`);
-  console.log("Prerequisites: NVIDIA RTX driver + CUDA 12.x & cuDNN 9.x runtime on PATH.");
-  console.log("Launch DeutschStream Desktop HUD and select Parakeet TDT 0.6B v2 + GPU!");
+  // Self-test that sherpa-onnx-node actually loads with the new CUDA DLLs.
+  // If CUDA 12 / cuDNN 9 runtime DLLs are missing on PATH or ABI mismatches, auto-restore CPU!
+  console.log("Verifying sherpa-onnx-node loads cleanly with CUDA DLLs...");
+  try {
+    execFileSync(process.execPath, ["-e", 'require("sherpa-onnx-node")'], {
+      cwd: path.resolve(__dirname, ".."),
+      stdio: "pipe",
+    });
+  } catch (verifyErr) {
+    console.error("\nCUDA DLL verification failed (likely missing CUDA 12.x / cuDNN 9.x on PATH or ABI mismatch).");
+    console.error("Details:", verifyErr && verifyErr.stderr ? verifyErr.stderr.toString().trim() : verifyErr.message);
+    console.log("Automatically restoring original CPU DLLs so DeutschStream keeps working...");
+    restoreCpu(winPkgDir);
+    process.exit(1);
+  }
+
+  console.log(`\nSuccess! Installed & verified ${copied} CUDA GPU DLLs (${rel.tag_name}) into ${winPkgDir}`);
+  console.log("Launch DeutschStream Desktop HUD and select Parakeet (GPU) or Hybrid (GPU)!");
 }
 
 main().catch((err) => {
