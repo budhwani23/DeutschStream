@@ -4,7 +4,8 @@ const path = require("path");
 const { Worker } = require("worker_threads");
 const localStore = require("../store/localStore");
 
-const MODEL_DIR = path.join(localStore.STORE_DIR, "models", "zipformer-en-2023-06-26");
+const MODELS_ROOT = path.join(localStore.STORE_DIR, "models");
+const MODEL_DIR = path.join(MODELS_ROOT, "parakeet-tdt-0.6b-v2-int8");
 
 class StreamingAsrEngine {
   constructor(options) {
@@ -16,21 +17,45 @@ class StreamingAsrEngine {
     this._worker = null;
     this._ready = false;
     this._initPromise = null;
-    this._lastFrameSentAt = 0;
+    this._activeConfig = null;
+    this._activeProvider = "cpu";
   }
 
   isReady() {
     return this._ready;
   }
 
-  async ensureStarted() {
-    if (this._ready && this._worker) return { ok: true };
+  getActiveProvider() {
+    return this._activeProvider;
+  }
+
+  async ensureStarted(config) {
+    const nextConfig = {
+      asrMode: (config && config.asrMode) || "parakeet",
+      asrDevice: (config && config.asrDevice) || "auto",
+      beamWidth: Number(config && config.beamWidth) || 8,
+      hotwords: (config && config.hotwords) || "",
+      enablePunctuation: config && config.enablePunctuation !== undefined ? Boolean(config.enablePunctuation) : true,
+    };
+
+    const configChanged =
+      this._activeConfig &&
+      JSON.stringify(this._activeConfig) !== JSON.stringify(nextConfig);
+
+    if (configChanged) {
+      this.stop();
+    }
+
+    if (this._ready && this._worker) {
+      return { ok: true, provider: this._activeProvider, mode: nextConfig.asrMode };
+    }
     if (this._initPromise) return this._initPromise;
 
+    this._activeConfig = nextConfig;
     this._initPromise = new Promise((resolve) => {
       const workerPath = path.join(__dirname, "asrWorker.js");
       const worker = new Worker(workerPath, {
-        workerData: { modelDir: MODEL_DIR },
+        workerData: { modelsRoot: MODELS_ROOT },
       });
       this._worker = worker;
 
@@ -49,9 +74,20 @@ class StreamingAsrEngine {
           this.onProgress(msg);
         } else if (msg.type === "ready") {
           this._ready = true;
-          finish({ ok: true });
+          this._activeProvider = msg.provider || "cpu";
+          finish({
+            ok: true,
+            provider: this._activeProvider,
+            mode: msg.mode || nextConfig.asrMode,
+            note: msg.note || "",
+          });
         } else if (msg.type === "transcript") {
-          this.onTranscript({ text: msg.text, isFinal: Boolean(msg.isFinal) });
+          this.onTranscript({
+            text: msg.text,
+            isFinal: Boolean(msg.isFinal),
+            pass: msg.pass || "final",
+            decodeMs: msg.decodeMs || 0,
+          });
         } else if (msg.type === "error") {
           this.onError(msg.error);
           if (!this._ready) {
@@ -76,7 +112,7 @@ class StreamingAsrEngine {
         }
       });
 
-      worker.postMessage({ type: "init" });
+      worker.postMessage({ type: "init", config: nextConfig });
     });
 
     return this._initPromise;
@@ -86,13 +122,12 @@ class StreamingAsrEngine {
     if (!this._ready || !this._worker || !pcmData || pcmData.length === 0) return;
 
     const rate = Number(sampleRate) > 0 ? Number(sampleRate) : 16000;
-    const float32 =
-      pcmData instanceof Float32Array ? pcmData : new Float32Array(pcmData);
+    const float32 = pcmData instanceof Float32Array ? pcmData : new Float32Array(pcmData);
     // Transfer underlying ArrayBuffer (zero-copy) so main process spends ~0ms
     const copy = new Float32Array(float32.length);
     copy.set(float32);
     this._worker.postMessage(
-      { type: "audio", samples: copy, sampleRate: rate },
+      { type: "audio", samples: copy, sampleRate: rate, sentAt: Date.now() },
       [copy.buffer]
     );
   }
@@ -115,4 +150,4 @@ class StreamingAsrEngine {
   }
 }
 
-module.exports = { StreamingAsrEngine, MODEL_DIR };
+module.exports = { StreamingAsrEngine, MODEL_DIR, MODELS_ROOT };

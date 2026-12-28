@@ -9,7 +9,10 @@ contextBridge.exposeInMainWorld("dsDesktop", {
   getVocab: () => ipcRenderer.invoke("ds:get-vocab"),
   syncNow: () => ipcRenderer.invoke("ds:sync-now"),
   pickSubtitle: () => ipcRenderer.invoke("ds:pick-subtitle"),
-  startAsr: () => ipcRenderer.invoke("ds:asr-start"),
+  searchOnlineSubtitles: (query) => ipcRenderer.invoke("ds:search-online-sub", query),
+  downloadOnlineSubtitle: (fileId, fileName) =>
+    ipcRenderer.invoke("ds:download-online-sub", { fileId, fileName }),
+  startAsr: (overrideConfig) => ipcRenderer.invoke("ds:asr-start", overrideConfig || null),
   sendAsrFrame: (samples, sampleRate) =>
     ipcRenderer.send("ds:asr-frame", { samples, sampleRate: sampleRate || 16000 }),
   stopAsr: () => ipcRenderer.send("ds:asr-stop"),

@@ -247,7 +247,9 @@
     const syncPill = document.getElementById("syncPill");
     const modeSelect = document.getElementById("modeSelect");
     const loadSubBtn = document.getElementById("loadSubBtn");
+    const fetchSubBtn = document.getElementById("fetchSubBtn");
     const liveAudioBtn = document.getElementById("liveAudioBtn");
+    const asrPresetSelect = document.getElementById("asrPresetSelect");
     const immersionSlider = document.getElementById("immersionSlider");
     const sliderReadout = document.getElementById("sliderReadout");
     const quizSelect = document.getElementById("quizSelect");
@@ -263,24 +265,55 @@
     const collapseBtn = document.getElementById("collapseBtn");
     const quitBtn = document.getElementById("quitBtn");
 
+    const fetchSubPanel = document.getElementById("fetchSubPanel");
+    const fetchSubQuery = document.getElementById("fetchSubQuery");
+    const fetchSubSearchBtn = document.getElementById("fetchSubSearchBtn");
+    const fetchSubStatus = document.getElementById("fetchSubStatus");
+    const fetchSubResults = document.getElementById("fetchSubResults");
+    const closeFetchSubBtn = document.getElementById("closeFetchSubBtn");
+
     const configPanel = document.getElementById("configPanel");
+    const beamWidthInput = document.getElementById("beamWidthInput");
+    const enablePunctInput = document.getElementById("enablePunctInput");
+    const hotwordsInput = document.getElementById("hotwordsInput");
+    const deepgramKeyInput = document.getElementById("deepgramKeyInput");
+    const deepgramModelInput = document.getElementById("deepgramModelInput");
+    const openSubsKeyInput = document.getElementById("openSubsKeyInput");
     const vlcHostInput = document.getElementById("vlcHostInput");
     const vlcPortInput = document.getElementById("vlcPortInput");
     const vlcPassInput = document.getElementById("vlcPassInput");
+    const kodiHostInput = document.getElementById("kodiHostInput");
+    const kodiPortInput = document.getElementById("kodiPortInput");
+    const kodiUserInput = document.getElementById("kodiUserInput");
+    const kodiPassInput = document.getElementById("kodiPassInput");
     const mpvSocketInput = document.getElementById("mpvSocketInput");
     const saveConfigBtn = document.getElementById("saveConfigBtn");
     const closeConfigBtn = document.getElementById("closeConfigBtn");
 
+    let activeAsrProviderLabel = "";
+
     function hydrateControls() {
       modeSelect.value = settings.playerMode || "auto";
+      if (asrPresetSelect) asrPresetSelect.value = settings.asrPreset || "parakeet-gpu";
       const pct = Math.min(100, Math.max(1, Number(settings.immersionPercent) || 10));
       immersionSlider.value = String(pct);
       sliderReadout.textContent = `${pct}%`;
       quizSelect.value = String(settings.quizIntervalMinutes ?? 5);
 
+      if (beamWidthInput) beamWidthInput.value = String(settings.asrBeamWidth || 8);
+      if (enablePunctInput) enablePunctInput.checked = settings.asrEnablePunctuation !== false;
+      if (hotwordsInput) hotwordsInput.value = settings.asrHotwords || "";
+      if (deepgramKeyInput) deepgramKeyInput.value = settings.deepgramApiKey || "";
+      if (deepgramModelInput) deepgramModelInput.value = settings.deepgramModel || "nova-3";
+      if (openSubsKeyInput) openSubsKeyInput.value = settings.openSubtitlesApiKey || "";
+
       vlcHostInput.value = settings.vlcHost || "127.0.0.1";
       vlcPortInput.value = String(settings.vlcPort || 8080);
       vlcPassInput.value = settings.vlcPassword || "deutschstream";
+      if (kodiHostInput) kodiHostInput.value = settings.kodiHost || "127.0.0.1";
+      if (kodiPortInput) kodiPortInput.value = String(settings.kodiPort || 8081);
+      if (kodiUserInput) kodiUserInput.value = settings.kodiUser || "kodi";
+      if (kodiPassInput) kodiPassInput.value = settings.kodiPassword || "";
       mpvSocketInput.value = settings.mpvSocketPath || "/tmp/mpvsocket";
     }
     hydrateControls();
@@ -465,54 +498,93 @@
         desktop.stopAsr();
       }
       if (liveAudioBtn) {
-        liveAudioBtn.textContent = "🎙 Live Audio";
+        liveAudioBtn.textContent = "🎙 Live";
         liveAudioBtn.classList.remove("ds-live-active");
       }
+      activeAsrProviderLabel = "";
       overlay.hideReplayBanner();
       renderCurrentCue(true);
     }
 
     async function startLiveAudio() {
       if (!DS.LiveAudioCapturer || !desktop.startAsr) return;
+      const preset = (asrPresetSelect && asrPresetSelect.value) || settings.asrPreset || "parakeet-gpu";
       if (liveAudioBtn) {
-        liveAudioBtn.textContent = "Loading ASR...";
+        liveAudioBtn.textContent = "Loading...";
         liveAudioBtn.classList.add("ds-live-active");
       }
-      overlay.showReplayBanner("Starting HD streaming speech model (one-time ~69 MB)...");
 
-      const initRes = await desktop.startAsr();
+      const startMsg =
+        preset === "deepgram-cloud"
+          ? "Connecting to Deepgram cloud stream..."
+          : preset.startsWith("parakeet")
+          ? "Starting Parakeet TDT 0.6B v2 (one-time ~660 MB download)..."
+          : preset.startsWith("hybrid")
+          ? "Starting Two-Pass Hybrid (Zipformer preview + Parakeet finalizer)..."
+          : "Starting Zipformer HD streaming model (~69 MB)...";
+      overlay.showReplayBanner(startMsg);
+
+      const initRes = await desktop.startAsr({ asrPreset: preset });
       if (!initRes || !initRes.ok) {
         overlay.showReplayBanner(
-          (initRes && initRes.error) || "Streaming ASR unavailable — run npm install in desktop/"
+          (initRes && initRes.error) || "Live Audio ASR unavailable — check settings or run npm install in desktop/"
         );
-        setTimeout(() => overlay.hideReplayBanner(), 6000);
+        setTimeout(() => overlay.hideReplayBanner(), 6500);
         await stopLiveAudio();
         return;
       }
 
-      liveCapturer = new DS.LiveAudioCapturer({
-        onStatus: (msg) => {
-          overlay.showReplayBanner(`Live Audio: ${msg}`);
-          setTimeout(() => {
-            if (liveAudioActive) overlay.hideReplayBanner();
-          }, 2200);
-        },
-        onAudioFrame: (pcmFloat32, sampleRate) => {
-          if (!liveAudioActive) return;
-          desktop.sendAsrFrame(pcmFloat32, sampleRate);
-        },
-      });
+      const provTag = String(initRes.provider || "cpu").toUpperCase();
+      activeAsrProviderLabel =
+        preset === "deepgram-cloud"
+          ? "CLOUD"
+          : preset.startsWith("hybrid")
+          ? `HYBRID ${provTag}`
+          : preset.startsWith("parakeet")
+          ? `PKT ${provTag}`
+          : "ZIP CPU";
+
+      if (initRes.note) {
+        overlay.showReplayBanner(initRes.note);
+        setTimeout(() => {
+          if (liveAudioActive) overlay.hideReplayBanner();
+        }, 5500);
+      }
+
+      if (!liveCapturer) {
+        liveCapturer = new DS.LiveAudioCapturer({
+          onStatus: (msg) => {
+            if (!initRes.note) {
+              overlay.showReplayBanner(`Live Audio [${activeAsrProviderLabel}]: ${msg}`);
+              setTimeout(() => {
+                if (liveAudioActive) overlay.hideReplayBanner();
+              }, 2400);
+            }
+          },
+          onLevel: (rms) => {
+            if (!liveAudioActive) return;
+            const activeDot = rms >= 0.0015 ? "●" : "○";
+            syncPill.textContent = `${activeDot} ${activeAsrProviderLabel}`;
+          },
+          onAudioFrame: (pcmFloat32, sampleRate) => {
+            if (!liveAudioActive) return;
+            desktop.sendAsrFrame(pcmFloat32, sampleRate);
+          },
+        });
+      }
 
       try {
-        await liveCapturer.start();
+        if (!liveCapturer.active) {
+          await liveCapturer.start();
+        }
         liveAudioActive = true;
         currentMediaName = "Live Audio";
         if (liveAudioBtn) {
-          liveAudioBtn.textContent = "⏹ Live Audio";
+          liveAudioBtn.textContent = "⏹ Live";
         }
-        syncPill.textContent = "LIVE AUDIO";
+        syncPill.textContent = `● ${activeAsrProviderLabel}`;
         syncPill.className = "ds-sync-pill connected";
-        chipSyncLabel.textContent = "LIVE";
+        chipSyncLabel.textContent = activeAsrProviderLabel;
       } catch (err) {
         overlay.showReplayBanner(
           `Audio capture failed: ${err && err.message ? err.message : "check OS audio permissions"}`
@@ -572,7 +644,12 @@
       moveRafPending = true;
       requestAnimationFrame(() => {
         moveRafPending = false;
-        if (quizModal.isOpen || summaryModal.isOpen || !configPanel.classList.contains("ds-hidden")) {
+        if (
+          quizModal.isOpen ||
+          summaryModal.isOpen ||
+          !configPanel.classList.contains("ds-hidden") ||
+          (fetchSubPanel && !fetchSubPanel.classList.contains("ds-hidden"))
+        ) {
           pushInteractive(true);
           return;
         }
@@ -593,9 +670,9 @@
       }
 
       if (liveAudioActive) {
-        syncPill.textContent = "LIVE AUDIO";
+        syncPill.textContent = `● ${activeAsrProviderLabel || "LIVE"}`;
         syncPill.className = "ds-sync-pill connected";
-        chipSyncLabel.textContent = "LIVE";
+        chipSyncLabel.textContent = activeAsrProviderLabel || "LIVE";
       } else if (state.player === "vlc" && state.connected) {
         syncPill.textContent = "VLC";
         syncPill.className = "ds-sync-pill connected";
@@ -604,6 +681,10 @@
         syncPill.textContent = state.liveCue ? "mpv (live subs)" : "mpv";
         syncPill.className = "ds-sync-pill connected";
         chipSyncLabel.textContent = "mpv";
+      } else if (state.player === "kodi" && state.connected) {
+        syncPill.textContent = "Kodi";
+        syncPill.className = "ds-sync-pill connected";
+        chipSyncLabel.textContent = "Kodi";
       } else {
         syncPill.textContent = state.player === "manual" ? "Manual" : `${state.player} (waiting)`;
         syncPill.className = "ds-sync-pill manual";
@@ -669,6 +750,87 @@
       const picked = await desktop.pickSubtitle();
       if (picked) loadSubtitlePayload(picked);
     });
+
+    async function runOnlineSubSearch() {
+      if (!fetchSubQuery || !fetchSubResults || !fetchSubStatus) return;
+      const q = fetchSubQuery.value.trim();
+      fetchSubStatus.textContent = "Searching OpenSubtitles...";
+      fetchSubResults.replaceChildren();
+
+      const res = await desktop.searchOnlineSubtitles(q);
+      if (!res || !res.ok) {
+        fetchSubStatus.textContent = (res && res.error) || "Subtitle search failed.";
+        return;
+      }
+      if (!res.results || res.results.length === 0) {
+        fetchSubStatus.textContent = `No English subtitles found for "${res.query || q}".`;
+        return;
+      }
+
+      fetchSubStatus.textContent = `Found ${res.results.length} English subtitles for "${res.query}" — click one to load:`;
+      for (const item of res.results) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ds-fetch-item";
+        const left = document.createElement("span");
+        left.textContent = item.release || item.fileName;
+        const right = document.createElement("span");
+        right.className = "ds-fetch-meta";
+        right.textContent = `${item.downloads} dl${item.hearingImpaired ? " • HI" : ""}`;
+        btn.appendChild(left);
+        btn.appendChild(right);
+        btn.addEventListener("click", async () => {
+          fetchSubStatus.textContent = `Downloading ${item.fileName}...`;
+          const dl = await desktop.downloadOnlineSubtitle(item.fileId, item.fileName);
+          if (!dl || !dl.ok) {
+            fetchSubStatus.textContent = (dl && dl.error) || "Download failed.";
+            return;
+          }
+          loadSubtitlePayload(dl);
+          fetchSubPanel.classList.add("ds-hidden");
+        });
+        fetchSubResults.appendChild(btn);
+      }
+    }
+
+    if (fetchSubBtn && fetchSubPanel) {
+      fetchSubBtn.addEventListener("click", () => {
+        configPanel.classList.add("ds-hidden");
+        const opening = fetchSubPanel.classList.contains("ds-hidden");
+        fetchSubPanel.classList.toggle("ds-hidden");
+        if (opening && fetchSubQuery) {
+          if (!fetchSubQuery.value.trim() && currentMediaName && currentMediaName !== "Live Audio") {
+            fetchSubQuery.value = currentMediaName;
+          }
+          fetchSubQuery.focus();
+        }
+      });
+    }
+    if (fetchSubSearchBtn) {
+      fetchSubSearchBtn.addEventListener("click", runOnlineSubSearch);
+    }
+    if (fetchSubQuery) {
+      fetchSubQuery.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") runOnlineSubSearch();
+      });
+    }
+    if (closeFetchSubBtn && fetchSubPanel) {
+      closeFetchSubBtn.addEventListener("click", () => {
+        fetchSubPanel.classList.add("ds-hidden");
+      });
+    }
+
+    if (asrPresetSelect) {
+      asrPresetSelect.addEventListener("change", async () => {
+        asrPresetSelect.blur();
+        const preset = asrPresetSelect.value;
+        settings = await desktop.saveSettings({ asrPreset: preset });
+        // Hot-swap immediately between GPU / CPU / Hybrid / Cloud if Live Audio is active!
+        if (liveAudioActive) {
+          await startLiveAudio();
+        }
+      });
+    }
 
     if (liveAudioBtn) {
       liveAudioBtn.addEventListener("click", async () => {
@@ -742,6 +904,7 @@
     summaryBtn.addEventListener("click", () => openSummary());
 
     configBtn.addEventListener("click", () => {
+      if (fetchSubPanel) fetchSubPanel.classList.add("ds-hidden");
       configPanel.classList.toggle("ds-hidden");
     });
 
@@ -751,12 +914,25 @@
 
     saveConfigBtn.addEventListener("click", async () => {
       settings = await desktop.saveSettings({
+        asrBeamWidth: Number(beamWidthInput && beamWidthInput.value) || 8,
+        asrEnablePunctuation: Boolean(!enablePunctInput || enablePunctInput.checked),
+        asrHotwords: hotwordsInput ? hotwordsInput.value.trim() : "",
+        deepgramApiKey: deepgramKeyInput ? deepgramKeyInput.value.trim() : "",
+        deepgramModel: (deepgramModelInput && deepgramModelInput.value) || "nova-3",
+        openSubtitlesApiKey: openSubsKeyInput ? openSubsKeyInput.value.trim() : "",
         vlcHost: vlcHostInput.value.trim() || "127.0.0.1",
         vlcPort: Number(vlcPortInput.value) || 8080,
         vlcPassword: vlcPassInput.value,
+        kodiHost: (kodiHostInput && kodiHostInput.value.trim()) || "127.0.0.1",
+        kodiPort: Number(kodiPortInput && kodiPortInput.value) || 8081,
+        kodiUser: (kodiUserInput && kodiUserInput.value.trim()) || "kodi",
+        kodiPassword: kodiPassInput ? kodiPassInput.value : "",
         mpvSocketPath: mpvSocketInput.value.trim() || "/tmp/mpvsocket",
       });
       configPanel.classList.add("ds-hidden");
+      if (liveAudioActive) {
+        await startLiveAudio();
+      }
     });
 
     collapseBtn.addEventListener("click", () => {

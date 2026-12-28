@@ -2,13 +2,14 @@
 
 const { VlcBridge } = require("./vlcBridge");
 const { MpvBridge } = require("./mpvBridge");
+const { KodiBridge } = require("./kodiBridge");
 const { ManualBridge } = require("./manualBridge");
 
 class SyncManager {
   constructor(settings, onState) {
     this.settings = settings || {};
     this.onState = onState || function () {};
-    this.mode = this.settings.playerMode || "auto"; // "auto" | "vlc" | "mpv" | "manual"
+    this.mode = this.settings.playerMode || "auto"; // "auto" | "vlc" | "mpv" | "kodi" | "manual"
 
     this.vlc = new VlcBridge({
       host: this.settings.vlcHost,
@@ -17,6 +18,12 @@ class SyncManager {
     });
     this.mpv = new MpvBridge({
       socketPath: this.settings.mpvSocketPath,
+    });
+    this.kodi = new KodiBridge({
+      host: this.settings.kodiHost,
+      port: this.settings.kodiPort,
+      username: this.settings.kodiUser,
+      password: this.settings.kodiPassword,
     });
     this.manual = new ManualBridge();
 
@@ -37,6 +44,12 @@ class SyncManager {
     });
     this.mpv.configure({
       socketPath: this.settings.mpvSocketPath,
+    });
+    this.kodi.configure({
+      host: this.settings.kodiHost,
+      port: this.settings.kodiPort,
+      username: this.settings.kodiUser,
+      password: this.settings.kodiPassword,
     });
     this._lastProbeAt = 0;
   }
@@ -80,17 +93,26 @@ class SyncManager {
           state = await this.vlc.poll();
         }
         this.activeBridge = this.vlc;
+      } else if (this.mode === "kodi") {
+        if (this.kodi.connected || shouldProbeDisconnected) {
+          this._lastProbeAt = now;
+          state = await this.kodi.poll();
+        }
+        this.activeBridge = this.kodi;
       } else if (this.mode === "manual") {
         state = await this.manual.poll();
         this.activeBridge = this.manual;
       } else {
-        // Auto mode: poll connected player fast (150ms), probe disconnected players only every 2s
+        // Auto mode: poll connected player fast (150ms), probe disconnected players every 2s
         if (this.mpv.connected) {
           state = await this.mpv.poll();
           this.activeBridge = this.mpv;
         } else if (this.vlc.connected) {
           state = await this.vlc.poll();
           this.activeBridge = this.vlc;
+        } else if (this.kodi.connected) {
+          state = await this.kodi.poll();
+          this.activeBridge = this.kodi;
         } else if (shouldProbeDisconnected) {
           this._lastProbeAt = now;
           const mpvState = await this.mpv.poll();
@@ -103,8 +125,14 @@ class SyncManager {
               state = vlcState;
               this.activeBridge = this.vlc;
             } else {
-              state = await this.manual.poll();
-              this.activeBridge = this.manual;
+              const kodiState = await this.kodi.poll();
+              if (kodiState.connected) {
+                state = kodiState;
+                this.activeBridge = this.kodi;
+              } else {
+                state = await this.manual.poll();
+                this.activeBridge = this.manual;
+              }
             }
           }
         } else {

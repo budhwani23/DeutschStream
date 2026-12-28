@@ -1,10 +1,12 @@
 {
   "name": "deutschstream-desktop",
-  "version": "2.3.3",
-  "description": "Cross-platform transparent click-through German immersion HUD for VLC, mpv/IINA, and any local media player",
+  "version": "2.4.0-parakeet",
+  "description": "Cross-platform transparent click-through German immersion HUD for VLC, mpv/IINA, Kodi, WMP, and any local media player",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "setup-gpu": "node scripts/setup-gpu.js",
+    "restore-cpu": "node scripts/setup-gpu.js --restore",
     "native-host": "node native-host/host.js"
   },
   "dependencies": {

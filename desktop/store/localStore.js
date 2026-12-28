@@ -12,12 +12,24 @@ const DEFAULT_SETTINGS = {
   enabled: true,
   immersionPercent: 10,
   quizIntervalMinutes: 5,
-  playerMode: "auto", // "auto" | "vlc" | "mpv" | "manual"
+  playerMode: "auto", // "auto" | "vlc" | "mpv" | "kodi" | "manual"
   vlcHost: "127.0.0.1",
   vlcPort: 8080,
   vlcPassword: "deutschstream",
   mpvSocketPath:
     process.platform === "win32" ? "\\\\.\\pipe\\mpvsocket" : "/tmp/mpvsocket",
+  kodiHost: "127.0.0.1",
+  kodiPort: 8081,
+  kodiUser: "kodi",
+  kodiPassword: "",
+  // Live Audio ASR defaults (Parakeet TDT 0.6B v2 offline + CPU/GPU/Hybrid/Cloud switcher)
+  asrPreset: "parakeet-gpu", // "parakeet-gpu" | "parakeet-cpu" | "hybrid-gpu" | "hybrid-cpu" | "zipformer-cpu" | "deepgram-cloud"
+  asrBeamWidth: 8,
+  asrEnablePunctuation: true,
+  asrHotwords: "",
+  deepgramApiKey: "",
+  deepgramModel: "nova-3",
+  openSubtitlesApiKey: "",
 };
 
 function ensureDir() {

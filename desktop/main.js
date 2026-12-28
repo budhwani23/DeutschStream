@@ -21,6 +21,8 @@ const { SyncManager } = require("./bridges/syncManager");
 const { LocalSyncServer } = require("./syncServer");
 const { AutoSubtitleExtractor } = require("./bridges/subtitleExtractor");
 const { StreamingAsrEngine } = require("./bridges/streamingAsrEngine");
+const { DeepgramAsrEngine } = require("./bridges/deepgramEngine");
+const { OnlineSubtitleFetcher } = require("./bridges/onlineSubtitleFetcher");
 
 const EXT_ROOT = path.resolve(__dirname, "..", "extension");
 
@@ -29,10 +31,42 @@ let tray = null;
 let syncManager = null;
 let syncServer = null;
 let autoExtractor = null;
+let onlineSubFetcher = null;
 let asrEngine = null;
+let deepgramEngine = null;
+let activeAsrBackend = null;
 let lastAutoMediaPath = "";
 let isInteractive = false;
 let clickThroughLeaveTimer = null;
+
+function resolveAsrPreset(settings, override) {
+  const merged = { ...(settings || {}), ...(override || {}) };
+  const preset = String(merged.asrPreset || "parakeet-gpu");
+  if (preset === "deepgram-cloud") {
+    return {
+      backend: "deepgram",
+      deepgramApiKey: merged.deepgramApiKey || "",
+      deepgramModel: merged.deepgramModel || "nova-3",
+      hotwords: merged.asrHotwords || "",
+    };
+  }
+  const map = {
+    "parakeet-gpu": { asrMode: "parakeet", asrDevice: "gpu" },
+    "parakeet-cpu": { asrMode: "parakeet", asrDevice: "cpu" },
+    "hybrid-gpu": { asrMode: "hybrid", asrDevice: "gpu" },
+    "hybrid-cpu": { asrMode: "hybrid", asrDevice: "cpu" },
+    "zipformer-cpu": { asrMode: "zipformer", asrDevice: "cpu" },
+  };
+  const chosen = map[preset] || map["parakeet-gpu"];
+  return {
+    backend: "local",
+    asrMode: chosen.asrMode,
+    asrDevice: chosen.asrDevice,
+    beamWidth: Number(merged.asrBeamWidth) || 8,
+    hotwords: merged.asrHotwords || "",
+    enablePunctuation: merged.asrEnablePunctuation !== false,
+  };
+}
 
 function loadSharedJson(relPath) {
   try {
@@ -274,9 +308,45 @@ function setupIpc() {
     return pickSubtitleFile();
   });
 
-  ipcMain.handle("ds:asr-start", async () => {
-    if (!asrEngine) return { ok: false, error: "Streaming ASR engine not initialized" };
-    const res = await asrEngine.ensureStarted();
+  ipcMain.handle("ds:search-online-sub", async (_evt, query) => {
+    if (!onlineSubFetcher) return { ok: false, error: "Subtitle fetcher unavailable", results: [] };
+    const s = localStore.getSettings();
+    try {
+      return await onlineSubFetcher.search(query, s.openSubtitlesApiKey);
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : String(err), results: [] };
+    }
+  });
+
+  ipcMain.handle("ds:download-online-sub", async (_evt, payload) => {
+    if (!onlineSubFetcher || !payload) return { ok: false, error: "Invalid subtitle request" };
+    const s = localStore.getSettings();
+    try {
+      return await onlineSubFetcher.download(payload.fileId, payload.fileName, s.openSubtitlesApiKey);
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
+  });
+
+  ipcMain.handle("ds:asr-start", async (_evt, override) => {
+    const cfg = resolveAsrPreset(localStore.getSettings(), override);
+
+    // Stop the inactive backend before starting the selected one
+    if (cfg.backend === "deepgram") {
+      if (asrEngine) asrEngine.stop();
+      if (!deepgramEngine) return { ok: false, error: "Deepgram engine not initialized" };
+      activeAsrBackend = deepgramEngine;
+      const res = await deepgramEngine.ensureStarted(cfg);
+      if (res && res.ok && syncManager) {
+        syncManager.setPaused(true);
+      }
+      return res;
+    }
+
+    if (deepgramEngine) deepgramEngine.stop();
+    if (!asrEngine) return { ok: false, error: "Local ASR engine not initialized" };
+    activeAsrBackend = asrEngine;
+    const res = await asrEngine.ensureStarted(cfg);
     if (res && res.ok && syncManager) {
       syncManager.setPaused(true);
     }
@@ -284,18 +354,18 @@ function setupIpc() {
   });
 
   ipcMain.on("ds:asr-frame", (_evt, payload) => {
-    if (!asrEngine || !payload) return;
+    if (!activeAsrBackend || !payload) return;
     if (payload.samples) {
-      asrEngine.pushAudioFrame(payload.samples, payload.sampleRate);
+      activeAsrBackend.pushAudioFrame(payload.samples, payload.sampleRate);
     } else {
-      asrEngine.pushAudioFrame(payload, 16000);
+      activeAsrBackend.pushAudioFrame(payload, 16000);
     }
   });
 
   ipcMain.on("ds:asr-stop", () => {
-    if (asrEngine) {
-      asrEngine.stop();
-    }
+    if (asrEngine) asrEngine.stop();
+    if (deepgramEngine) deepgramEngine.stop();
+    activeAsrBackend = null;
     if (syncManager) {
       syncManager.setPaused(false);
     }
@@ -366,7 +436,8 @@ app.whenReady().then(async () => {
   }
 
   autoExtractor = new AutoSubtitleExtractor();
-  asrEngine = new StreamingAsrEngine({
+  onlineSubFetcher = new OnlineSubtitleFetcher();
+  const asrCallbacks = {
     onProgress: (info) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send("ds:asr-progress", info);
@@ -385,7 +456,9 @@ app.whenReady().then(async () => {
         });
       }
     },
-  });
+  };
+  asrEngine = new StreamingAsrEngine(asrCallbacks);
+  deepgramEngine = new DeepgramAsrEngine(asrCallbacks);
 
   setupIpc();
 
@@ -444,6 +517,7 @@ app.on("will-quit", () => {
   globalShortcut.unregisterAll();
   if (clickThroughLeaveTimer) clearTimeout(clickThroughLeaveTimer);
   if (asrEngine) asrEngine.stop();
+  if (deepgramEngine) deepgramEngine.stop();
   if (syncManager) syncManager.stop();
   if (syncServer) syncServer.stop();
   fs.unwatchFile(localStore.VOCAB_FILE);

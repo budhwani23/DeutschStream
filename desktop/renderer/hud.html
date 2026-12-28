@@ -18,10 +18,11 @@
           <span id="syncPill" class="ds-sync-pill manual">Manual</span>
         </div>
 
-        <select id="modeSelect" class="ds-hud-select" title="Player Sync Mode">
+        <select id="modeSelect" class="ds-hud-select" title="Player Sync Mode (Auto / VLC / mpv / Kodi / Manual)">
           <option value="auto">Auto</option>
           <option value="vlc">VLC</option>
           <option value="mpv">mpv</option>
+          <option value="kodi">Kodi</option>
           <option value="manual">Manual</option>
         </select>
 
@@ -29,9 +30,22 @@
           Load Sub/Video
         </button>
 
-        <button type="button" id="liveAudioBtn" class="ds-hud-btn ds-hud-btn-live" title="Live System-Audio Whisper (works on ANY player with zero subtitle files)">
-          🎙 Live Audio
+        <button type="button" id="fetchSubBtn" class="ds-hud-btn" title="1-click online English subtitle search (100% accuracy, 0% CPU)">
+          Fetch Sub
         </button>
+
+        <button type="button" id="liveAudioBtn" class="ds-hud-btn ds-hud-btn-live" title="Live System-Audio Transcription (works on WMP, Kodi, YouTube, ANY player)">
+          🎙 Live
+        </button>
+
+        <select id="asrPresetSelect" class="ds-hud-select ds-asr-select" title="Jump between GPU, CPU, Two-Pass Hybrid, and Cloud transcription">
+          <option value="parakeet-gpu">Parakeet (GPU)</option>
+          <option value="parakeet-cpu">Parakeet (CPU)</option>
+          <option value="hybrid-gpu">Hybrid (GPU)</option>
+          <option value="hybrid-cpu">Hybrid (CPU)</option>
+          <option value="zipformer-cpu">Zipformer (CPU)</option>
+          <option value="deepgram-cloud">Deepgram Cloud</option>
+        </select>
 
         <div class="ds-hud-slider-wrap" title="German Immersion Level">
           <span id="sliderReadout" class="ds-hud-pct">10%</span>
@@ -60,7 +74,7 @@
         <button type="button" id="summaryBtn" class="ds-hud-btn" title="Video Word Summary (Ctrl+Shift+S)">
           Summary
         </button>
-        <button type="button" id="configBtn" class="ds-hud-btn" title="VLC / mpv Connection Settings">
+        <button type="button" id="configBtn" class="ds-hud-btn" title="ASR (GPU/CPU/Deepgram), Kodi, VLC & Subtitle Settings">
           ⚙
         </button>
         <button type="button" id="collapseBtn" class="ds-hud-btn" title="Hide Bar (Ctrl+Shift+D)">
@@ -82,27 +96,90 @@
       DE • <span id="chipSyncLabel">HUD</span>
     </button>
 
-    <!-- VLC / mpv Settings Popover -->
+    <!-- 1-Click Online Subtitle Search Popover -->
+    <div id="fetchSubPanel" class="ds-config-panel ds-fetch-panel ds-interactive ds-hidden">
+      <h3>Fetch English Subtitles (.SRT)</h3>
+      <div class="ds-config-row">
+        <input type="text" id="fetchSubQuery" placeholder="Movie or show title (e.g. Inception 2010)" />
+        <button type="button" id="fetchSubSearchBtn" class="ds-hud-btn ds-hud-btn-gold">Search</button>
+      </div>
+      <div id="fetchSubStatus" class="ds-config-tip">
+        Search human-written .srt subtitles for 100% accuracy &amp; 0% CPU on WMP, Kodi, or VLC.
+      </div>
+      <div id="fetchSubResults" class="ds-fetch-results"></div>
+      <div class="ds-config-actions">
+        <button type="button" id="closeFetchSubBtn" class="ds-hud-btn">Close</button>
+      </div>
+    </div>
+
+    <!-- Player, Live Audio (GPU/CPU/Hybrid/Cloud) & Online Subtitle Settings Popover -->
     <div id="configPanel" class="ds-config-panel ds-interactive ds-hidden">
-      <h3>Local Player Connection Settings</h3>
+      <h3>DeutschStream Desktop Settings</h3>
+
+      <div class="ds-config-section">Live Audio Transcription (Offline &amp; Cloud)</div>
       <label>
-        <span>VLC HTTP Host:Port</span>
+        <span>Zipformer Beam Width &amp; Punctuation</span>
         <div class="ds-config-row">
-          <input type="text" id="vlcHostInput" value="127.0.0.1" />
-          <input type="number" id="vlcPortInput" value="8080" style="width: 84px" />
+          <select id="beamWidthInput" class="ds-hud-select" style="flex: 1">
+            <option value="4">Beam 4 (Fastest)</option>
+            <option value="8">Beam 8 (Recommended)</option>
+            <option value="12">Beam 12 (Max Accuracy)</option>
+          </select>
+          <label class="ds-inline-check">
+            <input type="checkbox" id="enablePunctInput" checked />
+            <span>Punctuation</span>
+          </label>
         </div>
       </label>
       <label>
-        <span>VLC HTTP Password</span>
-        <input type="text" id="vlcPassInput" value="deutschstream" />
+        <span>Custom Hotwords / Character Names (comma-separated)</span>
+        <input type="text" id="hotwordsInput" placeholder="e.g. Oppenheimer, Hogwarts, Kubernetes" />
+      </label>
+      <label>
+        <span>Deepgram API Key (Optional Cloud Mode — ~0% PC Load)</span>
+        <div class="ds-config-row">
+          <input type="password" id="deepgramKeyInput" placeholder="dg_... (optional BYOK)" />
+          <select id="deepgramModelInput" class="ds-hud-select" style="width: 96px">
+            <option value="nova-3">nova-3</option>
+            <option value="nova-2">nova-2</option>
+          </select>
+        </div>
+      </label>
+      <p class="ds-config-tip">
+        RTX GPU tip: run <code>npm run setup-gpu</code> inside <code>desktop/</code> once to install NVIDIA CUDA DLLs for ~50ms Parakeet GPU decoding.
+      </p>
+
+      <div class="ds-config-section">Online Subtitles (OpenSubtitles)</div>
+      <label>
+        <span>OpenSubtitles API Key (for 1-Click Fetch Sub)</span>
+        <input type="password" id="openSubsKeyInput" placeholder="Free API key from opensubtitles.com" />
+      </label>
+
+      <div class="ds-config-section">Local Media Players (VLC / Kodi / mpv)</div>
+      <label>
+        <span>VLC HTTP Host:Port &amp; Password</span>
+        <div class="ds-config-row">
+          <input type="text" id="vlcHostInput" value="127.0.0.1" />
+          <input type="number" id="vlcPortInput" value="8080" style="width: 72px" />
+          <input type="text" id="vlcPassInput" value="deutschstream" style="width: 105px" />
+        </div>
+      </label>
+      <label>
+        <span>Kodi JSON-RPC Host:Port &amp; User:Pass</span>
+        <div class="ds-config-row">
+          <input type="text" id="kodiHostInput" value="127.0.0.1" />
+          <input type="number" id="kodiPortInput" value="8081" style="width: 72px" />
+          <input type="text" id="kodiUserInput" value="kodi" style="width: 64px" />
+          <input type="password" id="kodiPassInput" placeholder="pass" style="width: 72px" />
+        </div>
       </label>
       <label>
         <span>mpv / IINA IPC Socket Path</span>
         <input type="text" id="mpvSocketInput" value="/tmp/mpvsocket" />
       </label>
       <p class="ds-config-tip">
-        VLC: enable Web interface &amp; set password.<br />
-        mpv: launch with <code>--input-ipc-server=/tmp/mpvsocket</code> (or <code>\\.\pipe\mpvsocket</code> on Windows).
+        Kodi: Settings → Services → Control → Allow remote control via HTTP.<br />
+        mpv: <code>--input-ipc-server=/tmp/mpvsocket</code> (or <code>\\.\pipe\mpvsocket</code> on Windows).
       </p>
       <div class="ds-config-actions">
         <button type="button" id="saveConfigBtn" class="ds-hud-btn ds-hud-btn-gold">Save</button>
@@ -110,7 +187,7 @@
       </div>
     </div>
 
-    <!-- Slow-Replay Banner -->
+    <!-- Slow-Replay / Live Audio Status Banner -->
     <div id="replayBanner" class="ds-replay-banner ds-hidden"></div>
 
     <!-- Hybrid Subtitle Region -->

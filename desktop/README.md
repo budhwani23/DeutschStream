@@ -10,7 +10,15 @@ npm install
 npm start
 ```
 
-> The HUD starts completely click-through over your screen — clicks pass straight through to VLC, mpv, IINA, PotPlayer, or QuickTime except when hovering over German subtitle words, tooltips, the top control pill, or an open quiz/summary modal.
+### Enable NVIDIA RTX GPU Acceleration on Windows (Optional — Recommended for RTX 4050/30xx/40xx)
+By default, `sherpa-onnx-node` ships CPU-only Windows DLLs. Run this once inside `desktop/` to install the official CUDA 12.x GPU DLLs (requires NVIDIA driver + CUDA 12 / cuDNN 9 runtime on PATH):
+
+```bash
+npm run setup-gpu
+```
+*(You can revert to default CPU DLLs anytime with `npm run restore-cpu`, or jump between **GPU** and **CPU** live in the HUD bar dropdown!)*
+
+> The HUD starts completely click-through over your screen — clicks pass straight through to VLC, mpv, Kodi, Windows Media Player, PotPlayer, or QuickTime except when hovering over German subtitle words, tooltips, the top control pill, or an open quiz/summary modal.
 
 ### Keyboard Shortcuts
 - **`Ctrl+Shift+D`** (macOS: **`Cmd+Shift+D`**) — Show / hide top control bar
@@ -21,34 +29,44 @@ npm start
 
 ## 2. Connect Your Local Media Player
 
-### Option A — VLC Media Player (Auto-Sync + Auto Subtitles + `0.7x` Slow Replay)
+### Option A — 🎙 Live Audio Mode (Works on *ANY* Player & *ANY* OS — WMP, Kodi, YouTube, Games, Calls)
+Click **`🎙 Live`** and use the dropdown right next to it to jump instantly between **GPU**, **CPU**, **Two-Pass Hybrid**, and **Cloud** transcription:
+
+| Preset | Engine | Device | Best For |
+|---|---|---|---|
+| **`Parakeet (GPU)`** | NVIDIA Parakeet TDT 0.6B v2 + Silero VAD | RTX CUDA GPU (auto-fallback CPU) | Highest offline accuracy (~2–3% WER), native punctuation, ~50ms GPU decode |
+| **`Parakeet (CPU)`** | NVIDIA Parakeet TDT 0.6B v2 + Silero VAD | CPU (forced) | Highest offline accuracy on CPU-only systems |
+| **`Hybrid (GPU)`** | **Two-Pass:** Zipformer Live Preview → Parakeet Finalizer | GPU + CPU | Instant ~200ms word-by-word preview that snaps to punctuated Parakeet accuracy on pause |
+| **`Hybrid (CPU)`** | **Two-Pass:** Zipformer Live Preview → Parakeet Finalizer | CPU | Two-pass preview + high-accuracy finalizer without a GPU |
+| **`Zipformer (CPU)`** | Zipformer HD (Beam 8 + Hotwords + English Punctuation) | CPU (1 thread) | Ultra-lightweight streaming (~69 MB, <6% CPU) |
+| **`Deepgram Cloud`** | Deepgram Nova-3 / Nova-2 WebSocket (BYOK) | Cloud (~0% PC load) | Maximum movie/music accuracy with zero local CPU/GPU load (add your API key in `⚙`) |
+
+**Audio & Decoder Pipeline Highlights:**
+- Off-main-thread **`AudioWorklet`** capture with WebRTC voice-call DSP disabled (`echoCancellation/noiseSuppression/autoGainControl: false`), 80 Hz rumble filter, stereo-to-mono downmix, and smart peak-limited dialogue leveling.
+- Configurable **Beam Width (`4` / `8` / `12`)**, **Custom Hotwords / Character Names**, and **English Punctuation Restoration** inside Settings (`⚙`).
+
+### Option B — 1-Click Online Subtitle Fetch (100% Accuracy, 0% CPU for Movies & Shows)
+Click **`Fetch Sub`** in the top HUD bar to search & download exact human-written English `.srt` files via OpenSubtitles (add your free API key in `⚙`) directly into DeutschStream — ideal for Windows Media Player, Kodi, and VLC movies.
+
+### Option C — Kodi (Auto-Sync + File Auto-Subtitle Discovery)
+1. In Kodi, enable **Settings → Services → Control → Allow remote control via HTTP** (default port `8081` in DeutschStream `⚙`, or match Kodi's port).
+2. Switch mode to **Auto** or **Kodi**. DeutschStream syncs timestamps and automatically checks for sibling `.srt`/`.vtt` or embedded `.mkv` subtitles.
+
+### Option D — VLC Media Player (Auto-Sync + Auto Subtitles + `0.7x` Slow Replay)
 1. In VLC, open **Tools → Preferences** → select **All** (bottom-left) → **Interface → Main interfaces** → check **Web**.
-2. Under **Main interfaces → Lua**, set **Lua HTTP Password** to `deutschstream` (or set your own password in the HUD `⚙` menu).
-3. Restart VLC and play your movie. DeutschStream automatically checks the same folder for a matching `.en.srt`/`.srt`/`.vtt` file — and if none exists, extracts the embedded English subtitle track from `.mkv`/`.mp4` using `ffmpeg` (if `ffmpeg` is on your PATH). You can also click **Load Sub/Video** and pick a `.mkv`/`.mp4` directly.
+2. Under **Main interfaces → Lua**, set **Lua HTTP Password** to `deutschstream` (or configure in `⚙`).
+3. Restart VLC and play your movie. DeutschStream automatically checks for sibling `.en.srt`/`.srt`/`.vtt` files or extracts embedded subtitles via `ffmpeg`.
 
-### Option B — mpv / IINA (Auto-Sync + Live Embedded MKV Subs + `0.7x` Slow Replay)
-Launch `mpv` with its JSON IPC socket enabled:
-- **macOS / Linux:**
-  ```bash
-  mpv --input-ipc-server=/tmp/mpvsocket --sub-visibility=no movie.mkv
-  ```
-- **Windows (PowerShell):**
-  ```powershell
-  mpv --input-ipc-server=\\.\pipe\mpvsocket --sub-visibility=no movie.mkv
-  ```
-> `mpv` exposes live `sub-text` over IPC **and** its file path for automatic sibling/embedded subtitle loading — zero manual `.srt` selection needed!
+### Option E — mpv / IINA (Auto-Sync + Live Embedded MKV Subs + `0.7x` Slow Replay)
+```bash
+# macOS / Linux
+mpv --input-ipc-server=/tmp/mpvsocket --sub-visibility=no movie.mkv
+# Windows PowerShell
+mpv --input-ipc-server=\\.\pipe\mpvsocket --sub-visibility=no movie.mkv
+```
 
-### Option C — 🎙 Live Audio Mode (~150–250ms Streaming, Works on *ANY* Player & *ANY* OS — Zero Subtitle Files!)
-Works with **PotPlayer, QuickTime, Windows Media Player, VLC, Netflix desktop app, Kodi, Plex, Zoom, Discord, or videos with no subtitles at all**:
-1. Run `npm install` in `desktop/` (installs lightweight `sherpa-onnx-node` prebuilt binaries — no compiler needed).
-2. Click **`🎙 Live Audio`** in the top HUD bar.
-3. On first click, DeutschStream downloads the streaming **Zipformer HD int8** English model trained on 10,000+ hours of GigaSpeech + LibriSpeech (~69 MB, cached in `~/.deutschstream/models/zipformer-en-2023-06-26/`).
-4. Runs inside an isolated background worker thread capped at 1 CPU thread (<6% CPU, never freezes your PC!), using native OS sample-rate C++ resampling, stereo-to-mono downmix, and `modified_beam_search` decoding to stream subtitles word-by-word into DeutschStream's German immersion overlay!
-
-### Option D — Universal Manual Sync (`.srt` / `.vtt` / `.mkv` File Picker)
-1. Switch mode to **Manual** in the HUD bar.
-2. Click **Load Sub/Video** to load a `.srt`/`.vtt` file (or extract embedded subs from a `.mkv`/`.mp4`).
-3. Hit **`▶`** (or `Ctrl+Shift+P`) as your player starts, and fine-tune alignment anytime with **`-0.5s` / `+0.5s`**.
+### Option F — Universal Manual Sync (`.srt` / `.vtt` / `.mkv` File Picker)
+1. Switch mode to **Manual**, click **Load Sub/Video** (or **Fetch Sub**), hit **`▶`** (`Ctrl+Shift+P`), and fine-tune with **`-0.5s` / `+0.5s`**.
 
 ---
 
@@ -57,23 +75,6 @@ Works with **PotPlayer, QuickTime, Windows Media Player, VLC, Netflix desktop ap
 ### Zero-Setup Instant Sync (Recommended)
 While the Electron Desktop HUD is running, it exposes a localhost-only sync endpoint (`127.0.0.1:47892`):
 - Click **`↻ Sync Desktop`** in the Chrome extension popup (or **`↻ Sync`** in the Electron HUD bar) to merge vocabulary both ways immediately — no installer required!
-- Opening the Chrome popup or answering quizzes also auto-syncs quietly in the background.
 
 ### Optional: Native Messaging Host (Sync Even When Desktop App Is Closed)
-Install the Chrome Native Messaging host (`com.deutschstream.host`) if you want Chrome to keep syncing with `~/.deutschstream/vocab.json` even while the Electron app is closed:
-
-1. Open `chrome://extensions`, enable **Developer mode**, and copy **DeutschStream**'s Extension ID.
-2. Run the installer for your OS:
-   - **Windows (PowerShell):**
-     ```powershell
-     .\native-host\install-windows.ps1 -ExtensionId <YOUR_EXTENSION_ID>
-     ```
-   - **macOS:**
-     ```bash
-     bash native-host/install-macos.sh <YOUR_EXTENSION_ID>
-     ```
-   - **Linux:**
-     ```bash
-     bash native-host/install-linux.sh <YOUR_EXTENSION_ID>
-     ```
-3. Reload **DeutschStream** in `chrome://extensions`. Your SM-2 Daily Lesson and known words now stay in sync across both Chrome and desktop players!
+Install `com.deutschstream.host` via `desktop/native-host/install-windows.ps1`, `install-macos.sh`, or `install-linux.sh` using your Chrome Extension ID.
