@@ -239,6 +239,8 @@
     let liveAudioCue = null;
     let liveCueClearTimer = null;
     let liveCapturer = null;
+    let liveUtteranceId = 0;
+    const liveWordLocks = new Map();
 
     const controlBarAnchor = document.getElementById("controlBarAnchor");
     const controlBar = document.getElementById("controlBar");
@@ -404,6 +406,8 @@
         vocab: vocabTracker.getVocab(),
         cue,
         recordRecent: shouldRecord,
+        streamingStable: Boolean(liveAudioActive),
+        lockMap: liveAudioActive ? liveWordLocks : null,
       });
 
       overlay.renderTokens(result.tokens);
@@ -453,6 +457,8 @@
     async function stopLiveAudio() {
       liveAudioActive = false;
       liveAudioCue = null;
+      liveUtteranceId = 0;
+      liveWordLocks.clear();
       if (liveCueClearTimer) {
         clearTimeout(liveCueClearTimer);
         liveCueClearTimer = null;
@@ -478,7 +484,7 @@
         liveAudioBtn.textContent = "Loading ASR...";
         liveAudioBtn.classList.add("ds-live-active");
       }
-      overlay.showReplayBanner("Starting HD streaming speech model (one-time ~69 MB)...");
+      overlay.showReplayBanner("Starting Moonshine HD speech model (one-time ~274 MB)...");
 
       const initRes = await desktop.startAsr();
       if (!initRes || !initRes.ok) {
@@ -536,6 +542,11 @@
     if (typeof desktop.onAsrTranscript === "function") {
       desktop.onAsrTranscript((payload) => {
         if (!liveAudioActive || !payload || !payload.text) return;
+        const incomingUtterance = Number(payload.utteranceId) || 0;
+        if (incomingUtterance !== liveUtteranceId) {
+          liveUtteranceId = incomingUtterance;
+          liveWordLocks.clear();
+        }
         const nowSec = virtualVideo.currentTime || Date.now() / 1000;
         liveAudioCue = {
           startTime: nowSec,
@@ -548,9 +559,10 @@
         liveCueClearTimer = setTimeout(() => {
           if (liveAudioActive) {
             liveAudioCue = null;
+            liveWordLocks.clear();
             overlay.clearCue();
           }
-        }, 4200);
+        }, 4500);
       });
     }
 
@@ -684,6 +696,7 @@
       const pct = Number(immersionSlider.value);
       sliderReadout.textContent = `${pct}%`;
       settings.immersionPercent = pct;
+      liveWordLocks.clear();
       renderCurrentCue(true);
       await desktop.saveSettings({ immersionPercent: pct });
     });

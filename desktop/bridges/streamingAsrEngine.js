@@ -4,7 +4,23 @@ const path = require("path");
 const { Worker } = require("worker_threads");
 const localStore = require("../store/localStore");
 
-const MODEL_DIR = path.join(localStore.STORE_DIR, "models", "zipformer-en-2023-06-26");
+const MODEL_DIR = path.join(localStore.STORE_DIR, "models", "moonshine-base-en-int8");
+
+function toFloat32Array(data) {
+  if (!data) return null;
+  if (data instanceof Float32Array) return data;
+  if (ArrayBuffer.isView(data)) {
+    // Properly reinterpret raw byte views (Buffer / Uint8Array) instead of converting bytes to floats
+    return new Float32Array(data.buffer, data.byteOffset, Math.floor(data.byteLength / 4));
+  }
+  if (data instanceof ArrayBuffer) {
+    return new Float32Array(data);
+  }
+  if (Array.isArray(data) || typeof data.length === "number") {
+    return Float32Array.from(data);
+  }
+  return null;
+}
 
 class StreamingAsrEngine {
   constructor(options) {
@@ -51,7 +67,11 @@ class StreamingAsrEngine {
           this._ready = true;
           finish({ ok: true });
         } else if (msg.type === "transcript") {
-          this.onTranscript({ text: msg.text, isFinal: Boolean(msg.isFinal) });
+          this.onTranscript({
+            text: msg.text,
+            isFinal: Boolean(msg.isFinal),
+            utteranceId: msg.utteranceId || 0,
+          });
         } else if (msg.type === "error") {
           this.onError(msg.error);
           if (!this._ready) {
@@ -83,11 +103,12 @@ class StreamingAsrEngine {
   }
 
   pushAudioFrame(pcmData, sampleRate) {
-    if (!this._ready || !this._worker || !pcmData || pcmData.length === 0) return;
+    if (!this._ready || !this._worker || !pcmData) return;
 
     const rate = Number(sampleRate) > 0 ? Number(sampleRate) : 16000;
-    const float32 =
-      pcmData instanceof Float32Array ? pcmData : new Float32Array(pcmData);
+    const float32 = toFloat32Array(pcmData);
+    if (!float32 || float32.length === 0) return;
+
     // Transfer underlying ArrayBuffer (zero-copy) so main process spends ~0ms
     const copy = new Float32Array(float32.length);
     copy.set(float32);

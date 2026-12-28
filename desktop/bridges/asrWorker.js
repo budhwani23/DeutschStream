@@ -4,15 +4,28 @@ const { parentPort, workerData } = require("worker_threads");
 const fs = require("fs");
 const path = require("path");
 
-// Flagship streaming English model trained on 10,000+ hours of GigaSpeech (YouTube/podcasts/movies) + LibriSpeech
-const MODEL_BASE_URL =
-  "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/main";
+// High-accuracy offline English encoder-decoder (Moonshine Base int8, trained on 200k+ hrs speech)
+// paired with Silero VAD for natural pause segmentation & low-latency live previews.
+const MOONSHINE_BASE_URL =
+  "https://huggingface.co/csukuangfj/sherpa-onnx-moonshine-base-en-int8/resolve/main";
+const SILERO_VAD_URL =
+  "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx";
 
 const MODEL_FILES = [
-  { name: "encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx", expectedMb: 67.8 },
-  { name: "decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx", expectedMb: 1.3 },
-  { name: "joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx", expectedMb: 0.3 },
-  { name: "tokens.txt", expectedMb: 0.01 },
+  { name: "silero_vad.onnx", url: SILERO_VAD_URL, expectedMb: 0.6 },
+  { name: "preprocess.onnx", url: `${MOONSHINE_BASE_URL}/preprocess.onnx`, expectedMb: 13.4 },
+  { name: "encode.int8.onnx", url: `${MOONSHINE_BASE_URL}/encode.int8.onnx`, expectedMb: 48.0 },
+  {
+    name: "uncached_decode.int8.onnx",
+    url: `${MOONSHINE_BASE_URL}/uncached_decode.int8.onnx`,
+    expectedMb: 116.5,
+  },
+  {
+    name: "cached_decode.int8.onnx",
+    url: `${MOONSHINE_BASE_URL}/cached_decode.int8.onnx`,
+    expectedMb: 95.4,
+  },
+  { name: "tokens.txt", url: `${MOONSHINE_BASE_URL}/tokens.txt`, expectedMb: 0.4 },
 ];
 
 const MODEL_DIR =
@@ -21,24 +34,57 @@ const MODEL_DIR =
     process.env.HOME || process.env.USERPROFILE || ".",
     ".deutschstream",
     "models",
-    "zipformer-en-2023-06-26"
+    "moonshine-base-en-int8"
   );
 
-let recognizer = null;
-let stream = null;
-let lastText = "";
+const TARGET_RATE = 16000;
+const VAD_WINDOW = 512; // 32ms at 16kHz
+const PREVIEW_MIN_SAMPLES = TARGET_RATE * 1.1; // first live preview after 1.1s of active speech
+const PREVIEW_STEP_SAMPLES = TARGET_RATE * 0.9; // refresh preview every 0.9s while speaking
+const MAX_LIVE_SAMPLES = TARGET_RATE * 5.2; // cap preview buffer so decode stays fast (<450ms)
 
-function formatAsrText(raw) {
+let sherpa = null;
+let recognizer = null;
+let vad = null;
+let resampler = null;
+let resamplerInputRate = 0;
+
+let pending16k = new Float32Array(0);
+let liveChunks = [];
+let liveSamplesCount = 0;
+let samplesSincePreview = 0;
+let utteranceId = 1;
+let lastEmittedText = "";
+
+function cleanTranscript(raw) {
   const clean = String(raw || "")
     .replace(/\s+/g, " ")
     .trim();
   if (!clean) return "";
+  // Ignore stray punctuation-only artifacts
+  if (!/[a-zA-Z0-9]/.test(clean)) return "";
+  return clean;
+}
 
-  const lower = clean.toLowerCase();
-  return lower
-    .replace(/(^|[.!?]\s+)([a-z])/g, (_, pre, ch) => pre + ch.toUpperCase())
-    .replace(/\bi\b/g, "I")
-    .replace(/\bi'([a-z]+)/g, "I'$1");
+function concatFloat32(chunks, totalLength) {
+  const out = new Float32Array(totalLength);
+  let offset = 0;
+  for (const ch of chunks) {
+    out.set(ch, offset);
+    offset += ch.length;
+  }
+  return out;
+}
+
+function decodeSamples(samples16k) {
+  if (!recognizer || !samples16k || samples16k.length < TARGET_RATE * 0.2) {
+    return "";
+  }
+  const stream = recognizer.createStream();
+  stream.acceptWaveform({ sampleRate: TARGET_RATE, samples: samples16k });
+  recognizer.decode(stream);
+  const res = recognizer.getResult(stream);
+  return cleanTranscript(res && res.text ? res.text : "");
 }
 
 async function downloadFile(url, destPath, onPct) {
@@ -94,11 +140,11 @@ async function ensureModelDownloaded() {
       status: "downloading",
       file: file.name,
       progress: 0,
-      message: `Downloading HD speech model (${i + 1}/${MODEL_FILES.length}): ${file.name}...`,
+      message: `Downloading Moonshine HD model (${i + 1}/${MODEL_FILES.length}): ${file.name}...`,
     });
 
     let lastReported = -1;
-    await downloadFile(`${MODEL_BASE_URL}/${file.name}`, dest, (pct) => {
+    await downloadFile(file.url, dest, (pct) => {
       if (pct > lastReported && (pct >= lastReported + 5 || pct === 100)) {
         lastReported = pct;
         parentPort.postMessage({
@@ -106,20 +152,38 @@ async function ensureModelDownloaded() {
           status: "downloading",
           file: file.name,
           progress: pct,
-          message: `Downloading HD speech model (${pct}%)...`,
+          message: `Downloading Moonshine HD (${i + 1}/${MODEL_FILES.length}) — ${pct}%`,
         });
       }
     });
   }
 }
 
+function resetBuffers() {
+  pending16k = new Float32Array(0);
+  liveChunks = [];
+  liveSamplesCount = 0;
+  samplesSincePreview = 0;
+  lastEmittedText = "";
+  utteranceId += 1;
+  if (vad) {
+    try {
+      vad.reset();
+    } catch (_) {}
+  }
+  if (resampler) {
+    try {
+      resampler.reset();
+    } catch (_) {}
+  }
+}
+
 async function initRecognizer() {
-  if (recognizer && stream) {
+  if (recognizer && vad) {
     parentPort.postMessage({ type: "ready" });
     return;
   }
 
-  let sherpa;
   try {
     sherpa = require("sherpa-onnx-node");
   } catch (err) {
@@ -134,92 +198,148 @@ async function initRecognizer() {
     type: "progress",
     status: "loading",
     progress: 95,
-    message: "Loading HD streaming Zipformer engine...",
+    message: "Loading Moonshine HD + Silero VAD engine...",
   });
 
-  recognizer = new sherpa.OnlineRecognizer({
-    featConfig: {
-      sampleRate: 16000,
-      featureDim: 80,
-    },
-    modelConfig: {
-      transducer: {
-        encoder: path.join(MODEL_DIR, "encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx"),
-        decoder: path.join(MODEL_DIR, "decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx"),
-        joiner: path.join(MODEL_DIR, "joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx"),
+  vad = new sherpa.Vad(
+    {
+      sileroVad: {
+        model: path.join(MODEL_DIR, "silero_vad.onnx"),
+        threshold: 0.42,
+        minSilenceDuration: 0.32,
+        minSpeechDuration: 0.25,
+        maxSpeechDuration: 4.5,
+        windowSize: VAD_WINDOW,
       },
-      tokens: path.join(MODEL_DIR, "tokens.txt"),
-      // Single thread avoids ONNX Runtime multi-thread spin-wait CPU overhead
+      sampleRate: TARGET_RATE,
       numThreads: 1,
       provider: "cpu",
       debug: 0,
     },
-    decodingMethod: "modified_beam_search",
-    maxActivePaths: 4,
-    enableEndpoint: 1,
-    rule1MinTrailingSilence: 1.8,
-    rule2MinTrailingSilence: 0.65,
-    rule3MinUtteranceLength: 20,
+    30
+  );
+
+  recognizer = new sherpa.OfflineRecognizer({
+    featConfig: {
+      sampleRate: TARGET_RATE,
+      featureDim: 80,
+    },
+    modelConfig: {
+      moonshine: {
+        preprocessor: path.join(MODEL_DIR, "preprocess.onnx"),
+        encoder: path.join(MODEL_DIR, "encode.int8.onnx"),
+        uncachedDecoder: path.join(MODEL_DIR, "uncached_decode.int8.onnx"),
+        cachedDecoder: path.join(MODEL_DIR, "cached_decode.int8.onnx"),
+      },
+      tokens: path.join(MODEL_DIR, "tokens.txt"),
+      // Single thread keeps CPU <10% (~10x faster than real-time on Moonshine Base int8)
+      numThreads: 1,
+      provider: "cpu",
+      debug: 0,
+    },
   });
 
-  stream = recognizer.createStream();
-  lastText = "";
+  resetBuffers();
 
   parentPort.postMessage({
     type: "progress",
     status: "ready",
     progress: 100,
-    message: "HD Streaming Live Audio ready",
+    message: "Moonshine HD Live Audio ready",
   });
   parentPort.postMessage({ type: "ready" });
 }
 
-function handleAudioFrame(samples, sampleRate) {
-  if (!recognizer || !stream || !samples || samples.length === 0) return;
-
-  const rate = Number(sampleRate) > 0 ? Number(sampleRate) : 16000;
+function resampleTo16k(samples, sampleRate) {
+  const rate = Number(sampleRate) > 0 ? Math.round(Number(sampleRate)) : TARGET_RATE;
   const float32 = samples instanceof Float32Array ? samples : new Float32Array(samples);
-  // Sherpa-ONNX natively resamples from the OS sample rate (e.g. 48kHz WASAPI) in C++
-  stream.acceptWaveform({ sampleRate: rate, samples: float32 });
+  if (rate === TARGET_RATE) return float32;
 
-  while (recognizer.isReady(stream)) {
-    recognizer.decode(stream);
+  if (!resampler || resamplerInputRate !== rate) {
+    resampler = new sherpa.LinearResampler(rate, TARGET_RATE);
+    resamplerInputRate = rate;
   }
+  return resampler.resample(float32);
+}
 
-  const res = recognizer.getResult(stream);
-  const fullFormatted = formatAsrText(res && res.text ? res.text : "");
-  const isEndpoint = recognizer.isEndpoint(stream);
+function handleAudioFrame(samples, sampleRate) {
+  if (!recognizer || !vad || !samples || samples.length === 0) return;
 
-  // Never reset the acoustic stream mid-word on an arbitrary word count!
-  // Instead, paginate long continuous speech (>14 words without a pause) for display
-  // while keeping full acoustic & language-model context intact until a real pause (isEndpoint).
-  let displayText = fullFormatted;
-  if (fullFormatted) {
-    const words = fullFormatted.split(" ");
-    if (words.length > 14) {
-      const pageStart = Math.floor((words.length - 1) / 14) * 14;
-      displayText = words.slice(pageStart).join(" ");
+  const chunk16 = resampleTo16k(samples, sampleRate);
+  if (!chunk16 || chunk16.length === 0) return;
+
+  const merged = new Float32Array(pending16k.length + chunk16.length);
+  merged.set(pending16k);
+  merged.set(chunk16, pending16k.length);
+
+  let pos = 0;
+  let emittedFinal = false;
+
+  while (pos + VAD_WINDOW <= merged.length) {
+    const win = merged.subarray(pos, pos + VAD_WINDOW);
+    pos += VAD_WINDOW;
+
+    vad.acceptWaveform(win);
+
+    if (vad.isDetected()) {
+      const copy = new Float32Array(VAD_WINDOW);
+      copy.set(win);
+      liveChunks.push(copy);
+      liveSamplesCount += VAD_WINDOW;
+      samplesSincePreview += VAD_WINDOW;
+
+      // Trim oldest live preview window if speech runs very long without a pause
+      while (liveSamplesCount > MAX_LIVE_SAMPLES && liveChunks.length > 1) {
+        const dropped = liveChunks.shift();
+        liveSamplesCount -= dropped.length;
+      }
+    }
+
+    // Check if Silero VAD finalized a complete natural speech phrase
+    while (!vad.isEmpty()) {
+      const seg = vad.front();
+      vad.pop();
+      if (seg && seg.samples && seg.samples.length >= TARGET_RATE * 0.25) {
+        const text = decodeSamples(seg.samples);
+        if (text) {
+          parentPort.postMessage({
+            type: "transcript",
+            text,
+            isFinal: true,
+            utteranceId,
+          });
+          emittedFinal = true;
+        }
+      }
+      liveChunks = [];
+      liveSamplesCount = 0;
+      samplesSincePreview = 0;
+      lastEmittedText = "";
+      utteranceId += 1;
     }
   }
 
-  if (displayText && displayText !== lastText) {
-    lastText = displayText;
-    parentPort.postMessage({
-      type: "transcript",
-      text: displayText,
-      isFinal: isEndpoint,
-    });
-  } else if (isEndpoint && lastText) {
-    parentPort.postMessage({
-      type: "transcript",
-      text: lastText,
-      isFinal: true,
-    });
-  }
+  pending16k = merged.slice(pos);
 
-  if (isEndpoint) {
-    recognizer.reset(stream);
-    lastText = "";
+  // If the speaker is still mid-sentence without a pause, emit a crisp low-latency preview
+  if (
+    !emittedFinal &&
+    vad.isDetected() &&
+    liveSamplesCount >= PREVIEW_MIN_SAMPLES &&
+    samplesSincePreview >= PREVIEW_STEP_SAMPLES
+  ) {
+    samplesSincePreview = 0;
+    const previewAudio = concatFloat32(liveChunks, liveSamplesCount);
+    const previewText = decodeSamples(previewAudio);
+    if (previewText && previewText !== lastEmittedText) {
+      lastEmittedText = previewText;
+      parentPort.postMessage({
+        type: "transcript",
+        text: previewText,
+        isFinal: false,
+        utteranceId,
+      });
+    }
   }
 }
 
@@ -231,10 +351,7 @@ parentPort.on("message", async (msg) => {
     } else if (msg.type === "audio") {
       handleAudioFrame(msg.samples, msg.sampleRate);
     } else if (msg.type === "reset") {
-      if (recognizer && stream) {
-        recognizer.reset(stream);
-      }
-      lastText = "";
+      resetBuffers();
     }
   } catch (err) {
     parentPort.postMessage({

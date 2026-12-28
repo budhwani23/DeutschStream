@@ -1013,6 +1013,8 @@
       // 1. Always swap known/mastered words regardless of slider
       let swappedCount = 0;
       const eligibleCandidates = [];
+      const lockMap = opts.lockMap instanceof Map ? opts.lockMap : null;
+      const streamingStable = Boolean(opts.streamingStable);
 
       for (const idx of wordIndices) {
         const tok = tokens[idx];
@@ -1027,29 +1029,86 @@
 
       // 2. Swap additional eligible words up to immersionPercent
       if (immersionPercent > 0 && eligibleCandidates.length > 0) {
-        let targetTotal;
-        if (immersionPercent >= 100) {
-          targetTotal = totalWords;
+        if (streamingStable) {
+          // Streaming-stable mode: each word's decision depends ONLY on itself + lockMap,
+          // so appending new words to a live caption NEVER flickers earlier words!
+          for (const idx of eligibleCandidates) {
+            const tok = tokens[idx];
+            const origKey = tok.original.toLowerCase();
+            if (lockMap && lockMap.has(origKey)) {
+              tok.replaced = Boolean(lockMap.get(origKey));
+              continue;
+            }
+            if (immersionPercent >= 100) {
+              tok.replaced = true;
+            } else {
+              const pos = tok.candidate.entry.pos || "other";
+              let threshold;
+              if (pos === "noun") {
+                threshold = immersionPercent * 1.45;
+              } else if (pos === "adj") {
+                threshold = immersionPercent * 1.15;
+              } else if (pos === "verb") {
+                threshold = immersionPercent * 0.9;
+              } else if (pos === "adv") {
+                threshold = immersionPercent * 0.7;
+              } else if (pos === "func") {
+                threshold = immersionPercent > 50 ? (immersionPercent - 50) * 2 : 0;
+              } else {
+                threshold = immersionPercent * 0.85;
+              }
+              const wordHash = hashString(tok.candidate.lemma || origKey) % 100;
+              tok.replaced = wordHash < threshold;
+            }
+          }
         } else {
-          const exact = (totalWords * immersionPercent) / 100;
-          const whole = Math.floor(exact);
-          const frac = (exact - whole) * 100;
-          const cueHash = hashString(text.toLowerCase());
-          targetTotal = whole + (cueHash % 100 < frac ? 1 : 0);
+          let targetTotal;
+          if (immersionPercent >= 100) {
+            targetTotal = totalWords;
+          } else {
+            const exact = (totalWords * immersionPercent) / 100;
+            const whole = Math.floor(exact);
+            const frac = (exact - whole) * 100;
+            const cueHash = hashString(text.toLowerCase());
+            targetTotal = whole + (cueHash % 100 < frac ? 1 : 0);
+          }
+
+          // Honor locked words from overlapping rolling cues first so visible words don't flicker
+          const unlockedCandidates = [];
+          for (const idx of eligibleCandidates) {
+            const tok = tokens[idx];
+            const origKey = tok.original.toLowerCase();
+            if (lockMap && lockMap.has(origKey) && immersionPercent < 100) {
+              const lockedVal = Boolean(lockMap.get(origKey));
+              tok.replaced = lockedVal;
+              if (lockedVal) swappedCount += 1;
+            } else {
+              unlockedCandidates.push(idx);
+            }
+          }
+
+          const extraSlots = Math.max(0, targetTotal - swappedCount);
+          if (extraSlots > 0 && unlockedCandidates.length > 0) {
+            unlockedCandidates.sort((a, b) => {
+              const ca = tokens[a].candidate;
+              const cb = tokens[b].candidate;
+              if (ca.priority !== cb.priority) return ca.priority - cb.priority;
+              return a - b;
+            });
+
+            const chosen = unlockedCandidates.slice(0, extraSlots);
+            for (const idx of chosen) {
+              tokens[idx].replaced = true;
+            }
+          }
         }
+      }
 
-        const extraSlots = Math.max(0, targetTotal - swappedCount);
-        if (extraSlots > 0) {
-          eligibleCandidates.sort((a, b) => {
-            const ca = tokens[a].candidate;
-            const cb = tokens[b].candidate;
-            if (ca.priority !== cb.priority) return ca.priority - cb.priority;
-            return a - b;
-          });
-
-          const chosen = eligibleCandidates.slice(0, extraSlots);
-          for (const idx of chosen) {
-            tokens[idx].replaced = true;
+      if (lockMap) {
+        for (const idx of wordIndices) {
+          const tok = tokens[idx];
+          if (tok.candidate) {
+            lockMap.set(tok.original.toLowerCase(), Boolean(tok.replaced));
           }
         }
       }

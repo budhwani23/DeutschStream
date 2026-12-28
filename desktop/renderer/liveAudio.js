@@ -3,8 +3,11 @@
 
   const DS = (global.DeutschStream = global.DeutschStream || {});
 
-  const SILENCE_RMS_THRESHOLD = 0.004;
-  const SILENCE_IDLE_GATE_MS = 1800; // Stop sending frames after 1.8s silence -> 0% idle CPU
+  // Only gate true digital silence (Silero VAD handles speech vs music/noise cleanly)
+  const DIGITAL_SILENCE_RMS = 0.00015;
+  const SILENCE_IDLE_GATE_MS = 3000;
+  const TARGET_SPEECH_RMS = 0.08;
+  const MAX_AGC_GAIN = 10.0;
 
   function computeRms(float32) {
     let sum = 0;
@@ -27,7 +30,8 @@
       this._source = null;
       this._processor = null;
       this._muteGain = null;
-      this._lastVoiceAt = 0;
+      this._lastSignalAt = 0;
+      this._agcGain = 1.0;
     }
 
     async start() {
@@ -39,8 +43,15 @@
 
       if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function") {
         try {
+          // Explicitly disable WebRTC echoCancellation / noiseSuppression / AGC so
+          // Chromium doesn't garble system loopback movie/YouTube audio!
           stream = await navigator.mediaDevices.getDisplayMedia({
-            audio: true,
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+              channelCount: 2,
+            },
             video: true,
           });
           stream.getVideoTracks().forEach((t) => {
@@ -73,18 +84,17 @@
 
       this._stream = stream;
       const AudioCtx = global.AudioContext || global.webkitAudioContext;
-      // Use the OS native sample rate (e.g. 48kHz on Windows WASAPI) and let
-      // Sherpa-ONNX resample in C++ so there is zero sample-rate mismatch or aliasing!
+      // Use native OS sample rate (e.g. 48kHz on Windows WASAPI) and resample in C++ via Sherpa-ONNX
       this._audioCtx = new AudioCtx({ latencyHint: "interactive" });
       const actualSampleRate = this._audioCtx.sampleRate || 48000;
-      const bufferSize = actualSampleRate >= 44100 ? 4096 : 1024; // ~85ms at 48kHz, ~64ms at 16kHz
+      const bufferSize = actualSampleRate >= 44100 ? 4096 : 1024;
 
       this._source = this._audioCtx.createMediaStreamSource(stream);
-      // Capture stereo (2 channels) and downmix cleanly to mono so panned movie dialogue is never lost
       this._processor = this._audioCtx.createScriptProcessor(bufferSize, 2, 1);
       this._muteGain = this._audioCtx.createGain();
       this._muteGain.gain.value = 0;
-      this._lastVoiceAt = Date.now();
+      this._lastSignalAt = Date.now();
+      this._agcGain = 1.0;
 
       this._processor.onaudioprocess = (event) => {
         if (!this.active) return;
@@ -95,19 +105,46 @@
 
         if (buf.numberOfChannels >= 2) {
           const ch1 = buf.getChannelData(1);
-          for (let i = 0; i < len; i++) {
-            mono[i] = (ch0[i] + ch1[i]) * 0.5;
+          // Check whether right channel carries audio (avoid -6dB loss on mono-in-ch0 streams)
+          let ch1Energy = 0;
+          for (let i = 0; i < len; i += 8) {
+            ch1Energy += ch1[i] * ch1[i];
+          }
+          if (ch1Energy > 1e-10) {
+            for (let i = 0; i < len; i++) {
+              mono[i] = (ch0[i] + ch1[i]) * 0.5;
+            }
+          } else {
+            mono.set(ch0);
           }
         } else {
           mono.set(ch0);
         }
 
+        const rms = computeRms(mono);
         const now = Date.now();
-        if (computeRms(mono) >= SILENCE_RMS_THRESHOLD) {
-          this._lastVoiceAt = now;
+        if (rms >= DIGITAL_SILENCE_RMS) {
+          this._lastSignalAt = now;
         }
 
-        if (now - this._lastVoiceAt > SILENCE_IDLE_GATE_MS) {
+        // Smooth Automatic Gain Control so quiet YouTube/movie volumes stay clear for VAD + Moonshine
+        if (rms > 0.001) {
+          const desired = Math.min(MAX_AGC_GAIN, Math.max(1.0, TARGET_SPEECH_RMS / rms));
+          // Fast attack if louder, gentle boost if quieter
+          const alpha = desired < this._agcGain ? 0.35 : 0.08;
+          this._agcGain = this._agcGain * (1 - alpha) + desired * alpha;
+        }
+
+        if (this._agcGain > 1.02) {
+          const g = this._agcGain;
+          for (let i = 0; i < len; i++) {
+            const scaled = mono[i] * g;
+            mono[i] = scaled > 0.98 ? 0.98 : scaled < -0.98 ? -0.98 : scaled;
+          }
+        }
+
+        // Stop sending frames after 3s of true digital silence (Silero VAD has already flushed!)
+        if (now - this._lastSignalAt > SILENCE_IDLE_GATE_MS) {
           return;
         }
 
