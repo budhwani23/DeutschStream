@@ -40,7 +40,7 @@ class SyncManager {
 
   start() {
     if (this._timer) return;
-    this._timer = setInterval(() => this._tick(), 250);
+    this._timer = setInterval(() => this._tick(), 120);
     this._tick();
   }
 

@@ -76,7 +76,10 @@ class WhisperEngine {
         "automatic-speech-recognition",
         this.modelId,
         {
-          dtype: "q8",
+          dtype: {
+            encoder_model: "q8",
+            decoder_model_merged: "q4",
+          },
           device: "cpu",
           progress_callback: (info) => {
             if (!info) return;
@@ -128,8 +131,11 @@ class WhisperEngine {
 
       const output = await transcriber(audio, {
         sampling_rate: 16000,
-        chunk_length_s: 30,
+        chunk_length_s: 10,
         return_timestamps: false,
+        num_beams: 1,
+        do_sample: false,
+        max_new_tokens: 48,
       });
 
       const rawText = output && typeof output.text === "string" ? output.text : "";

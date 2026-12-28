@@ -4,11 +4,13 @@
   const DS = (global.DeutschStream = global.DeutschStream || {});
 
   const TARGET_SAMPLE_RATE = 16000;
-  const SILENCE_RMS_THRESHOLD = 0.008;
-  const MIN_SPEECH_SAMPLES = TARGET_SAMPLE_RATE * 1.2; // 1.2s
-  const MAX_CHUNK_SAMPLES = TARGET_SAMPLE_RATE * 3.2;  // 3.2s
-  const PAUSE_FLUSH_MS = 420;                          // Flush on brief speech pause
-  const OVERLAP_SAMPLES = Math.floor(TARGET_SAMPLE_RATE * 0.25);
+  const CAPTURE_BUFFER_SIZE = 1024;                    // 64ms frames (down from 256ms)
+  const SILENCE_RMS_THRESHOLD = 0.0075;
+  const PARTIAL_INTERVAL_MS = 650;                     // Stream interim captions every ~650ms
+  const MIN_PARTIAL_SAMPLES = TARGET_SAMPLE_RATE * 0.6; // Start emitting after 0.6s of speech
+  const PAUSE_FINALIZE_MS = 280;                       // Finalize quickly on natural pause
+  const MAX_WINDOW_SAMPLES = TARGET_SAMPLE_RATE * 4.5; // Commit & roll window at 4.5s
+  const OVERLAP_SAMPLES = Math.floor(TARGET_SAMPLE_RATE * 0.2);
 
   function computeRms(float32) {
     let sum = 0;
@@ -31,6 +33,30 @@
     return out;
   }
 
+  function trimSilence(pcm) {
+    const frame = 320; // 20ms
+    let start = 0;
+    let end = pcm.length;
+
+    while (start + frame < end) {
+      if (computeRms(pcm.subarray(start, start + frame)) >= SILENCE_RMS_THRESHOLD * 0.7) {
+        break;
+      }
+      start += frame;
+    }
+    while (end - frame > start) {
+      if (computeRms(pcm.subarray(end - frame, end)) >= SILENCE_RMS_THRESHOLD * 0.7) {
+        break;
+      }
+      end -= frame;
+    }
+    // Keep tiny 60ms padding so word edges stay crisp
+    const pad = 960;
+    const s = Math.max(0, start - pad);
+    const e = Math.min(pcm.length, end + pad);
+    return pcm.subarray(s, e);
+  }
+
   class LiveAudioCapturer {
     constructor(options) {
       const opts = options || {};
@@ -48,23 +74,23 @@
       this._sampleCount = 0;
       this._hasSpeech = false;
       this._lastVoiceAt = 0;
+      this._lastEmitAt = 0;
+      this._inFlight = false;
     }
 
     async start() {
       if (this.active) return true;
 
-      this.onStatus("Starting system audio capture...");
+      this.onStatus("Starting low-latency system audio capture...");
       let stream = null;
       let captureKind = "system loopback";
 
-      // 1. Primary: Electron DisplayMedia loopback (WASAPI on Win, ScreenCaptureKit on macOS 13+, PipeWire/Pulse on Linux)
       if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function") {
         try {
           stream = await navigator.mediaDevices.getDisplayMedia({
             audio: true,
             video: true,
           });
-          // Stop video track immediately — we only need the loopback audio track!
           stream.getVideoTracks().forEach((t) => {
             try {
               t.stop();
@@ -78,7 +104,6 @@
         }
       }
 
-      // 2. Fallback: default audio input / virtual audio cable (e.g. BlackHole / Stereo Mix / Monitor)
       if (!stream && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
         captureKind = "audio input";
         stream = await navigator.mediaDevices.getUserMedia({
@@ -97,11 +122,13 @@
 
       this._stream = stream;
       const AudioCtx = global.AudioContext || global.webkitAudioContext;
-      this._audioCtx = new AudioCtx({ sampleRate: TARGET_SAMPLE_RATE });
+      this._audioCtx = new AudioCtx({
+        sampleRate: TARGET_SAMPLE_RATE,
+        latencyHint: "interactive",
+      });
       this._source = this._audioCtx.createMediaStreamSource(stream);
 
-      // 4096 samples @ 16kHz ~= 256ms per callback
-      this._processor = this._audioCtx.createScriptProcessor(4096, 1, 1);
+      this._processor = this._audioCtx.createScriptProcessor(CAPTURE_BUFFER_SIZE, 1, 1);
       this._muteGain = this._audioCtx.createGain();
       this._muteGain.gain.value = 0;
 
@@ -109,6 +136,22 @@
       this._sampleCount = 0;
       this._hasSpeech = false;
       this._lastVoiceAt = 0;
+      this._lastEmitAt = 0;
+      this._inFlight = false;
+
+      const emitChunk = (pcm, isFinal) => {
+        const trimmed = trimSilence(pcm);
+        if (trimmed.length < 3200) return; // <200ms
+        // Copy out of subarray so IPC structured clone transfers only trimmed bytes
+        const copyBuf = new Float32Array(trimmed.length);
+        copyBuf.set(trimmed);
+        this._inFlight = true;
+        Promise.resolve(this.onAudioChunk(copyBuf, { isFinal }))
+          .catch(() => {})
+          .finally(() => {
+            this._inFlight = false;
+          });
+      };
 
       this._processor.onaudioprocess = (event) => {
         if (!this.active) return;
@@ -124,30 +167,43 @@
           this._lastVoiceAt = now;
         }
 
-        if (this._hasSpeech) {
-          this._buffers.push(copy);
-          this._sampleCount += copy.length;
+        if (!this._hasSpeech) return;
 
-          const silentPause =
-            this._sampleCount >= MIN_SPEECH_SAMPLES &&
-            now - this._lastVoiceAt >= PAUSE_FLUSH_MS;
-          const hitMax = this._sampleCount >= MAX_CHUNK_SAMPLES;
+        this._buffers.push(copy);
+        this._sampleCount += copy.length;
 
-          if (silentPause || hitMax) {
-            const fullChunk = concatFloat32(this._buffers);
+        const silentPause =
+          this._sampleCount >= MIN_PARTIAL_SAMPLES &&
+          now - this._lastVoiceAt >= PAUSE_FINALIZE_MS;
+        const hitMax = this._sampleCount >= MAX_WINDOW_SAMPLES;
 
-            if (hitMax && fullChunk.length > OVERLAP_SAMPLES) {
-              const tail = fullChunk.slice(fullChunk.length - OVERLAP_SAMPLES);
-              this._buffers = [tail];
-              this._sampleCount = tail.length;
-            } else {
-              this._buffers = [];
-              this._sampleCount = 0;
-              this._hasSpeech = false;
-            }
+        if (silentPause || hitMax) {
+          const fullChunk = concatFloat32(this._buffers);
 
-            this.onAudioChunk(fullChunk);
+          if (hitMax && fullChunk.length > OVERLAP_SAMPLES) {
+            const tail = fullChunk.slice(fullChunk.length - OVERLAP_SAMPLES);
+            this._buffers = [tail];
+            this._sampleCount = tail.length;
+          } else {
+            this._buffers = [];
+            this._sampleCount = 0;
+            this._hasSpeech = false;
           }
+
+          this._lastEmitAt = now;
+          emitChunk(fullChunk, true);
+          return;
+        }
+
+        // Streaming partial update every ~650ms while speech is ongoing (only when not busy)
+        if (
+          !this._inFlight &&
+          this._sampleCount >= MIN_PARTIAL_SAMPLES &&
+          now - this._lastEmitAt >= PARTIAL_INTERVAL_MS
+        ) {
+          const partialChunk = concatFloat32(this._buffers);
+          this._lastEmitAt = now;
+          emitChunk(partialChunk, false);
         }
       };
 
@@ -156,7 +212,7 @@
       this._muteGain.connect(this._audioCtx.destination);
 
       this.active = true;
-      this.onStatus(`Listening (${captureKind})`);
+      this.onStatus(`Streaming (${captureKind})`);
       return true;
     }
 
@@ -165,6 +221,7 @@
       this._buffers = [];
       this._sampleCount = 0;
       this._hasSpeech = false;
+      this._inFlight = false;
 
       if (this._processor) {
         try {

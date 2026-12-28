@@ -1,6 +1,6 @@
 {
   "name": "deutschstream-desktop",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Cross-platform transparent click-through German immersion HUD for VLC, mpv/IINA, and any local media player",
   "main": "main.js",
   "scripts": {

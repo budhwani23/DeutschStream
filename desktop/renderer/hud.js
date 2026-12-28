@@ -396,16 +396,19 @@
       if (!isNewCue && !force) return;
       lastCueKey = cueKey;
 
+      // Skip vocab/summary recording on streaming partial updates until finalized
+      const shouldRecord = isNewCue && !cue.isPartial;
+
       const result = replacer.processCue(cue.text, {
         immersionPercent: settings.immersionPercent,
         vocab: vocabTracker.getVocab(),
         cue,
-        recordRecent: isNewCue,
+        recordRecent: shouldRecord,
       });
 
       overlay.renderTokens(result.tokens);
 
-      if (isNewCue && result.swapped.length > 0) {
+      if (shouldRecord && result.swapped.length > 0) {
         recordSessionWords(result.swapped);
         const trackable = result.swapped.filter((i) => i.pos !== "func");
         if (trackable.length > 0) {
@@ -491,8 +494,9 @@
             if (liveAudioActive) overlay.hideReplayBanner();
           }, 2500);
         },
-        onAudioChunk: async (pcmFloat32) => {
+        onAudioChunk: async (pcmFloat32, meta) => {
           if (!liveAudioActive) return;
+          const isFinal = Boolean(meta && meta.isFinal);
           const res = await desktop.transcribeAudio(pcmFloat32);
           if (!liveAudioActive) return;
           if (res && res.ok && res.text) {
@@ -501,6 +505,7 @@
               startTime: nowSec,
               endTime: nowSec + 5,
               text: res.text,
+              isPartial: !isFinal,
             };
             renderCurrentCue(true);
             if (liveCueClearTimer) clearTimeout(liveCueClearTimer);
@@ -509,7 +514,7 @@
                 liveAudioCue = null;
                 overlay.clearCue();
               }
-            }, 5500);
+            }, 4500);
           }
         },
       });
