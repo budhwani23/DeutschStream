@@ -3,9 +3,7 @@
 
   const DS = (global.DeutschStream = global.DeutschStream || {});
 
-  const TARGET_SAMPLE_RATE = 16000;
-  const CAPTURE_BUFFER_SIZE = 1024; // 64ms incremental streaming frames
-  const SILENCE_RMS_THRESHOLD = 0.005;
+  const SILENCE_RMS_THRESHOLD = 0.004;
   const SILENCE_IDLE_GATE_MS = 1800; // Stop sending frames after 1.8s silence -> 0% idle CPU
 
   function computeRms(float32) {
@@ -35,7 +33,7 @@
     async start() {
       if (this.active) return true;
 
-      this.onStatus("Starting low-latency system audio stream...");
+      this.onStatus("Starting native-rate system audio stream...");
       let stream = null;
       let captureKind = "system loopback";
 
@@ -62,7 +60,6 @@
         captureKind = "audio input";
         stream = await navigator.mediaDevices.getUserMedia({
           audio: {
-            channelCount: 1,
             echoCancellation: false,
             noiseSuppression: false,
             autoGainControl: false,
@@ -76,35 +73,45 @@
 
       this._stream = stream;
       const AudioCtx = global.AudioContext || global.webkitAudioContext;
-      this._audioCtx = new AudioCtx({
-        sampleRate: TARGET_SAMPLE_RATE,
-        latencyHint: "interactive",
-      });
-      this._source = this._audioCtx.createMediaStreamSource(stream);
+      // Use the OS native sample rate (e.g. 48kHz on Windows WASAPI) and let
+      // Sherpa-ONNX resample in C++ so there is zero sample-rate mismatch or aliasing!
+      this._audioCtx = new AudioCtx({ latencyHint: "interactive" });
+      const actualSampleRate = this._audioCtx.sampleRate || 48000;
+      const bufferSize = actualSampleRate >= 44100 ? 4096 : 1024; // ~85ms at 48kHz, ~64ms at 16kHz
 
-      this._processor = this._audioCtx.createScriptProcessor(CAPTURE_BUFFER_SIZE, 1, 1);
+      this._source = this._audioCtx.createMediaStreamSource(stream);
+      // Capture stereo (2 channels) and downmix cleanly to mono so panned movie dialogue is never lost
+      this._processor = this._audioCtx.createScriptProcessor(bufferSize, 2, 1);
       this._muteGain = this._audioCtx.createGain();
       this._muteGain.gain.value = 0;
       this._lastVoiceAt = Date.now();
 
       this._processor.onaudioprocess = (event) => {
         if (!this.active) return;
-        const input = event.inputBuffer.getChannelData(0);
-        const now = Date.now();
+        const buf = event.inputBuffer;
+        const len = buf.length;
+        const ch0 = buf.getChannelData(0);
+        const mono = new Float32Array(len);
 
-        if (computeRms(input) >= SILENCE_RMS_THRESHOLD) {
+        if (buf.numberOfChannels >= 2) {
+          const ch1 = buf.getChannelData(1);
+          for (let i = 0; i < len; i++) {
+            mono[i] = (ch0[i] + ch1[i]) * 0.5;
+          }
+        } else {
+          mono.set(ch0);
+        }
+
+        const now = Date.now();
+        if (computeRms(mono) >= SILENCE_RMS_THRESHOLD) {
           this._lastVoiceAt = now;
         }
 
-        // Keep sending trailing silence up to 1.8s so Kaldi endpoint detector fires cleanly,
-        // then gate frames during extended silence so idle CPU stays at 0%.
         if (now - this._lastVoiceAt > SILENCE_IDLE_GATE_MS) {
           return;
         }
 
-        const copy = new Float32Array(input.length);
-        copy.set(input);
-        this.onAudioFrame(copy);
+        this.onAudioFrame(mono, actualSampleRate);
       };
 
       this._source.connect(this._processor);
@@ -112,7 +119,7 @@
       this._muteGain.connect(this._audioCtx.destination);
 
       this.active = true;
-      this.onStatus(`Live (${captureKind})`);
+      this.onStatus(`Live (${captureKind} @ ${Math.round(actualSampleRate / 1000)}kHz)`);
       return true;
     }
 

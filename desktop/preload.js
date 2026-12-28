@@ -10,7 +10,8 @@ contextBridge.exposeInMainWorld("dsDesktop", {
   syncNow: () => ipcRenderer.invoke("ds:sync-now"),
   pickSubtitle: () => ipcRenderer.invoke("ds:pick-subtitle"),
   startAsr: () => ipcRenderer.invoke("ds:asr-start"),
-  sendAsrFrame: (pcmFloat32) => ipcRenderer.send("ds:asr-frame", pcmFloat32),
+  sendAsrFrame: (samples, sampleRate) =>
+    ipcRenderer.send("ds:asr-frame", { samples, sampleRate: sampleRate || 16000 }),
   stopAsr: () => ipcRenderer.send("ds:asr-stop"),
   setInteractive: (interactive) => ipcRenderer.send("ds:set-interactive", Boolean(interactive)),
   playerCommand: (action, value) => ipcRenderer.invoke("ds:player-command", { action, value }),

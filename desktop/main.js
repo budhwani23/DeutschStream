@@ -275,9 +275,12 @@ function setupIpc() {
     return res;
   });
 
-  ipcMain.on("ds:asr-frame", (_evt, pcmArray) => {
-    if (asrEngine) {
-      asrEngine.pushAudioFrame(pcmArray);
+  ipcMain.on("ds:asr-frame", (_evt, payload) => {
+    if (!asrEngine || !payload) return;
+    if (payload.samples) {
+      asrEngine.pushAudioFrame(payload.samples, payload.sampleRate);
+    } else {
+      asrEngine.pushAudioFrame(payload, 16000);
     }
   });
 

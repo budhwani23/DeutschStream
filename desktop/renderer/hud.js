@@ -478,7 +478,7 @@
         liveAudioBtn.textContent = "Loading ASR...";
         liveAudioBtn.classList.add("ds-live-active");
       }
-      overlay.showReplayBanner("Starting lightweight streaming speech model (one-time ~41 MB)...");
+      overlay.showReplayBanner("Starting HD streaming speech model (one-time ~69 MB)...");
 
       const initRes = await desktop.startAsr();
       if (!initRes || !initRes.ok) {
@@ -497,9 +497,9 @@
             if (liveAudioActive) overlay.hideReplayBanner();
           }, 2200);
         },
-        onAudioFrame: (pcmFloat32) => {
+        onAudioFrame: (pcmFloat32, sampleRate) => {
           if (!liveAudioActive) return;
-          desktop.sendAsrFrame(pcmFloat32);
+          desktop.sendAsrFrame(pcmFloat32, sampleRate);
         },
       });
 

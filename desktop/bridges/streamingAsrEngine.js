@@ -4,7 +4,7 @@ const path = require("path");
 const { Worker } = require("worker_threads");
 const localStore = require("../store/localStore");
 
-const MODEL_DIR = path.join(localStore.STORE_DIR, "models", "zipformer-en-20M");
+const MODEL_DIR = path.join(localStore.STORE_DIR, "models", "zipformer-en-2023-06-26");
 
 class StreamingAsrEngine {
   constructor(options) {
@@ -82,15 +82,19 @@ class StreamingAsrEngine {
     return this._initPromise;
   }
 
-  pushAudioFrame(pcmData) {
+  pushAudioFrame(pcmData, sampleRate) {
     if (!this._ready || !this._worker || !pcmData || pcmData.length === 0) return;
 
+    const rate = Number(sampleRate) > 0 ? Number(sampleRate) : 16000;
     const float32 =
       pcmData instanceof Float32Array ? pcmData : new Float32Array(pcmData);
     // Transfer underlying ArrayBuffer (zero-copy) so main process spends ~0ms
     const copy = new Float32Array(float32.length);
     copy.set(float32);
-    this._worker.postMessage({ type: "audio", samples: copy }, [copy.buffer]);
+    this._worker.postMessage(
+      { type: "audio", samples: copy, sampleRate: rate },
+      [copy.buffer]
+    );
   }
 
   reset() {

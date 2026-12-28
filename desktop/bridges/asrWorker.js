@@ -4,19 +4,25 @@ const { parentPort, workerData } = require("worker_threads");
 const fs = require("fs");
 const path = require("path");
 
+// Flagship streaming English model trained on 10,000+ hours of GigaSpeech (YouTube/podcasts/movies) + LibriSpeech
 const MODEL_BASE_URL =
-  "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/resolve/main";
+  "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/main";
 
 const MODEL_FILES = [
-  { name: "encoder-epoch-99-avg-1.int8.onnx", expectedMb: 40.9 },
-  { name: "decoder-epoch-99-avg-1.int8.onnx", expectedMb: 0.5 },
-  { name: "joiner-epoch-99-avg-1.int8.onnx", expectedMb: 0.3 },
+  { name: "encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx", expectedMb: 67.8 },
+  { name: "decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx", expectedMb: 1.3 },
+  { name: "joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx", expectedMb: 0.3 },
   { name: "tokens.txt", expectedMb: 0.01 },
 ];
 
 const MODEL_DIR =
   (workerData && workerData.modelDir) ||
-  path.join(process.env.HOME || process.env.USERPROFILE || ".", ".deutschstream", "models", "zipformer-en-20M");
+  path.join(
+    process.env.HOME || process.env.USERPROFILE || ".",
+    ".deutschstream",
+    "models",
+    "zipformer-en-2023-06-26"
+  );
 
 let recognizer = null;
 let stream = null;
@@ -28,13 +34,11 @@ function formatAsrText(raw) {
     .trim();
   if (!clean) return "";
 
-  // Zipformer-en outputs UPPERCASE tokens; normalize to readable sentence case
   const lower = clean.toLowerCase();
-  const formatted = lower
+  return lower
     .replace(/(^|[.!?]\s+)([a-z])/g, (_, pre, ch) => pre + ch.toUpperCase())
     .replace(/\bi\b/g, "I")
     .replace(/\bi'([a-z]+)/g, "I'$1");
-  return formatted;
 }
 
 async function downloadFile(url, destPath, onPct) {
@@ -90,7 +94,7 @@ async function ensureModelDownloaded() {
       status: "downloading",
       file: file.name,
       progress: 0,
-      message: `Downloading streaming speech model (${i + 1}/${MODEL_FILES.length}): ${file.name}...`,
+      message: `Downloading HD speech model (${i + 1}/${MODEL_FILES.length}): ${file.name}...`,
     });
 
     let lastReported = -1;
@@ -102,7 +106,7 @@ async function ensureModelDownloaded() {
           status: "downloading",
           file: file.name,
           progress: pct,
-          message: `Downloading streaming speech model (${pct}%)...`,
+          message: `Downloading HD speech model (${pct}%)...`,
         });
       }
     });
@@ -130,7 +134,7 @@ async function initRecognizer() {
     type: "progress",
     status: "loading",
     progress: 95,
-    message: "Loading streaming Zipformer engine...",
+    message: "Loading HD streaming Zipformer engine...",
   });
 
   recognizer = new sherpa.OnlineRecognizer({
@@ -140,20 +144,21 @@ async function initRecognizer() {
     },
     modelConfig: {
       transducer: {
-        encoder: path.join(MODEL_DIR, "encoder-epoch-99-avg-1.int8.onnx"),
-        decoder: path.join(MODEL_DIR, "decoder-epoch-99-avg-1.int8.onnx"),
-        joiner: path.join(MODEL_DIR, "joiner-epoch-99-avg-1.int8.onnx"),
+        encoder: path.join(MODEL_DIR, "encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx"),
+        decoder: path.join(MODEL_DIR, "decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx"),
+        joiner: path.join(MODEL_DIR, "joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx"),
       },
       tokens: path.join(MODEL_DIR, "tokens.txt"),
-      // Single thread avoids ONNX Runtime multi-thread spin-wait CPU overhead on 64ms frames
+      // Single thread avoids ONNX Runtime multi-thread spin-wait CPU overhead
       numThreads: 1,
       provider: "cpu",
       debug: 0,
     },
-    decodingMethod: "greedy_search",
+    decodingMethod: "modified_beam_search",
+    maxActivePaths: 4,
     enableEndpoint: 1,
     rule1MinTrailingSilence: 1.6,
-    rule2MinTrailingSilence: 0.45,
+    rule2MinTrailingSilence: 0.5,
     rule3MinUtteranceLength: 14,
   });
 
@@ -164,16 +169,18 @@ async function initRecognizer() {
     type: "progress",
     status: "ready",
     progress: 100,
-    message: "Streaming Live Audio ready (~200ms latency)",
+    message: "HD Streaming Live Audio ready",
   });
   parentPort.postMessage({ type: "ready" });
 }
 
-function handleAudioFrame(samples) {
+function handleAudioFrame(samples, sampleRate) {
   if (!recognizer || !stream || !samples || samples.length === 0) return;
 
+  const rate = Number(sampleRate) > 0 ? Number(sampleRate) : 16000;
   const float32 = samples instanceof Float32Array ? samples : new Float32Array(samples);
-  stream.acceptWaveform({ sampleRate: 16000, samples: float32 });
+  // Sherpa-ONNX natively resamples from the OS sample rate (e.g. 48kHz WASAPI) in C++
+  stream.acceptWaveform({ sampleRate: rate, samples: float32 });
 
   while (recognizer.isReady(stream)) {
     recognizer.decode(stream);
@@ -183,9 +190,8 @@ function handleAudioFrame(samples) {
   const formatted = formatAsrText(res && res.text ? res.text : "");
   const isEndpoint = recognizer.isEndpoint(stream);
 
-  // Keep subtitle lines concise: commit cleanly on neural endpoint or after ~20 words
   const wordCount = formatted ? formatted.split(/\s+/).length : 0;
-  const shouldCommit = isEndpoint || wordCount >= 20;
+  const shouldCommit = isEndpoint || wordCount >= 18;
 
   if (formatted && formatted !== lastText) {
     lastText = formatted;
@@ -214,7 +220,7 @@ parentPort.on("message", async (msg) => {
     if (msg.type === "init") {
       await initRecognizer();
     } else if (msg.type === "audio") {
-      handleAudioFrame(msg.samples);
+      handleAudioFrame(msg.samples, msg.sampleRate);
     } else if (msg.type === "reset") {
       if (recognizer && stream) {
         recognizer.reset(stream);
