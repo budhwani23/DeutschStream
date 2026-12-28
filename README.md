@@ -12,14 +12,22 @@ A zero-build Manifest V3 Chrome extension that transforms any online video playe
   - **Wrong:** Rewinds to the start of the cue, replays at `0.7x` speed, restores `1.0x`, demotes mastery, and saves the scene timestamp for next-day review.
 - **Daily SM-2 Lesson Dashboard:** Dedicated `lesson/lesson.html` page with fill-in-the-blank scene reviews (Multiple Choice & Type Answer), "Rewatch Scene" timestamp links, daily Chrome alarms, notifications, and action badge counts.
 
-## Install (Load Unpacked)
+## Repository Structure
+
+```text
+DeutschStream/
+├── extension/   # Zero-build Manifest V3 Chrome Extension (load this folder in chrome://extensions)
+└── desktop/     # Cross-platform Electron click-through HUD for VLC, mpv/IINA, and any local player
+```
+
+## Install Chrome Extension (Load Unpacked)
 
 1. Clone this repository:
    ```bash
    git clone https://github.com/budhwani23/DeutschStream.git
    ```
 2. Open `chrome://extensions` in Google Chrome and enable **Developer mode**.
-3. Click **Load unpacked** and select the `DeutschStream` folder.
+3. Click **Load unpacked** and select the **`DeutschStream/extension`** folder.
 4. Open any video with English captions (YouTube, Netflix, Coursera, Vimeo, or HTML5 `<video>`) and adjust your immersion level from the extension popup.
 
 ## Desktop HUD for Local Media Players (VLC, mpv/IINA, Any Player)
@@ -30,7 +38,7 @@ See **[desktop/README.md](desktop/README.md)** for setup instructions (`cd deskt
 
 ## Quick Dev Testing
 
-To trigger in-video quizzes every 15 seconds during testing instead of waiting 5 minutes, edit `DEBUG_QUIZ_SECONDS` in `engine/quizTimer.js`:
+To trigger in-video quizzes every 15 seconds during testing instead of waiting 5 minutes, edit `DEBUG_QUIZ_SECONDS` in `extension/engine/quizTimer.js`:
 
 ```js
 const DEBUG_QUIZ_SECONDS = 15;

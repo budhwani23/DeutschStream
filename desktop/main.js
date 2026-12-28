@@ -17,7 +17,7 @@ const {
 const localStore = require("./store/localStore");
 const { SyncManager } = require("./bridges/syncManager");
 
-const REPO_ROOT = path.resolve(__dirname, "..");
+const EXT_ROOT = path.resolve(__dirname, "..", "extension");
 
 let mainWindow = null;
 let tray = null;
@@ -26,7 +26,7 @@ let isInteractive = false;
 
 function loadSharedJson(relPath) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, relPath), "utf8"));
+    return JSON.parse(fs.readFileSync(path.join(EXT_ROOT, relPath), "utf8"));
   } catch (err) {
     console.error(`[DeutschStream Desktop] Failed to load ${relPath}:`, err);
     return {};
@@ -86,7 +86,7 @@ function createHudWindow() {
 
 function createTray() {
   try {
-    const iconPath = path.join(REPO_ROOT, "icons", "icon48.png");
+    const iconPath = path.join(EXT_ROOT, "icons", "icon48.png");
     const icon = nativeImage.createFromPath(iconPath);
     tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
     tray.setToolTip("DeutschStream Desktop HUD");
