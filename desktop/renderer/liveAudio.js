@@ -3,12 +3,12 @@
 
   const DS = (global.DeutschStream = global.DeutschStream || {});
 
-  // Only gate true digital silence (3.5s) and avoid boosting background hum
-  const DIGITAL_SILENCE_RMS = 0.00015;
-  const SILENCE_IDLE_GATE_MS = 3500;
-  const AGC_MIN_SPEECH_RMS = 0.006;
-  const TARGET_SPEECH_RMS = 0.075;
-  const MAX_AGC_GAIN = 4.0;
+  // Sensitive thresholds so low headphone/YouTube volumes (15-30% Windows volume) are always captured
+  const DIGITAL_SILENCE_RMS = 0.00005;
+  const SILENCE_IDLE_GATE_MS = 4000;
+  const AGC_MIN_SPEECH_RMS = 0.0008;
+  const TARGET_SPEECH_RMS = 0.08;
+  const MAX_AGC_GAIN = 8.0;
 
   function computeRms(float32) {
     let sum = 0;
@@ -24,6 +24,7 @@
       const opts = options || {};
       this.onAudioFrame = opts.onAudioFrame || function () {};
       this.onStatus = opts.onStatus || function () {};
+      this.onLevel = opts.onLevel || function () {};
 
       this.active = false;
       this._stream = null;
@@ -32,44 +33,68 @@
       this._processor = null;
       this._muteGain = null;
       this._lastSignalAt = 0;
+      this._lastLevelAt = 0;
+      this._peakRmsSinceLevel = 0;
       this._agcGain = 1.0;
+      this._captureKind = "system loopback";
+      this._sampleRate = 48000;
+    }
+
+    async _acquireDisplayStream() {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== "function") {
+        return null;
+      }
+
+      // 1. Preferred: system loopback with WebRTC voice filters disabled + tiny 1fps dummy video
+      //    (Do NOT stop the video track on Chromium/Electron 39+, as stopping video can mute loopback!)
+      const attempts = [
+        {
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+          },
+          video: { width: { max: 32 }, height: { max: 32 }, frameRate: { max: 1 } },
+        },
+        {
+          audio: true,
+          video: true,
+        },
+      ];
+
+      for (const constraints of attempts) {
+        try {
+          const s = await navigator.mediaDevices.getDisplayMedia(constraints);
+          if (s && s.getAudioTracks().length > 0) {
+            // Mute/disable video tracks instead of calling .stop() so Windows WASAPI loopback stays alive
+            s.getVideoTracks().forEach((t) => {
+              try {
+                t.enabled = false;
+              } catch (_) {}
+            });
+            return s;
+          }
+          if (s) {
+            s.getTracks().forEach((t) => {
+              try {
+                t.stop();
+              } catch (_) {}
+            });
+          }
+        } catch (_) {}
+      }
+      return null;
     }
 
     async start() {
       if (this.active) return true;
 
       this.onStatus("Starting native-rate system audio stream...");
-      let stream = null;
+      let stream = await this._acquireDisplayStream();
       let captureKind = "system loopback";
 
-      if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function") {
-        try {
-          // Explicitly disable WebRTC echoCancellation / noiseSuppression / AGC so
-          // Chromium doesn't garble system loopback movie/YouTube audio!
-          stream = await navigator.mediaDevices.getDisplayMedia({
-            audio: {
-              echoCancellation: false,
-              noiseSuppression: false,
-              autoGainControl: false,
-              channelCount: 2,
-            },
-            video: true,
-          });
-          stream.getVideoTracks().forEach((t) => {
-            try {
-              t.stop();
-            } catch (_) {}
-          });
-          if (stream.getAudioTracks().length === 0) {
-            stream = null;
-          }
-        } catch (_) {
-          stream = null;
-        }
-      }
-
       if (!stream && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
-        captureKind = "audio input";
+        captureKind = "mic";
         stream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: false,
@@ -84,10 +109,23 @@
       }
 
       this._stream = stream;
+      this._captureKind = captureKind;
+
       const AudioCtx = global.AudioContext || global.webkitAudioContext;
-      // Use native OS sample rate (e.g. 48kHz on Windows WASAPI) and resample in C++ via Sherpa-ONNX
       this._audioCtx = new AudioCtx({ latencyHint: "interactive" });
+      if (this._audioCtx.state === "suspended") {
+        try {
+          await this._audioCtx.resume();
+        } catch (_) {}
+      }
+      this._audioCtx.onstatechange = () => {
+        if (this.active && this._audioCtx && this._audioCtx.state === "suspended") {
+          this._audioCtx.resume().catch(() => {});
+        }
+      };
+
       const actualSampleRate = this._audioCtx.sampleRate || 48000;
+      this._sampleRate = actualSampleRate;
       const bufferSize = actualSampleRate >= 44100 ? 4096 : 1024;
 
       this._source = this._audioCtx.createMediaStreamSource(stream);
@@ -95,6 +133,8 @@
       this._muteGain = this._audioCtx.createGain();
       this._muteGain.gain.value = 0;
       this._lastSignalAt = Date.now();
+      this._lastLevelAt = Date.now();
+      this._peakRmsSinceLevel = 0;
       this._agcGain = 1.0;
 
       this._processor.onaudioprocess = (event) => {
@@ -106,7 +146,6 @@
 
         if (buf.numberOfChannels >= 2) {
           const ch1 = buf.getChannelData(1);
-          // Check whether right channel carries audio (avoid -6dB loss on mono-in-ch0 streams)
           let ch1Energy = 0;
           for (let i = 0; i < len; i += 8) {
             ch1Energy += ch1[i] * ch1[i];
@@ -122,18 +161,33 @@
           mono.set(ch0);
         }
 
-        const rms = computeRms(mono);
+        const rawRms = computeRms(mono);
         const now = Date.now();
-        if (rms >= DIGITAL_SILENCE_RMS) {
+        if (rawRms >= DIGITAL_SILENCE_RMS) {
           this._lastSignalAt = now;
         }
+        if (rawRms > this._peakRmsSinceLevel) {
+          this._peakRmsSinceLevel = rawRms;
+        }
 
-        // Gentle Automatic Gain Control only for real audible speech (never pumps quiet room hum!)
-        if (rms >= AGC_MIN_SPEECH_RMS) {
-          const desired = Math.min(MAX_AGC_GAIN, Math.max(1.0, TARGET_SPEECH_RMS / rms));
-          const alpha = desired < this._agcGain ? 0.35 : 0.06;
+        // Report live signal status to HUD pill every 1.2s
+        if (now - this._lastLevelAt >= 1200) {
+          this.onLevel({
+            rms: this._peakRmsSinceLevel,
+            hasAudio: this._peakRmsSinceLevel >= DIGITAL_SILENCE_RMS * 2,
+            captureKind: this._captureKind,
+            sampleRate: this._sampleRate,
+          });
+          this._peakRmsSinceLevel = 0;
+          this._lastLevelAt = now;
+        }
+
+        // Normalize quiet headphone/YouTube volumes smoothly up to optimal speech RMS
+        if (rawRms >= AGC_MIN_SPEECH_RMS) {
+          const desired = Math.min(MAX_AGC_GAIN, Math.max(1.0, TARGET_SPEECH_RMS / rawRms));
+          const alpha = desired < this._agcGain ? 0.35 : 0.08;
           this._agcGain = this._agcGain * (1 - alpha) + desired * alpha;
-        } else if (rms < DIGITAL_SILENCE_RMS) {
+        } else if (rawRms < DIGITAL_SILENCE_RMS) {
           this._agcGain = this._agcGain * 0.92 + 1.0 * 0.08;
         }
 
@@ -145,7 +199,6 @@
           }
         }
 
-        // Stop sending frames after 3s of true digital silence (Silero VAD has already flushed!)
         if (now - this._lastSignalAt > SILENCE_IDLE_GATE_MS) {
           return;
         }

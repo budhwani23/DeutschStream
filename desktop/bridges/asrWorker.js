@@ -44,7 +44,7 @@ const PREVIEW_MIN_SAMPLES = Math.round(TARGET_RATE * 0.85); // show live text qu
 const PREVIEW_STEP_SAMPLES = Math.round(TARGET_RATE * 0.95); // update every ~0.95s while speaking
 const MAX_UTTERANCE_SAMPLES = Math.round(TARGET_RATE * 4.2); // force clean finalize at 4.2s nonstop speech
 const PAUSE_FINALIZE_SAMPLES = Math.round(TARGET_RATE * 0.42); // 420ms low-energy pause finalizes phrase
-const ACTIVE_RMS_THRESHOLD = 0.004; // catches dialogue even when background music fools VAD
+const ACTIVE_RMS_THRESHOLD = 0.0015; // catches soft dialogue even when background music fools VAD
 const PRE_ROLL_WINDOWS = 6; // ~192ms pre-roll so first syllable is never clipped
 
 let sherpa = null;
@@ -262,8 +262,8 @@ async function initRecognizer() {
         cachedDecoder: path.join(MODEL_DIR, "cached_decode.int8.onnx"),
       },
       tokens: path.join(MODEL_DIR, "tokens.txt"),
-      // Single thread keeps CPU low while running ~4-10x faster than real time
-      numThreads: 1,
+      // 2 threads cuts per-decode latency ~30% on laptops while staying light on CPU
+      numThreads: 2,
       provider: "cpu",
       debug: 0,
     },
@@ -313,8 +313,16 @@ function flushActiveUtterance(keepTailOverlap) {
   return emitted;
 }
 
-function handleAudioFrame(samples, sampleRate) {
+function handleAudioFrame(samples, sampleRate, sentAt) {
   if (!recognizer || !vad || !samples || samples.length === 0) return;
+
+  const lagMs = sentAt ? Date.now() - sentAt : 0;
+  // If worker ever falls >3.5s behind on a busy laptop, drop stale queued frames & jump back to live
+  if (lagMs > 3500) {
+    resetAll();
+    return;
+  }
+  const skipPreviewForCatchup = lagMs > 850;
 
   const chunk16 = resampleTo16k(samples, sampleRate);
   if (!chunk16 || chunk16.length === 0) return;
@@ -410,9 +418,10 @@ function handleAudioFrame(samples, sampleRate) {
 
   pending16k = merged.slice(pos);
 
-  // 4. Emit responsive live previews every ~0.95s while an utterance is building
+  // 4. Emit responsive live previews every ~0.95s while an utterance is building (skip if catching up)
   if (
     !emittedFinal &&
+    !skipPreviewForCatchup &&
     activeSamplesCount >= PREVIEW_MIN_SAMPLES &&
     samplesSincePreview >= PREVIEW_STEP_SAMPLES
   ) {
@@ -437,7 +446,7 @@ parentPort.on("message", async (msg) => {
     if (msg.type === "init") {
       await initRecognizer();
     } else if (msg.type === "audio") {
-      handleAudioFrame(msg.samples, msg.sampleRate);
+      handleAudioFrame(msg.samples, msg.sampleRate, msg.sentAt);
     } else if (msg.type === "flush") {
       if (vad) {
         try {

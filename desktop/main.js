@@ -351,16 +351,26 @@ function setupExternalVocabWatcher() {
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
 
-  // Enable cross-platform system loopback audio capture for Live Audio Whisper mode
+  // Enable cross-platform system loopback audio capture for Live Audio mode
   try {
-    session.defaultSession.setDisplayMediaRequestHandler(async (_request, callback) => {
-      try {
-        const sources = await desktopCapturer.getSources({ types: ["screen"] });
-        callback({ video: sources[0], audio: "loopback" });
-      } catch (_) {
-        callback({});
-      }
-    });
+    session.defaultSession.setDisplayMediaRequestHandler(
+      async (_request, callback) => {
+        try {
+          const sources = await desktopCapturer.getSources({ types: ["screen"] });
+          if (sources && sources.length > 0) {
+            console.log("[DeutschStream Desktop] System loopback audio capture granted.");
+            callback({ video: sources[0], audio: "loopback" });
+          } else {
+            console.warn("[DeutschStream Desktop] No screen sources found for loopback audio.");
+            callback({});
+          }
+        } catch (err) {
+          console.warn("[DeutschStream Desktop] Loopback capture error:", err && err.message);
+          callback({});
+        }
+      },
+      { useSystemPicker: false }
+    );
   } catch (err) {
     console.warn("[DeutschStream Desktop] DisplayMedia loopback setup warning:", err.message);
   }
@@ -373,11 +383,15 @@ app.whenReady().then(async () => {
       }
     },
     onTranscript: (payload) => {
+      if (payload && payload.isFinal && payload.text) {
+        console.log(`[DeutschStream ASR] ${payload.text}`);
+      }
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send("ds:asr-transcript", payload);
       }
     },
     onError: (message) => {
+      console.error("[DeutschStream ASR] Error:", message);
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send("ds:asr-progress", {
           status: "error",

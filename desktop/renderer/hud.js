@@ -501,7 +501,13 @@
           overlay.showReplayBanner(`Live Audio: ${msg}`);
           setTimeout(() => {
             if (liveAudioActive) overlay.hideReplayBanner();
-          }, 2200);
+          }, 2600);
+        },
+        onLevel: (info) => {
+          if (!liveAudioActive || !info) return;
+          const prefix = info.captureKind === "mic" ? "MIC" : "LIVE";
+          syncPill.textContent = info.hasAudio ? `${prefix} • 🔊` : `${prefix} • silent`;
+          syncPill.className = info.hasAudio ? "ds-sync-pill connected" : "ds-sync-pill manual";
         },
         onAudioFrame: (pcmFloat32, sampleRate) => {
           if (!liveAudioActive) return;

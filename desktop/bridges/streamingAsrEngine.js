@@ -10,8 +10,11 @@ function toFloat32Array(data) {
   if (!data) return null;
   if (data instanceof Float32Array) return data;
   if (ArrayBuffer.isView(data)) {
-    // Properly reinterpret raw byte views (Buffer / Uint8Array) instead of converting bytes to floats
-    return new Float32Array(data.buffer, data.byteOffset, Math.floor(data.byteLength / 4));
+    // Copy to an aligned buffer first so odd byteOffsets never throw RangeError
+    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    const aligned = new ArrayBuffer(Math.floor(bytes.byteLength / 4) * 4);
+    new Uint8Array(aligned).set(bytes.subarray(0, aligned.byteLength));
+    return new Float32Array(aligned);
   }
   if (data instanceof ArrayBuffer) {
     return new Float32Array(data);
@@ -113,7 +116,7 @@ class StreamingAsrEngine {
     const copy = new Float32Array(float32.length);
     copy.set(float32);
     this._worker.postMessage(
-      { type: "audio", samples: copy, sampleRate: rate },
+      { type: "audio", samples: copy, sampleRate: rate, sentAt: Date.now() },
       [copy.buffer]
     );
   }
