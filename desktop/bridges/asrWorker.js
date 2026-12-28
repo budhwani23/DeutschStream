@@ -157,9 +157,9 @@ async function initRecognizer() {
     decodingMethod: "modified_beam_search",
     maxActivePaths: 4,
     enableEndpoint: 1,
-    rule1MinTrailingSilence: 1.6,
-    rule2MinTrailingSilence: 0.5,
-    rule3MinUtteranceLength: 14,
+    rule1MinTrailingSilence: 1.8,
+    rule2MinTrailingSilence: 0.65,
+    rule3MinUtteranceLength: 20,
   });
 
   stream = recognizer.createStream();
@@ -187,20 +187,29 @@ function handleAudioFrame(samples, sampleRate) {
   }
 
   const res = recognizer.getResult(stream);
-  const formatted = formatAsrText(res && res.text ? res.text : "");
+  const fullFormatted = formatAsrText(res && res.text ? res.text : "");
   const isEndpoint = recognizer.isEndpoint(stream);
 
-  const wordCount = formatted ? formatted.split(/\s+/).length : 0;
-  const shouldCommit = isEndpoint || wordCount >= 18;
+  // Never reset the acoustic stream mid-word on an arbitrary word count!
+  // Instead, paginate long continuous speech (>14 words without a pause) for display
+  // while keeping full acoustic & language-model context intact until a real pause (isEndpoint).
+  let displayText = fullFormatted;
+  if (fullFormatted) {
+    const words = fullFormatted.split(" ");
+    if (words.length > 14) {
+      const pageStart = Math.floor((words.length - 1) / 14) * 14;
+      displayText = words.slice(pageStart).join(" ");
+    }
+  }
 
-  if (formatted && formatted !== lastText) {
-    lastText = formatted;
+  if (displayText && displayText !== lastText) {
+    lastText = displayText;
     parentPort.postMessage({
       type: "transcript",
-      text: formatted,
-      isFinal: shouldCommit,
+      text: displayText,
+      isFinal: isEndpoint,
     });
-  } else if (shouldCommit && lastText) {
+  } else if (isEndpoint && lastText) {
     parentPort.postMessage({
       type: "transcript",
       text: lastText,
@@ -208,7 +217,7 @@ function handleAudioFrame(samples, sampleRate) {
     });
   }
 
-  if (shouldCommit) {
+  if (isEndpoint) {
     recognizer.reset(stream);
     lastText = "";
   }

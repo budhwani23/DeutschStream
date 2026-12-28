@@ -42,8 +42,8 @@ Launch `mpv` with its JSON IPC socket enabled:
 Works with **PotPlayer, QuickTime, Windows Media Player, VLC, Netflix desktop app, Kodi, Plex, Zoom, Discord, or videos with no subtitles at all**:
 1. Run `npm install` in `desktop/` (installs lightweight `sherpa-onnx-node` prebuilt binaries — no compiler needed).
 2. Click **`🎙 Live Audio`** in the top HUD bar.
-3. On first click, DeutschStream downloads the compact streaming **Zipformer-20M int8** English model (~41 MB, cached in `~/.deutschstream/models/zipformer-en-20M/`).
-4. Runs inside an isolated background worker thread capped at 2 CPU threads (<10% CPU, never freezes your PC!), streaming 64ms audio chunks word-by-word directly into DeutschStream's German immersion overlay!
+3. On first click, DeutschStream downloads the streaming **Zipformer HD int8** English model trained on 10,000+ hours of GigaSpeech + LibriSpeech (~69 MB, cached in `~/.deutschstream/models/zipformer-en-2023-06-26/`).
+4. Runs inside an isolated background worker thread capped at 1 CPU thread (<6% CPU, never freezes your PC!), using native OS sample-rate C++ resampling, stereo-to-mono downmix, and `modified_beam_search` decoding to stream subtitles word-by-word into DeutschStream's German immersion overlay!
 
 ### Option D — Universal Manual Sync (`.srt` / `.vtt` / `.mkv` File Picker)
 1. Switch mode to **Manual** in the HUD bar.
