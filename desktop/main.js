@@ -26,6 +26,18 @@ const { OnlineSubtitleFetcher } = require("./bridges/onlineSubtitleFetcher");
 
 const EXT_ROOT = path.resolve(__dirname, "..", "extension");
 
+// Prepend sherpa-onnx-win-x64 to PATH on Windows so bundled CUDA 12 / cuDNN 9 DLLs
+// are always discoverable by onnxruntime_providers_cuda.dll without System PATH edits
+if (process.platform === "win32") {
+  try {
+    const winPkgDir = path.dirname(require.resolve("sherpa-onnx-win-x64/package.json"));
+    const curPath = process.env.PATH || process.env.Path || "";
+    if (!curPath.toLowerCase().includes(winPkgDir.toLowerCase())) {
+      process.env.PATH = `${winPkgDir};${curPath}`;
+    }
+  } catch (_) {}
+}
+
 let mainWindow = null;
 let tray = null;
 let syncManager = null;

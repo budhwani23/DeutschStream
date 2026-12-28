@@ -10,8 +10,8 @@ npm install
 npm start
 ```
 
-### Enable NVIDIA RTX GPU Acceleration on Windows (Optional — Recommended for RTX 4050/30xx/40xx)
-By default, `sherpa-onnx-node` ships CPU-only Windows DLLs. Run this once inside `desktop/` to install the official CUDA 12.x GPU DLLs (requires NVIDIA driver + CUDA 12 / cuDNN 9 runtime on PATH):
+### Enable NVIDIA RTX GPU Acceleration on Windows (Zero-Installer — Recommended for RTX 4050/30xx/40xx)
+By default, `sherpa-onnx-node` ships CPU-only Windows DLLs. Run this once inside `desktop/` to automatically install the exact ABI-matched `sherpa-onnx` CUDA 12.x DLLs **plus** the official NVIDIA CUDA 12 + cuDNN 9 runtime DLLs directly from NVIDIA's PyPI wheels (no 3 GB CUDA Toolkit installer or Windows PATH edits needed):
 
 ```bash
 npm run setup-gpu

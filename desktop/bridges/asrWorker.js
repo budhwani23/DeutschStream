@@ -535,6 +535,17 @@ function createZipformerRecognizer(config) {
   return new sherpa.OnlineRecognizer(recConfig);
 }
 
+function prependWindowsGpuDllPath() {
+  if (process.platform !== "win32") return;
+  try {
+    const winPkgDir = path.dirname(require.resolve("sherpa-onnx-win-x64/package.json"));
+    const curPath = process.env.PATH || process.env.Path || "";
+    if (!curPath.toLowerCase().includes(winPkgDir.toLowerCase())) {
+      process.env.PATH = `${winPkgDir};${curPath}`;
+    }
+  } catch (_) {}
+}
+
 function tryRestoreWindowsCpuBackup() {
   if (process.platform !== "win32") return false;
   try {
@@ -559,6 +570,9 @@ async function initEngine(incomingConfig) {
 
   // Reset fallback note before load
   gpuFallbackNote = "";
+
+  // Ensure bundled CUDA 12 / cuDNN 9 DLLs inside sherpa-onnx-win-x64 are discoverable on Windows
+  prependWindowsGpuDllPath();
 
   try {
     sherpa = require("sherpa-onnx-node");
