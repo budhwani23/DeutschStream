@@ -59,7 +59,8 @@ function resolveAsrPreset(settings, override) {
     return {
       backend: "deepgram",
       deepgramApiKey: merged.deepgramApiKey || "",
-      deepgramModel: merged.deepgramModel || "nova-3",
+      deepgramModel: merged.deepgramModel || "nova-2",
+      deepgramRegion: merged.deepgramRegion || "auto",
       hotwords: merged.asrHotwords || "",
     };
   }

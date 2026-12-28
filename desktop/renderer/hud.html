@@ -136,11 +136,18 @@
       </label>
 
       <label>
-        <span>Deepgram Streaming Model</span>
-        <select id="quickDgModelInput" class="ds-hud-select">
-          <option value="nova-3">nova-3 (Best Accuracy — Recommended)</option>
-          <option value="nova-2">nova-2 (Fast Legacy)</option>
-        </select>
+        <span>Deepgram Model &amp; Server Region</span>
+        <div class="ds-config-row">
+          <select id="quickDgModelInput" class="ds-hud-select" style="flex: 1">
+            <option value="nova-2">nova-2 (Fastest Live Latency — Recommended)</option>
+            <option value="nova-3">nova-3 (Highest Accuracy, Slightly More Buffer)</option>
+          </select>
+          <select id="quickDgRegionInput" class="ds-hud-select" style="width: 96px">
+            <option value="auto">Auto</option>
+            <option value="eu">EU</option>
+            <option value="us">US</option>
+          </select>
+        </div>
       </label>
 
       <label>

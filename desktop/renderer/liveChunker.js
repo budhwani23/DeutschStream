@@ -134,17 +134,22 @@
       }
 
       // Guard if ASR revision slightly shortened the text below current offset
+      // (e.g. Deepgram emits is_final for the first clause while interim already passed page boundary)
       let slice = words.slice(this._utteranceOffset);
       if (slice.length === 0) {
-        // Already displayed all words of this utterance; avoid re-showing old words!
         if (isFinal) {
+          // Record the finalized tail so the next clause's leading words never duplicate,
+          // and reset cleanly without blanking or freezing the current view!
           this._lastCommittedTail = words.map(normalizeToken).filter(Boolean).slice(-6);
           this._lastCommittedAt = now;
           this._utteranceActive = false;
           this._utteranceOffset = 0;
           this._lastUtteranceWords = [];
+          return { text: this._lastDisplayedText, isNewChunk: false, isNewUtterance, skip: true };
         }
-        return { text: this._lastDisplayedText, isNewChunk: false, isNewUtterance, skip: true };
+        // Interim slightly contracted (e.g. "any more" -> "anymore"): step back gracefully to keep showing live tail
+        const safeOffset = Math.max(0, words.length - Math.min(this.maxWordsPerView, words.length));
+        slice = words.slice(safeOffset);
       }
 
       const displayText = slice.join(" ");

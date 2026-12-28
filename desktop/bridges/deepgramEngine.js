@@ -4,6 +4,19 @@ const https = require("https");
 
 const TARGET_RATE = 16000;
 
+function resolveDeepgramEndpoint(region) {
+  const r = String(region || "auto").toLowerCase();
+  if (r === "eu") return "wss://api.eu.deepgram.com/v1/listen";
+  if (r === "us") return "wss://api.deepgram.com/v1/listen";
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (tz.startsWith("Europe/") || tz.startsWith("Africa/")) {
+      return "wss://api.eu.deepgram.com/v1/listen";
+    }
+  } catch (_) {}
+  return "wss://api.deepgram.com/v1/listen";
+}
+
 function sanitizeDeepgramKey(raw) {
   return String(raw || "")
     .trim()
@@ -140,7 +153,7 @@ class DeepgramAsrEngine {
     this.stop();
 
     const model = String(cfg.deepgramModel || "nova-3").trim() || "nova-3";
-    const baseUrl = String(cfg.wsBaseUrl || "wss://api.deepgram.com/v1/listen");
+    const baseUrl = String(cfg.wsBaseUrl || resolveDeepgramEndpoint(cfg.deepgramRegion));
     const params = new URLSearchParams({
       model,
       language: "en",
@@ -148,7 +161,7 @@ class DeepgramAsrEngine {
       smart_format: "false",
       no_delay: "true",
       interim_results: "true",
-      endpointing: "180",
+      endpointing: "100",
       encoding: "linear16",
       sample_rate: String(TARGET_RATE),
       channels: "1",
@@ -324,4 +337,4 @@ class DeepgramAsrEngine {
   }
 }
 
-module.exports = { DeepgramAsrEngine, float32ToPcm16Uint8, sanitizeDeepgramKey };
+module.exports = { DeepgramAsrEngine, float32ToPcm16Uint8, sanitizeDeepgramKey, resolveDeepgramEndpoint };

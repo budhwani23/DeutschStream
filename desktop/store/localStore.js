@@ -28,7 +28,8 @@ const DEFAULT_SETTINGS = {
   asrEnablePunctuation: true,
   asrHotwords: "",
   deepgramApiKey: "",
-  deepgramModel: "nova-3",
+  deepgramModel: "nova-2",
+  deepgramRegion: "auto", // "auto" | "eu" | "us"
   openSubtitlesApiKey: "",
 };
 

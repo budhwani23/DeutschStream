@@ -282,6 +282,7 @@
     const apiKeysPanel = document.getElementById("apiKeysPanel");
     const quickDgKeyInput = document.getElementById("quickDgKeyInput");
     const quickDgModelInput = document.getElementById("quickDgModelInput");
+    const quickDgRegionInput = document.getElementById("quickDgRegionInput");
     const toggleDgKeyBtn = document.getElementById("toggleDgKeyBtn");
     const pasteDgKeyBtn = document.getElementById("pasteDgKeyBtn");
     const dgKeyBadge = document.getElementById("dgKeyBadge");
@@ -328,10 +329,11 @@
         keysBtn.classList.toggle("ds-synced", hasDg || hasOs);
       }
       if (quickDgKeyInput) quickDgKeyInput.value = settings.deepgramApiKey || "";
-      if (quickDgModelInput) quickDgModelInput.value = settings.deepgramModel || "nova-3";
+      if (quickDgModelInput) quickDgModelInput.value = settings.deepgramModel || "nova-2";
+      if (quickDgRegionInput) quickDgRegionInput.value = settings.deepgramRegion || "auto";
       if (quickOsKeyInput) quickOsKeyInput.value = settings.openSubtitlesApiKey || "";
       if (deepgramKeyInput) deepgramKeyInput.value = settings.deepgramApiKey || "";
-      if (deepgramModelInput) deepgramModelInput.value = settings.deepgramModel || "nova-3";
+      if (deepgramModelInput) deepgramModelInput.value = settings.deepgramModel || "nova-2";
       if (openSubsKeyInput) openSubsKeyInput.value = settings.openSubtitlesApiKey || "";
     }
 
@@ -640,6 +642,7 @@
 
       if (!liveCapturer) {
         liveCapturer = new DS.LiveAudioCapturer({
+          continuousStream: preset === "deepgram-cloud",
           onStatus: (msg) => {
             if (!initRes.note) {
               overlay.showReplayBanner(`Live Audio [${activeAsrProviderLabel}]: ${msg}`);
@@ -661,6 +664,9 @@
       }
 
       try {
+        if (typeof liveCapturer.setContinuousStream === "function") {
+          liveCapturer.setContinuousStream(preset === "deepgram-cloud");
+        }
         if (!liveCapturer.active) {
           await liveCapturer.start();
         }
@@ -975,7 +981,8 @@
       saveKeysBtn.addEventListener("click", async () => {
         settings = await desktop.saveSettings({
           deepgramApiKey: quickDgKeyInput ? quickDgKeyInput.value.trim() : "",
-          deepgramModel: (quickDgModelInput && quickDgModelInput.value) || "nova-3",
+          deepgramModel: (quickDgModelInput && quickDgModelInput.value) || "nova-2",
+          deepgramRegion: (quickDgRegionInput && quickDgRegionInput.value) || "auto",
           openSubtitlesApiKey: quickOsKeyInput ? quickOsKeyInput.value.trim() : "",
         });
         syncKeyBadges();

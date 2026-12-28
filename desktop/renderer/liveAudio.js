@@ -27,6 +27,7 @@
       this.onLevel = opts.onLevel || function () {};
 
       this.active = false;
+      this.continuousStream = Boolean(opts.continuousStream);
       this._stream = null;
       this._audioCtx = null;
       this._source = null;
@@ -93,6 +94,10 @@
       return null;
     }
 
+    setContinuousStream(enabled) {
+      this.continuousStream = Boolean(enabled);
+    }
+
     _processMonoFrame(mono, sampleRate) {
       if (!this.active || !mono || mono.length === 0) return;
 
@@ -110,7 +115,7 @@
         this._lastSignalAt = now;
       }
 
-      if (now - this._lastSignalAt > SILENCE_IDLE_GATE_MS) {
+      if (!this.continuousStream && now - this._lastSignalAt > SILENCE_IDLE_GATE_MS) {
         return;
       }
 
