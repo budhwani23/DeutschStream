@@ -538,6 +538,10 @@
 
       const cue = this._getActiveCue(this.activeVideo.currentTime);
       if (!cue || !cue.text) {
+        // Keep the last visible subtitle when paused so the user can hover German words
+        if (this.activeVideo.paused && this._lastCueKey !== "") {
+          return;
+        }
         if (this._lastCueKey !== "") {
           this._lastCueKey = "";
           this.overlay.clearCue();

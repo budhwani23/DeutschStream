@@ -469,6 +469,15 @@
 
       const cue = getActiveCue(virtualVideo.currentTime);
       if (!cue || !cue.text) {
+        // Keep the last visible subtitle on screen while paused or hovered so the user
+        // can freely pause any player and inspect German meanings & pronunciation!
+        const isHoveringSub =
+          overlay.subtitleBox &&
+          typeof overlay.subtitleBox.matches === "function" &&
+          overlay.subtitleBox.matches(":hover");
+        if (virtualVideo.paused || isHoveringSub || liveAudioActive) {
+          return;
+        }
         if (lastCueKey !== "") {
           lastCueKey = "";
           overlay.clearCue();
@@ -713,15 +722,12 @@
           isPartial: !payload.isFinal,
         };
         renderCurrentCue(true);
-        if (liveCueClearTimer) clearTimeout(liveCueClearTimer);
-        liveCueClearTimer = setTimeout(() => {
-          if (liveAudioActive) {
-            liveAudioCue = null;
-            liveLockedLemmas.clear();
-            if (liveChunker) liveChunker.reset();
-            overlay.clearCue();
-          }
-        }, 5000);
+        // Never auto-clear live subtitles on silence/pause: keep the last view visible
+        // until the next spoken words arrive so you can pause and hover words anytime!
+        if (liveCueClearTimer) {
+          clearTimeout(liveCueClearTimer);
+          liveCueClearTimer = null;
+        }
       });
     }
 
