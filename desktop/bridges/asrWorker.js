@@ -40,8 +40,8 @@ const MODEL_DIR =
 const TARGET_RATE = 16000;
 const VAD_WINDOW = 512; // 32ms at 16kHz
 const PREVIEW_MIN_SAMPLES = TARGET_RATE * 1.1; // first live preview after 1.1s of active speech
-const PREVIEW_STEP_SAMPLES = TARGET_RATE * 0.9; // refresh preview every 0.9s while speaking
-const MAX_LIVE_SAMPLES = TARGET_RATE * 5.2; // cap preview buffer so decode stays fast (<450ms)
+const PREVIEW_STEP_SAMPLES = TARGET_RATE * 1.15; // refresh preview every ~1.15s while speaking
+const MAX_LIVE_SAMPLES = TARGET_RATE * 5.0; // cap preview buffer so decode stays fast (<450ms)
 
 let sherpa = null;
 let recognizer = null;
