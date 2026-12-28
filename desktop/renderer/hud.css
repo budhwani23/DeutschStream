@@ -126,6 +126,12 @@ body {
   color: #6ee7b7;
 }
 
+.ds-hud-btn-live.ds-live-active {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: #f87171;
+  color: #fecaca;
+}
+
 .ds-hud-btn-danger:hover {
   border-color: #f87171;
   color: #fecaca;

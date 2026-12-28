@@ -12,11 +12,15 @@ const {
   Tray,
   Menu,
   nativeImage,
+  session,
+  desktopCapturer,
 } = require("electron");
 
 const localStore = require("./store/localStore");
 const { SyncManager } = require("./bridges/syncManager");
 const { LocalSyncServer } = require("./syncServer");
+const { AutoSubtitleExtractor } = require("./bridges/subtitleExtractor");
+const { WhisperEngine } = require("./bridges/whisperEngine");
 
 const EXT_ROOT = path.resolve(__dirname, "..", "extension");
 
@@ -24,6 +28,9 @@ let mainWindow = null;
 let tray = null;
 let syncManager = null;
 let syncServer = null;
+let autoExtractor = null;
+let whisperEngine = null;
+let lastAutoMediaPath = "";
 let isInteractive = false;
 let clickThroughLeaveTimer = null;
 
@@ -178,9 +185,10 @@ async function pickSubtitleFile() {
   if (!mainWindow) return null;
   setClickThrough(true);
   const result = await dialog.showOpenDialog(mainWindow, {
-    title: "Select English Subtitle File (.srt or .vtt)",
+    title: "Select Subtitle (.srt/.vtt) or Video File (.mkv/.mp4)",
     filters: [
-      { name: "Subtitles", extensions: ["srt", "vtt"] },
+      { name: "Subtitles & Videos", extensions: ["srt", "vtt", "mkv", "mp4", "mov", "avi", "m4v", "webm"] },
+      { name: "Subtitles Only", extensions: ["srt", "vtt"] },
       { name: "All Files", extensions: ["*"] },
     ],
     properties: ["openFile"],
@@ -192,14 +200,22 @@ async function pickSubtitleFile() {
   }
   const filePath = result.filePaths[0];
   try {
-    const content = fs.readFileSync(filePath, "utf8");
-    return {
-      filePath,
-      fileName: path.basename(filePath),
-      content,
-    };
+    if (autoExtractor) {
+      const resolved = await autoExtractor.resolveForMedia(filePath);
+      if (resolved) return resolved;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    if (ext === ".srt" || ext === ".vtt") {
+      return {
+        source: "direct",
+        filePath,
+        fileName: path.basename(filePath),
+        content: fs.readFileSync(filePath, "utf8"),
+      };
+    }
+    return { error: "No sibling .srt/.vtt or embedded subtitle track found (install ffmpeg for .mkv extraction)." };
   } catch (err) {
-    console.error("[DeutschStream Desktop] Failed reading subtitle file:", err);
+    console.error("[DeutschStream Desktop] Failed reading subtitle/media file:", err);
     return null;
   }
 }
@@ -248,6 +264,21 @@ function setupIpc() {
 
   ipcMain.handle("ds:pick-subtitle", () => {
     return pickSubtitleFile();
+  });
+
+  ipcMain.handle("ds:whisper-init", async () => {
+    if (!whisperEngine) return { ok: false, error: "Whisper engine not initialized" };
+    try {
+      await whisperEngine.ensureLoaded();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
+  });
+
+  ipcMain.handle("ds:transcribe-audio", async (_evt, pcmArray) => {
+    if (!whisperEngine) return { ok: false, text: "", error: "Whisper engine not initialized" };
+    return whisperEngine.transcribePcm16k(pcmArray);
   });
 
   ipcMain.on("ds:set-interactive", (_evt, interactive) => {
@@ -299,6 +330,30 @@ function setupExternalVocabWatcher() {
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
+
+  // Enable cross-platform system loopback audio capture for Live Audio Whisper mode
+  try {
+    session.defaultSession.setDisplayMediaRequestHandler(async (_request, callback) => {
+      try {
+        const sources = await desktopCapturer.getSources({ types: ["screen"] });
+        callback({ video: sources[0], audio: "loopback" });
+      } catch (_) {
+        callback({});
+      }
+    });
+  } catch (err) {
+    console.warn("[DeutschStream Desktop] DisplayMedia loopback setup warning:", err.message);
+  }
+
+  autoExtractor = new AutoSubtitleExtractor();
+  whisperEngine = new WhisperEngine({
+    onProgress: (info) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send("ds:whisper-progress", info);
+      }
+    },
+  });
+
   setupIpc();
 
   syncServer = new LocalSyncServer({
@@ -318,6 +373,25 @@ app.whenReady().then(async () => {
   syncManager = new SyncManager(localStore.getSettings(), (state) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send("ds:player-state", state);
+    }
+
+    // Option 1: Auto-discover sibling .srt/.vtt or extract embedded MKV subtitles via ffmpeg
+    if (
+      state &&
+      state.connected &&
+      state.filePath &&
+      state.filePath !== lastAutoMediaPath &&
+      autoExtractor
+    ) {
+      lastAutoMediaPath = state.filePath;
+      autoExtractor
+        .resolveForMedia(state.filePath)
+        .then((sub) => {
+          if (sub && sub.content && mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send("ds:subtitle-loaded", sub);
+          }
+        })
+        .catch(() => {});
     }
   });
   syncManager.start();

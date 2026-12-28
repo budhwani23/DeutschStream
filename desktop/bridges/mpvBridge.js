@@ -1,6 +1,7 @@
 "use strict";
 
 const net = require("net");
+const path = require("path");
 
 class MpvBridge {
   constructor(options) {
@@ -149,18 +150,31 @@ class MpvBridge {
     }
 
     try {
-      const [timePos, duration, paused, speed, filename, eofReached, subText, subStart, subEnd] =
-        await Promise.all([
-          this._getProp("time-pos"),
-          this._getProp("duration"),
-          this._getProp("pause"),
-          this._getProp("speed"),
-          this._getProp("filename"),
-          this._getProp("eof-reached"),
-          this._getProp("sub-text"),
-          this._getProp("sub-start"),
-          this._getProp("sub-end"),
-        ]);
+      const [
+        timePos,
+        duration,
+        paused,
+        speed,
+        filename,
+        rawPath,
+        workingDir,
+        eofReached,
+        subText,
+        subStart,
+        subEnd,
+      ] = await Promise.all([
+        this._getProp("time-pos"),
+        this._getProp("duration"),
+        this._getProp("pause"),
+        this._getProp("speed"),
+        this._getProp("filename"),
+        this._getProp("path"),
+        this._getProp("working-directory"),
+        this._getProp("eof-reached"),
+        this._getProp("sub-text"),
+        this._getProp("sub-start"),
+        this._getProp("sub-end"),
+      ]);
 
       const time = Number(timePos) || 0;
       const dur = Number(duration) || 0;
@@ -173,6 +187,14 @@ class MpvBridge {
       if (ended) this.wasPlaying = false;
       this.lastTime = time;
       if (dur > 0) this.lastDuration = dur;
+
+      let filePath = "";
+      if (typeof rawPath === "string" && rawPath && !/^https?:\/\//i.test(rawPath)) {
+        filePath =
+          path.isAbsolute(rawPath) || !workingDir
+            ? rawPath
+            : path.resolve(workingDir, rawPath);
+      }
 
       // mpv natively exposes embedded MKV/ASS/SRT sub-text!
       const cleanSub = typeof subText === "string" ? subText.replace(/\r?\n+/g, " ").trim() : "";
@@ -193,6 +215,7 @@ class MpvBridge {
         ended,
         rate: Number(speed) || 1.0,
         filename: filename || "",
+        filePath,
         liveCue,
       };
     } catch (_) {

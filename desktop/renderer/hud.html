@@ -25,8 +25,12 @@
           <option value="manual">Manual</option>
         </select>
 
-        <button type="button" id="loadSubBtn" class="ds-hud-btn ds-hud-btn-gold">
-          Load .SRT/.VTT
+        <button type="button" id="loadSubBtn" class="ds-hud-btn ds-hud-btn-gold" title="Load .srt/.vtt or auto-extract from .mkv/.mp4">
+          Load Sub/Video
+        </button>
+
+        <button type="button" id="liveAudioBtn" class="ds-hud-btn ds-hud-btn-live" title="Live System-Audio Whisper (works on ANY player with zero subtitle files)">
+          🎙 Live Audio
         </button>
 
         <div class="ds-hud-slider-wrap" title="German Immersion Level">
@@ -126,6 +130,7 @@
   <script src="../../extension/engine/quizTimer.js"></script>
   <script src="../../extension/ui/quizModal.js"></script>
   <script src="../../extension/ui/summaryModal.js"></script>
+  <script src="liveAudio.js"></script>
   <script src="hud.js"></script>
 </body>
 </html>

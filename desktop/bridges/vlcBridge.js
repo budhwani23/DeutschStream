@@ -12,6 +12,8 @@ class VlcBridge {
     this.lastTime = 0;
     this.lastDuration = 0;
     this.wasPlaying = false;
+    this.lastFilename = "";
+    this.lastFilePath = "";
   }
 
   configure(opts) {
@@ -21,14 +23,14 @@ class VlcBridge {
     if (opts.password !== undefined) this.password = String(opts.password);
   }
 
-  _request(query) {
+  _requestPath(reqPath) {
     return new Promise((resolve, reject) => {
       const auth = Buffer.from(`:${this.password}`).toString("base64");
       const req = http.request(
         {
           hostname: this.host,
           port: this.port,
-          path: `/requests/status.json${query ? "?" + query : ""}`,
+          path: reqPath,
           method: "GET",
           headers: {
             Authorization: `Basic ${auth}`,
@@ -62,6 +64,33 @@ class VlcBridge {
     });
   }
 
+  _request(query) {
+    return this._requestPath(`/requests/status.json${query ? "?" + query : ""}`);
+  }
+
+  _findCurrentUri(node) {
+    if (!node || typeof node !== "object") return "";
+    if (node.current === "current" && node.uri) {
+      return node.uri;
+    }
+    if (Array.isArray(node.children)) {
+      for (const child of node.children) {
+        const found = this._findCurrentUri(child);
+        if (found) return found;
+      }
+    }
+    return "";
+  }
+
+  async _resolveCurrentFileUri() {
+    try {
+      const playlist = await this._requestPath("/requests/playlist.json");
+      return this._findCurrentUri(playlist);
+    } catch (_) {
+      return "";
+    }
+  }
+
   async poll() {
     try {
       const status = await this._request("");
@@ -77,6 +106,14 @@ class VlcBridge {
         status.information.category &&
         status.information.category.meta;
       const filename = (meta && (meta.filename || meta.title)) || "";
+
+      if (filename && filename !== this.lastFilename) {
+        this.lastFilename = filename;
+        this.lastFilePath = await this._resolveCurrentFileUri();
+      } else if (!filename) {
+        this.lastFilename = "";
+        this.lastFilePath = "";
+      }
 
       const isPlaying = stateStr === "playing";
       const ended =
@@ -99,6 +136,7 @@ class VlcBridge {
         ended,
         rate,
         filename,
+        filePath: this.lastFilePath,
         liveCue: null,
       };
     } catch (_) {

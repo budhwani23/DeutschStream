@@ -235,6 +235,10 @@
     let subtitleOffset = 0;
     let summaryShownForTrack = false;
     let currentMediaName = "";
+    let liveAudioActive = false;
+    let liveAudioCue = null;
+    let liveCueClearTimer = null;
+    let liveCapturer = null;
 
     const controlBarAnchor = document.getElementById("controlBarAnchor");
     const controlBar = document.getElementById("controlBar");
@@ -243,6 +247,7 @@
     const syncPill = document.getElementById("syncPill");
     const modeSelect = document.getElementById("modeSelect");
     const loadSubBtn = document.getElementById("loadSubBtn");
+    const liveAudioBtn = document.getElementById("liveAudioBtn");
     const immersionSlider = document.getElementById("immersionSlider");
     const sliderReadout = document.getElementById("sliderReadout");
     const quizSelect = document.getElementById("quizSelect");
@@ -310,8 +315,11 @@
     });
 
     function getActiveCue(t) {
+      if (liveAudioActive && liveAudioCue) {
+        return liveAudioCue;
+      }
       const adjustedTime = Math.max(0, (Number(t) || 0) + subtitleOffset);
-      // Prefer loaded .srt/.vtt file; fall back to mpv's embedded live MKV subtitle cue!
+      // Prefer loaded/auto-extracted .srt/.vtt file; fall back to mpv's embedded live MKV subtitle cue!
       const fileCue = srtAdapter.getActiveCue(adjustedTime);
       if (fileCue) return fileCue;
       if (latestState && latestState.liveCue) return latestState.liveCue;
@@ -411,7 +419,13 @@
     }
 
     function loadSubtitlePayload(data) {
-      if (!data || !data.content) return;
+      if (!data) return;
+      if (data.error) {
+        overlay.showReplayBanner(data.error);
+        setTimeout(() => overlay.hideReplayBanner(), 4500);
+        return;
+      }
+      if (!data.content) return;
       const cues = srtAdapter.loadText(data.content);
       currentMediaName = data.fileName || "local-video";
       sessionWords.clear();
@@ -423,8 +437,111 @@
       const dur = srtAdapter.getDuration();
       desktop.playerCommand("manual-duration", dur);
       desktop.playerCommand("manual-filename", currentMediaName);
-      loadSubBtn.textContent = `${data.fileName.slice(0, 18)} (${cues.length})`;
+      const tag =
+        data.source === "embedded-ffmpeg"
+          ? "MKV Auto"
+          : data.source === "sibling"
+          ? "Auto Sub"
+          : data.fileName.slice(0, 14);
+      loadSubBtn.textContent = `${tag} (${cues.length})`;
       renderCurrentCue(true);
+    }
+
+    async function stopLiveAudio() {
+      liveAudioActive = false;
+      liveAudioCue = null;
+      if (liveCueClearTimer) {
+        clearTimeout(liveCueClearTimer);
+        liveCueClearTimer = null;
+      }
+      if (liveCapturer) {
+        liveCapturer.stop();
+        liveCapturer = null;
+      }
+      if (liveAudioBtn) {
+        liveAudioBtn.textContent = "🎙 Live Audio";
+        liveAudioBtn.classList.remove("ds-live-active");
+      }
+      overlay.hideReplayBanner();
+      renderCurrentCue(true);
+    }
+
+    async function startLiveAudio() {
+      if (!DS.LiveAudioCapturer || !desktop.initWhisper) return;
+      if (liveAudioBtn) {
+        liveAudioBtn.textContent = "Loading Whisper...";
+        liveAudioBtn.classList.add("ds-live-active");
+      }
+      overlay.showReplayBanner("Initializing local Whisper model (one-time download ~40 MB)...");
+
+      const initRes = await desktop.initWhisper();
+      if (!initRes || !initRes.ok) {
+        overlay.showReplayBanner(
+          (initRes && initRes.error) || "Whisper unavailable — run npm install in desktop/"
+        );
+        setTimeout(() => overlay.hideReplayBanner(), 6000);
+        await stopLiveAudio();
+        return;
+      }
+
+      liveCapturer = new DS.LiveAudioCapturer({
+        onStatus: (msg) => {
+          overlay.showReplayBanner(`Live Audio: ${msg}`);
+          setTimeout(() => {
+            if (liveAudioActive) overlay.hideReplayBanner();
+          }, 2500);
+        },
+        onAudioChunk: async (pcmFloat32) => {
+          if (!liveAudioActive) return;
+          const res = await desktop.transcribeAudio(pcmFloat32);
+          if (!liveAudioActive) return;
+          if (res && res.ok && res.text) {
+            const nowSec = virtualVideo.currentTime || Date.now() / 1000;
+            liveAudioCue = {
+              startTime: nowSec,
+              endTime: nowSec + 5,
+              text: res.text,
+            };
+            renderCurrentCue(true);
+            if (liveCueClearTimer) clearTimeout(liveCueClearTimer);
+            liveCueClearTimer = setTimeout(() => {
+              if (liveAudioActive) {
+                liveAudioCue = null;
+                overlay.clearCue();
+              }
+            }, 5500);
+          }
+        },
+      });
+
+      try {
+        await liveCapturer.start();
+        liveAudioActive = true;
+        currentMediaName = "Live Audio";
+        if (liveAudioBtn) {
+          liveAudioBtn.textContent = "⏹ Live Audio";
+        }
+        syncPill.textContent = "LIVE AUDIO";
+        syncPill.className = "ds-sync-pill connected";
+        chipSyncLabel.textContent = "LIVE";
+      } catch (err) {
+        overlay.showReplayBanner(
+          `Audio capture failed: ${err && err.message ? err.message : "check OS audio permissions"}`
+        );
+        setTimeout(() => overlay.hideReplayBanner(), 5000);
+        await stopLiveAudio();
+      }
+    }
+
+    if (typeof desktop.onWhisperProgress === "function") {
+      desktop.onWhisperProgress((info) => {
+        if (!info || !info.message) return;
+        if (info.status === "ready") {
+          overlay.hideReplayBanner();
+        } else {
+          overlay.showReplayBanner(info.message);
+        }
+      });
     }
 
     // Smart Click-Through Hover Detection
@@ -448,7 +565,11 @@
         currentMediaName = state.filename;
       }
 
-      if (state.player === "vlc" && state.connected) {
+      if (liveAudioActive) {
+        syncPill.textContent = "LIVE AUDIO";
+        syncPill.className = "ds-sync-pill connected";
+        chipSyncLabel.textContent = "LIVE";
+      } else if (state.player === "vlc" && state.connected) {
         syncPill.textContent = "VLC";
         syncPill.className = "ds-sync-pill connected";
         chipSyncLabel.textContent = "VLC";
@@ -520,6 +641,16 @@
       const picked = await desktop.pickSubtitle();
       if (picked) loadSubtitlePayload(picked);
     });
+
+    if (liveAudioBtn) {
+      liveAudioBtn.addEventListener("click", async () => {
+        if (liveAudioActive) {
+          await stopLiveAudio();
+        } else {
+          await startLiveAudio();
+        }
+      });
+    }
 
     immersionSlider.addEventListener("input", async () => {
       const pct = Number(immersionSlider.value);

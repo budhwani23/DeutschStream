@@ -21,10 +21,10 @@ npm start
 
 ## 2. Connect Your Local Media Player
 
-### Option A — VLC Media Player (Auto-Sync + `0.7x` Slow Replay)
+### Option A — VLC Media Player (Auto-Sync + Auto Subtitles + `0.7x` Slow Replay)
 1. In VLC, open **Tools → Preferences** → select **All** (bottom-left) → **Interface → Main interfaces** → check **Web**.
 2. Under **Main interfaces → Lua**, set **Lua HTTP Password** to `deutschstream` (or set your own password in the HUD `⚙` menu).
-3. Restart VLC and play your movie, then click **Load .SRT/.VTT** in the HUD. (Disable VLC's native subtitles with `V` so only DeutschStream's overlay displays.)
+3. Restart VLC and play your movie. DeutschStream automatically checks the same folder for a matching `.en.srt`/`.srt`/`.vtt` file — and if none exists, extracts the embedded English subtitle track from `.mkv`/`.mp4` using `ffmpeg` (if `ffmpeg` is on your PATH). You can also click **Load Sub/Video** and pick a `.mkv`/`.mp4` directly.
 
 ### Option B — mpv / IINA (Auto-Sync + Live Embedded MKV Subs + `0.7x` Slow Replay)
 Launch `mpv` with its JSON IPC socket enabled:
@@ -36,12 +36,19 @@ Launch `mpv` with its JSON IPC socket enabled:
   ```powershell
   mpv --input-ipc-server=\\.\pipe\mpvsocket --sub-visibility=no movie.mkv
   ```
-> Because `mpv` exposes live `sub-text` over IPC, DeutschStream can even translate embedded `.mkv` subtitle tracks automatically without loading a separate `.srt` file!
+> `mpv` exposes live `sub-text` over IPC **and** its file path for automatic sibling/embedded subtitle loading — zero manual `.srt` selection needed!
 
-### Option C — Universal Manual Sync (Any Player: PotPlayer, QuickTime, Windows Media Player, Kodi, Plex)
-1. Switch mode to **Manual Sync** in the HUD bar.
-2. Click **Load .SRT/.VTT** to select the movie's English subtitle file.
-3. Hit **`▶`** (or `Ctrl+Shift+P`) as your player starts, and fine-tune alignment anytime with **`Sub -0.5s` / `Sub +0.5s`**.
+### Option C — 🎙 Live Audio Mode (Works on *ANY* Player & *ANY* OS — Zero Subtitle Files!)
+Works with **PotPlayer, QuickTime, Windows Media Player, VLC, Netflix desktop app, Kodi, Plex, Zoom, Discord, or videos with no subtitles at all**:
+1. Make sure you've run `npm install` in `desktop/` (installs `@huggingface/transformers` for local CPU Whisper inference — zero C++ build tools needed).
+2. Click **`🎙 Live Audio`** in the top HUD bar.
+3. On first click, DeutschStream downloads the quantized local **`whisper-tiny.en`** model (~40 MB, cached in `~/.deutschstream/models/`).
+4. System playback audio (Windows WASAPI loopback / macOS ScreenCaptureKit / Linux PipeWire-PulseAudio) is transcribed locally in real time and converted straight into hybrid German subtitles with hover tooltips (`🔊` + pronunciation text) and end-of-session summaries!
+
+### Option D — Universal Manual Sync (`.srt` / `.vtt` / `.mkv` File Picker)
+1. Switch mode to **Manual** in the HUD bar.
+2. Click **Load Sub/Video** to load a `.srt`/`.vtt` file (or extract embedded subs from a `.mkv`/`.mp4`).
+3. Hit **`▶`** (or `Ctrl+Shift+P`) as your player starts, and fine-tune alignment anytime with **`-0.5s` / `+0.5s`**.
 
 ---
 
