@@ -547,11 +547,17 @@
           liveUtteranceId = incomingUtterance;
           liveWordLocks.clear();
         }
+        // Keep subtitle box compact (~22 words max = 2 clean lines) during nonstop monologues
+        let captionText = String(payload.text).trim();
+        const words = captionText.split(/\s+/);
+        if (words.length > 22) {
+          captionText = words.slice(-22).join(" ");
+        }
         const nowSec = virtualVideo.currentTime || Date.now() / 1000;
         liveAudioCue = {
           startTime: nowSec,
-          endTime: nowSec + 5,
-          text: payload.text,
+          endTime: nowSec + 6,
+          text: captionText,
           isPartial: !payload.isFinal,
         };
         renderCurrentCue(true);
@@ -562,7 +568,7 @@
             liveWordLocks.clear();
             overlay.clearCue();
           }
-        }, 4500);
+        }, 6500);
       });
     }
 

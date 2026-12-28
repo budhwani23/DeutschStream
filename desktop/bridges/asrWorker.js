@@ -4,8 +4,9 @@ const { parentPort, workerData } = require("worker_threads");
 const fs = require("fs");
 const path = require("path");
 
-// High-accuracy offline English encoder-decoder (Moonshine Base int8, trained on 200k+ hrs speech)
-// paired with Silero VAD for natural pause segmentation & low-latency live previews.
+// High-accuracy English encoder-decoder (Moonshine Base int8) paired with Silero VAD
+// plus an energy-aware continuous fallback so captions NEVER vanish during music,
+// quiet dialogue, or nonstop fast speech without pauses.
 const MOONSHINE_BASE_URL =
   "https://huggingface.co/csukuangfj/sherpa-onnx-moonshine-base-en-int8/resolve/main";
 const SILERO_VAD_URL =
@@ -39,9 +40,12 @@ const MODEL_DIR =
 
 const TARGET_RATE = 16000;
 const VAD_WINDOW = 512; // 32ms at 16kHz
-const PREVIEW_MIN_SAMPLES = TARGET_RATE * 1.1; // first live preview after 1.1s of active speech
-const PREVIEW_STEP_SAMPLES = TARGET_RATE * 1.15; // refresh preview every ~1.15s while speaking
-const MAX_LIVE_SAMPLES = TARGET_RATE * 5.0; // cap preview buffer so decode stays fast (<450ms)
+const PREVIEW_MIN_SAMPLES = Math.round(TARGET_RATE * 0.85); // show live text quickly after 0.85s
+const PREVIEW_STEP_SAMPLES = Math.round(TARGET_RATE * 0.95); // update every ~0.95s while speaking
+const MAX_UTTERANCE_SAMPLES = Math.round(TARGET_RATE * 4.2); // force clean finalize at 4.2s nonstop speech
+const PAUSE_FINALIZE_SAMPLES = Math.round(TARGET_RATE * 0.42); // 420ms low-energy pause finalizes phrase
+const ACTIVE_RMS_THRESHOLD = 0.004; // catches dialogue even when background music fools VAD
+const PRE_ROLL_WINDOWS = 6; // ~192ms pre-roll so first syllable is never clipped
 
 let sherpa = null;
 let recognizer = null;
@@ -50,19 +54,31 @@ let resampler = null;
 let resamplerInputRate = 0;
 
 let pending16k = new Float32Array(0);
-let liveChunks = [];
-let liveSamplesCount = 0;
+let preRollRing = [];
+let activeChunks = [];
+let activeSamplesCount = 0;
 let samplesSincePreview = 0;
+let trailingQuietSamples = 0;
 let utteranceId = 1;
 let lastEmittedText = "";
+
+function computeRms(float32) {
+  let sum = 0;
+  for (let i = 0; i < float32.length; i++) {
+    const v = float32[i];
+    sum += v * v;
+  }
+  return Math.sqrt(sum / (float32.length || 1));
+}
 
 function cleanTranscript(raw) {
   const clean = String(raw || "")
     .replace(/\s+/g, " ")
     .trim();
   if (!clean) return "";
-  // Ignore stray punctuation-only artifacts
   if (!/[a-zA-Z0-9]/.test(clean)) return "";
+  // Filter common empty-noise single-character hallucinations
+  if (/^(uh|um|hm|hmm|mm|ah)\.?$/i.test(clean)) return "";
   return clean;
 }
 
@@ -77,7 +93,7 @@ function concatFloat32(chunks, totalLength) {
 }
 
 function decodeSamples(samples16k) {
-  if (!recognizer || !samples16k || samples16k.length < TARGET_RATE * 0.2) {
+  if (!recognizer || !samples16k || samples16k.length < TARGET_RATE * 0.25) {
     return "";
   }
   const stream = recognizer.createStream();
@@ -85,6 +101,39 @@ function decodeSamples(samples16k) {
   recognizer.decode(stream);
   const res = recognizer.getResult(stream);
   return cleanTranscript(res && res.text ? res.text : "");
+}
+
+function resetUtteranceState(keepTailWindow) {
+  if (keepTailWindow && activeChunks.length > 0) {
+    // Keep last ~160ms as overlap when force-splitting nonstop speech so words aren't chopped
+    const tail = activeChunks.slice(-5);
+    activeChunks = [];
+    activeSamplesCount = 0;
+    preRollRing = tail;
+  } else {
+    activeChunks = [];
+    activeSamplesCount = 0;
+    preRollRing = [];
+  }
+  samplesSincePreview = 0;
+  trailingQuietSamples = 0;
+  lastEmittedText = "";
+  utteranceId += 1;
+}
+
+function resetAll() {
+  pending16k = new Float32Array(0);
+  resetUtteranceState(false);
+  if (vad) {
+    try {
+      vad.reset();
+    } catch (_) {}
+  }
+  if (resampler) {
+    try {
+      resampler.reset();
+    } catch (_) {}
+  }
 }
 
 async function downloadFile(url, destPath, onPct) {
@@ -159,25 +208,6 @@ async function ensureModelDownloaded() {
   }
 }
 
-function resetBuffers() {
-  pending16k = new Float32Array(0);
-  liveChunks = [];
-  liveSamplesCount = 0;
-  samplesSincePreview = 0;
-  lastEmittedText = "";
-  utteranceId += 1;
-  if (vad) {
-    try {
-      vad.reset();
-    } catch (_) {}
-  }
-  if (resampler) {
-    try {
-      resampler.reset();
-    } catch (_) {}
-  }
-}
-
 async function initRecognizer() {
   if (recognizer && vad) {
     parentPort.postMessage({ type: "ready" });
@@ -205,10 +235,10 @@ async function initRecognizer() {
     {
       sileroVad: {
         model: path.join(MODEL_DIR, "silero_vad.onnx"),
-        threshold: 0.42,
-        minSilenceDuration: 0.32,
-        minSpeechDuration: 0.25,
-        maxSpeechDuration: 4.5,
+        threshold: 0.28,
+        minSilenceDuration: 0.30,
+        minSpeechDuration: 0.20,
+        maxSpeechDuration: 4.2,
         windowSize: VAD_WINDOW,
       },
       sampleRate: TARGET_RATE,
@@ -232,14 +262,14 @@ async function initRecognizer() {
         cachedDecoder: path.join(MODEL_DIR, "cached_decode.int8.onnx"),
       },
       tokens: path.join(MODEL_DIR, "tokens.txt"),
-      // Single thread keeps CPU <10% (~10x faster than real-time on Moonshine Base int8)
+      // Single thread keeps CPU low while running ~4-10x faster than real time
       numThreads: 1,
       provider: "cpu",
       debug: 0,
     },
   });
 
-  resetBuffers();
+  resetAll();
 
   parentPort.postMessage({
     type: "progress",
@@ -262,6 +292,27 @@ function resampleTo16k(samples, sampleRate) {
   return resampler.resample(float32);
 }
 
+function flushActiveUtterance(keepTailOverlap) {
+  if (activeSamplesCount < TARGET_RATE * 0.3) {
+    resetUtteranceState(false);
+    return false;
+  }
+  const audio = concatFloat32(activeChunks, activeSamplesCount);
+  const text = decodeSamples(audio);
+  let emitted = false;
+  if (text) {
+    parentPort.postMessage({
+      type: "transcript",
+      text,
+      isFinal: true,
+      utteranceId,
+    });
+    emitted = true;
+  }
+  resetUtteranceState(Boolean(keepTailOverlap));
+  return emitted;
+}
+
 function handleAudioFrame(samples, sampleRate) {
   if (!recognizer || !vad || !samples || samples.length === 0) return;
 
@@ -280,22 +331,39 @@ function handleAudioFrame(samples, sampleRate) {
     pos += VAD_WINDOW;
 
     vad.acceptWaveform(win);
+    const rms = computeRms(win);
+    const isActive = vad.isDetected() || rms >= ACTIVE_RMS_THRESHOLD;
 
-    if (vad.isDetected()) {
-      const copy = new Float32Array(VAD_WINDOW);
-      copy.set(win);
-      liveChunks.push(copy);
-      liveSamplesCount += VAD_WINDOW;
+    const copy = new Float32Array(VAD_WINDOW);
+    copy.set(win);
+
+    if (isActive) {
+      if (activeSamplesCount === 0 && preRollRing.length > 0) {
+        for (const pre of preRollRing) {
+          activeChunks.push(pre);
+          activeSamplesCount += pre.length;
+        }
+        preRollRing = [];
+      }
+      activeChunks.push(copy);
+      activeSamplesCount += VAD_WINDOW;
       samplesSincePreview += VAD_WINDOW;
-
-      // Trim oldest live preview window if speech runs very long without a pause
-      while (liveSamplesCount > MAX_LIVE_SAMPLES && liveChunks.length > 1) {
-        const dropped = liveChunks.shift();
-        liveSamplesCount -= dropped.length;
+      trailingQuietSamples = 0;
+    } else if (activeSamplesCount > 0) {
+      // Keep brief intra-word pauses inside the active utterance
+      activeChunks.push(copy);
+      activeSamplesCount += VAD_WINDOW;
+      trailingQuietSamples += VAD_WINDOW;
+    } else {
+      // Idle pre-roll ring buffer so onset syllable is always captured
+      preRollRing.push(copy);
+      if (preRollRing.length > PRE_ROLL_WINDOWS) {
+        preRollRing.shift();
       }
     }
 
-    // Check if Silero VAD finalized a complete natural speech phrase
+    // 1. Prefer Silero VAD's clean natural-pause segments whenever available
+    let vadEmitted = false;
     while (!vad.isEmpty()) {
       const seg = vad.front();
       vad.pop();
@@ -309,27 +377,47 @@ function handleAudioFrame(samples, sampleRate) {
             utteranceId,
           });
           emittedFinal = true;
+          vadEmitted = true;
         }
       }
-      liveChunks = [];
-      liveSamplesCount = 0;
-      samplesSincePreview = 0;
-      lastEmittedText = "";
-      utteranceId += 1;
+    }
+    if (vadEmitted) {
+      resetUtteranceState(false);
+      continue;
+    }
+
+    // 2. Fallback pause finalizer (if VAD missed a quiet phrase over music/room noise)
+    if (activeSamplesCount >= TARGET_RATE * 0.45 && trailingQuietSamples >= PAUSE_FINALIZE_SAMPLES) {
+      if (flushActiveUtterance(false)) {
+        emittedFinal = true;
+      }
+      try {
+        vad.reset();
+      } catch (_) {}
+      continue;
+    }
+
+    // 3. Cap continuous nonstop speech at ~4.2s so subtitles flow cleanly without vanishing
+    if (activeSamplesCount >= MAX_UTTERANCE_SAMPLES) {
+      if (flushActiveUtterance(true)) {
+        emittedFinal = true;
+      }
+      try {
+        vad.reset();
+      } catch (_) {}
     }
   }
 
   pending16k = merged.slice(pos);
 
-  // If the speaker is still mid-sentence without a pause, emit a crisp low-latency preview
+  // 4. Emit responsive live previews every ~0.95s while an utterance is building
   if (
     !emittedFinal &&
-    vad.isDetected() &&
-    liveSamplesCount >= PREVIEW_MIN_SAMPLES &&
+    activeSamplesCount >= PREVIEW_MIN_SAMPLES &&
     samplesSincePreview >= PREVIEW_STEP_SAMPLES
   ) {
     samplesSincePreview = 0;
-    const previewAudio = concatFloat32(liveChunks, liveSamplesCount);
+    const previewAudio = concatFloat32(activeChunks, activeSamplesCount);
     const previewText = decodeSamples(previewAudio);
     if (previewText && previewText !== lastEmittedText) {
       lastEmittedText = previewText;
@@ -350,8 +438,34 @@ parentPort.on("message", async (msg) => {
       await initRecognizer();
     } else if (msg.type === "audio") {
       handleAudioFrame(msg.samples, msg.sampleRate);
+    } else if (msg.type === "flush") {
+      if (vad) {
+        try {
+          vad.flush();
+          while (!vad.isEmpty()) {
+            const seg = vad.front();
+            vad.pop();
+            if (seg && seg.samples && seg.samples.length >= TARGET_RATE * 0.25) {
+              const text = decodeSamples(seg.samples);
+              if (text) {
+                parentPort.postMessage({
+                  type: "transcript",
+                  text,
+                  isFinal: true,
+                  utteranceId,
+                });
+              }
+            }
+          }
+        } catch (_) {}
+      }
+      if (activeSamplesCount >= TARGET_RATE * 0.35) {
+        flushActiveUtterance(false);
+      } else {
+        resetUtteranceState(false);
+      }
     } else if (msg.type === "reset") {
-      resetBuffers();
+      resetAll();
     }
   } catch (err) {
     parentPort.postMessage({

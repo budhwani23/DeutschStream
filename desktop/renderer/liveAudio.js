@@ -3,11 +3,12 @@
 
   const DS = (global.DeutschStream = global.DeutschStream || {});
 
-  // Only gate true digital silence (Silero VAD handles speech vs music/noise cleanly)
+  // Only gate true digital silence (3.5s) and avoid boosting background hum
   const DIGITAL_SILENCE_RMS = 0.00015;
-  const SILENCE_IDLE_GATE_MS = 3000;
-  const TARGET_SPEECH_RMS = 0.08;
-  const MAX_AGC_GAIN = 10.0;
+  const SILENCE_IDLE_GATE_MS = 3500;
+  const AGC_MIN_SPEECH_RMS = 0.006;
+  const TARGET_SPEECH_RMS = 0.075;
+  const MAX_AGC_GAIN = 4.0;
 
   function computeRms(float32) {
     let sum = 0;
@@ -127,12 +128,13 @@
           this._lastSignalAt = now;
         }
 
-        // Smooth Automatic Gain Control so quiet YouTube/movie volumes stay clear for VAD + Moonshine
-        if (rms > 0.001) {
+        // Gentle Automatic Gain Control only for real audible speech (never pumps quiet room hum!)
+        if (rms >= AGC_MIN_SPEECH_RMS) {
           const desired = Math.min(MAX_AGC_GAIN, Math.max(1.0, TARGET_SPEECH_RMS / rms));
-          // Fast attack if louder, gentle boost if quieter
-          const alpha = desired < this._agcGain ? 0.35 : 0.08;
+          const alpha = desired < this._agcGain ? 0.35 : 0.06;
           this._agcGain = this._agcGain * (1 - alpha) + desired * alpha;
+        } else if (rms < DIGITAL_SILENCE_RMS) {
+          this._agcGain = this._agcGain * 0.92 + 1.0 * 0.08;
         }
 
         if (this._agcGain > 1.02) {
