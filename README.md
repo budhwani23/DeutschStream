@@ -22,6 +22,12 @@ A zero-build Manifest V3 Chrome extension that transforms any online video playe
 3. Click **Load unpacked** and select the `DeutschStream` folder.
 4. Open any video with English captions (YouTube, Netflix, Coursera, Vimeo, or HTML5 `<video>`) and adjust your immersion level from the extension popup.
 
+## Desktop HUD for Local Media Players (VLC, mpv/IINA, Any Player)
+
+Want to use DeutschStream with locally downloaded movies & shows in **VLC**, **mpv/IINA**, or **any local player** on Windows, macOS, or Linux — with two-way vocabulary sync back to Chrome?
+
+See **[desktop/README.md](desktop/README.md)** for setup instructions (`cd desktop && npm install && npm start`).
+
 ## Quick Dev Testing
 
 To trigger in-video quizzes every 15 seconds during testing instead of waiting 5 minutes, edit `DEBUG_QUIZ_SECONDS` in `engine/quizTimer.js`:

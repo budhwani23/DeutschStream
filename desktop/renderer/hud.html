@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeutschStream Desktop HUD</title>
+  <link rel="stylesheet" href="../../ui/overlay.css" />
+  <link rel="stylesheet" href="hud.css" />
+</head>
+<body>
+  <div id="hudRoot" class="ds-root">
+    <!-- Floating Top Control Bar (collapsible, click-through outside) -->
+    <div id="controlBar" class="ds-hud-bar ds-interactive">
+      <div class="ds-hud-brand">
+        <span class="ds-flag" aria-hidden="true"><span></span><span></span><span></span></span>
+        <strong>DeutschStream</strong>
+        <span id="syncPill" class="ds-sync-pill manual">Manual</span>
+      </div>
+
+      <select id="modeSelect" class="ds-hud-select" title="Player Sync Mode">
+        <option value="auto">Auto (mpv / VLC)</option>
+        <option value="vlc">VLC HTTP</option>
+        <option value="mpv">mpv / IINA IPC</option>
+        <option value="manual">Manual Sync</option>
+      </select>
+
+      <button type="button" id="loadSubBtn" class="ds-hud-btn ds-hud-btn-gold">
+        Load .SRT/.VTT
+      </button>
+
+      <div class="ds-hud-slider-wrap" title="German Immersion Level">
+        <span id="sliderReadout" class="ds-hud-pct">10%</span>
+        <input type="range" id="immersionSlider" min="1" max="100" value="10" class="ds-hud-range" />
+      </div>
+
+      <select id="quizSelect" class="ds-hud-select" title="Quiz Interval">
+        <option value="5">Quiz: 5m</option>
+        <option value="10">Quiz: 10m</option>
+        <option value="30">Quiz: 30m</option>
+        <option value="0">Quiz: Off</option>
+      </select>
+
+      <div id="manualControls" class="ds-manual-controls">
+        <button type="button" id="playPauseBtn" class="ds-hud-btn" title="Play/Pause (Ctrl+Shift+P)">▶</button>
+        <button type="button" id="seekBackBtn" class="ds-hud-btn" title="Back 5s">-5s</button>
+        <button type="button" id="seekFwdBtn" class="ds-hud-btn" title="Forward 5s">+5s</button>
+        <button type="button" id="offsetMinusBtn" class="ds-hud-btn" title="Subtitles 0.5s earlier">Sub -0.5s</button>
+        <button type="button" id="offsetPlusBtn" class="ds-hud-btn" title="Subtitles 0.5s later">Sub +0.5s</button>
+        <span id="timeReadout" class="ds-time-readout">0:00</span>
+      </div>
+
+      <button type="button" id="summaryBtn" class="ds-hud-btn" title="Video Word Summary (Ctrl+Shift+S)">
+        Summary
+      </button>
+      <button type="button" id="configBtn" class="ds-hud-btn" title="VLC / mpv Connection Settings">
+        ⚙
+      </button>
+      <button type="button" id="collapseBtn" class="ds-hud-btn" title="Hide Bar (Ctrl+Shift+D)">
+        ▲
+      </button>
+      <button type="button" id="quitBtn" class="ds-hud-btn ds-hud-btn-danger" title="Quit HUD">
+        ✕
+      </button>
+    </div>
+
+    <!-- Collapsed tiny corner tab -->
+    <button
+      type="button"
+      id="expandChip"
+      class="ds-expand-chip ds-interactive ds-hidden"
+      title="Show DeutschStream HUD Controls (Ctrl+Shift+D)"
+    >
+      DE • <span id="chipSyncLabel">HUD</span>
+    </button>
+
+    <!-- VLC / mpv Settings Popover -->
+    <div id="configPanel" class="ds-config-panel ds-interactive ds-hidden">
+      <h3>Local Player Connection Settings</h3>
+      <label>
+        <span>VLC HTTP Host:Port</span>
+        <div class="ds-config-row">
+          <input type="text" id="vlcHostInput" value="127.0.0.1" />
+          <input type="number" id="vlcPortInput" value="8080" style="width: 84px" />
+        </div>
+      </label>
+      <label>
+        <span>VLC HTTP Password</span>
+        <input type="text" id="vlcPassInput" value="deutschstream" />
+      </label>
+      <label>
+        <span>mpv / IINA IPC Socket Path</span>
+        <input type="text" id="mpvSocketInput" value="/tmp/mpvsocket" />
+      </label>
+      <p class="ds-config-tip">
+        VLC: enable Web interface &amp; set password.<br />
+        mpv: launch with <code>--input-ipc-server=/tmp/mpvsocket</code> (or <code>\\.\pipe\mpvsocket</code> on Windows).
+      </p>
+      <div class="ds-config-actions">
+        <button type="button" id="saveConfigBtn" class="ds-hud-btn ds-hud-btn-gold">Save</button>
+        <button type="button" id="closeConfigBtn" class="ds-hud-btn">Close</button>
+      </div>
+    </div>
+
+    <!-- Slow-Replay Banner -->
+    <div id="replayBanner" class="ds-replay-banner ds-hidden"></div>
+
+    <!-- Hybrid Subtitle Region -->
+    <div id="subtitleRegion" class="ds-subtitle-region ds-hidden">
+      <div id="subtitleBox" class="ds-subtitle-box"></div>
+    </div>
+
+    <!-- Shared Modal Slot (QuizModal & VideoSummaryModal) -->
+    <div id="modalSlot" class="ds-modal-slot"></div>
+  </div>
+
+  <!-- Reuse DeutschStream Core & UI Modules Directly -->
+  <script src="../../adapters/srtVttAdapter.js"></script>
+  <script src="../../engine/pronunciation.js"></script>
+  <script src="../../engine/vocabTracker.js"></script>
+  <script src="../../engine/replacer.js"></script>
+  <script src="../../engine/quizTimer.js"></script>
+  <script src="../../ui/quizModal.js"></script>
+  <script src="../../ui/summaryModal.js"></script>
+  <script src="hud.js"></script>
+</body>
+</html>

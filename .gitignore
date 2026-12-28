@@ -2,3 +2,9 @@
 Thumbs.db
 *.log
 node_modules/
+desktop/node_modules/
+desktop/dist/
+desktop/native-host/host-launcher.bat
+desktop/native-host/host-launcher.sh
+desktop/native-host/com.deutschstream.host.json
+cookies.txt

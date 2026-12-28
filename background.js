@@ -3,6 +3,60 @@
 const DAILY_REVIEW_ALARM = "deutschstream_daily_review";
 const BADGE_REFRESH_ALARM = "deutschstream_badge_refresh";
 const NOTIFICATION_ID = "deutschstream_due_notification";
+const NATIVE_HOST_NAME = "com.deutschstream.host";
+
+let _syncingFromNative = false;
+
+async function syncVocabWithDesktopHost() {
+  if (
+    _syncingFromNative ||
+    typeof chrome === "undefined" ||
+    !chrome.runtime ||
+    typeof chrome.runtime.sendNativeMessage !== "function"
+  ) {
+    return null;
+  }
+
+  try {
+    const data = await chrome.storage.local.get(["vocab"]);
+    const currentVocab = data.vocab || {};
+
+    const response = await new Promise((resolve) => {
+      try {
+        chrome.runtime.sendNativeMessage(
+          NATIVE_HOST_NAME,
+          { type: "SYNC_VOCAB", vocab: currentVocab },
+          (resp) => {
+            if (chrome.runtime.lastError || !resp || !resp.ok) {
+              resolve(null);
+              return;
+            }
+            resolve(resp);
+          }
+        );
+      } catch (_) {
+        resolve(null);
+      }
+    });
+
+    if (response && response.vocab) {
+      const prevJson = JSON.stringify(currentVocab);
+      const nextJson = JSON.stringify(response.vocab);
+      if (prevJson !== nextJson) {
+        _syncingFromNative = true;
+        try {
+          await chrome.storage.local.set({ vocab: response.vocab });
+        } finally {
+          _syncingFromNative = false;
+        }
+      }
+      return response.vocab;
+    }
+  } catch (_) {
+    // Native host is optional; ignore when not installed
+  }
+  return null;
+}
 
 const DEFAULT_SETTINGS = {
   enabled: true,
@@ -88,19 +142,20 @@ async function ensureAlarmsAndDefaults() {
 
 chrome.runtime.onInstalled.addListener(() => {
   ensureAlarmsAndDefaults();
+  syncVocabWithDesktopHost();
 });
 
 chrome.runtime.onStartup.addListener(() => {
   ensureAlarmsAndDefaults();
-  updateBadge(true);
+  syncVocabWithDesktopHost().then(() => updateBadge(true));
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (!alarm) return;
   if (alarm.name === DAILY_REVIEW_ALARM) {
-    updateBadge(true);
+    syncVocabWithDesktopHost().then(() => updateBadge(true));
   } else if (alarm.name === BADGE_REFRESH_ALARM) {
-    updateBadge(false);
+    syncVocabWithDesktopHost().then(() => updateBadge(false));
   }
 });
 
@@ -114,6 +169,9 @@ chrome.notifications.onClicked.addListener((notificationId) => {
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "local" && changes.vocab) {
     updateBadge(false);
+    if (!_syncingFromNative) {
+      syncVocabWithDesktopHost();
+    }
   }
 });
 
@@ -121,6 +179,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!message) return false;
   if (message.type === "DEUTSCHSTREAM_UPDATE_BADGE") {
     updateBadge(false).then((dueCount) => sendResponse({ dueCount }));
+    return true;
+  }
+  if (message.type === "DEUTSCHSTREAM_SYNC_DESKTOP") {
+    syncVocabWithDesktopHost().then((vocab) => sendResponse({ synced: Boolean(vocab) }));
     return true;
   }
   if (message.type === "DEUTSCHSTREAM_OPEN_LESSON") {

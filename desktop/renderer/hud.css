@@ -1,0 +1,231 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent !important;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+.ds-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+/* Floating Control Bar */
+.ds-hud-bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 22, 36, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(245, 184, 46, 0.42);
+  border-radius: 12px;
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #f8fafc;
+  font-size: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+  z-index: 35;
+  max-width: 96vw;
+}
+
+.ds-hud-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: 4px;
+}
+
+.ds-flag {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  display: inline-flex;
+  flex-direction: column;
+}
+.ds-flag span { flex: 1; }
+.ds-flag span:nth-child(1) { background: #141414; }
+.ds-flag span:nth-child(2) { background: #dc2626; }
+.ds-flag span:nth-child(3) { background: #f5b82e; }
+
+.ds-sync-pill {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
+.ds-sync-pill.connected {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+}
+
+.ds-sync-pill.manual {
+  background: rgba(245, 184, 46, 0.2);
+  color: #ffd166;
+}
+
+.ds-hud-select,
+.ds-hud-btn {
+  background: #1c2740;
+  color: #f8fafc;
+  border: 1px solid #324468;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.ds-hud-btn:hover,
+.ds-hud-select:hover {
+  border-color: #f5b82e;
+}
+
+.ds-hud-btn-gold {
+  background: linear-gradient(135deg, #f5b82e, #e59a12);
+  color: #111827;
+  border-color: transparent;
+}
+
+.ds-hud-btn-danger:hover {
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+.ds-hud-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-hud-pct {
+  color: #ffd166;
+  font-weight: 700;
+  min-width: 34px;
+  text-align: right;
+}
+
+.ds-hud-range {
+  width: 90px;
+  accent-color: #f5b82e;
+  cursor: pointer;
+}
+
+.ds-manual-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.ds-time-readout {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #cbd5e1;
+  min-width: 44px;
+  text-align: center;
+}
+
+/* Collapsed corner chip */
+.ds-expand-chip {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  background: rgba(15, 22, 36, 0.85);
+  border: 1px solid rgba(245, 184, 46, 0.55);
+  color: #ffd166;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 35;
+}
+
+/* Settings Popover */
+.ds-config-panel {
+  position: fixed;
+  top: 66px;
+  right: 24px;
+  width: 330px;
+  background: rgba(15, 22, 36, 0.96);
+  border: 1px solid rgba(245, 184, 46, 0.45);
+  border-radius: 12px;
+  padding: 16px;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  pointer-events: auto;
+  z-index: 45;
+}
+
+.ds-config-panel h3 {
+  font-size: 14px;
+  margin: 0;
+  color: #ffd166;
+}
+
+.ds-config-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ds-config-row {
+  display: flex;
+  gap: 6px;
+}
+
+.ds-config-panel input {
+  background: #0d1424;
+  border: 1px solid #324468;
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: #f8fafc;
+  font-size: 12px;
+  flex: 1;
+}
+
+.ds-config-tip {
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.ds-config-tip code {
+  color: #7dd3fc;
+}
+
+.ds-config-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ds-hidden {
+  display: none !important;
+}
