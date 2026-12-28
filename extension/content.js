@@ -105,8 +105,6 @@
       this.sessionWords = new Map();
       this._summaryShownForVideo = false;
       this._lastCueKey = "";
-      this._lastCueText = "";
-      this._rollingWordLocks = new Map();
       this._currentHtml5Cue = null;
       this._lastUrl = global.location ? global.location.href : "";
       this._pendingInterceptedPayloads = [];
@@ -261,8 +259,6 @@
     _handleSpaNavigation() {
       this._lastUrl = global.location ? global.location.href : "";
       this._lastCueKey = "";
-      this._lastCueText = "";
-      this._rollingWordLocks = new Map();
       this._currentHtml5Cue = null;
       this.sessionWords.clear();
       this._summaryShownForVideo = false;
@@ -339,8 +335,6 @@
       }
       this.activeVideo = null;
       this._lastCueKey = "";
-      this._lastCueText = "";
-      this._rollingWordLocks = new Map();
       this._currentHtml5Cue = null;
       this.sessionWords.clear();
       this._summaryShownForVideo = false;
@@ -558,24 +552,11 @@
       }
       this._lastCueKey = cueKey;
 
-      // Keep word decisions locked across overlapping/rolling caption updates (prevents big <-> groß flicker)
-      const prevNorm = (this._lastCueText || "").toLowerCase().trim();
-      const nextNorm = cue.text.toLowerCase().trim();
-      const sharesPrefixOrRoll =
-        prevNorm.length >= 6 &&
-        (nextNorm.startsWith(prevNorm.slice(0, Math.min(prevNorm.length, 16))) ||
-          nextNorm.includes(prevNorm.slice(-Math.min(prevNorm.length, 18))));
-      if (!sharesPrefixOrRoll) {
-        this._rollingWordLocks.clear();
-      }
-      this._lastCueText = cue.text;
-
       const result = this.replacer.processCue(cue.text, {
         immersionPercent: this.settings.immersionPercent,
         vocab: this.vocabTracker.getVocab(),
         cue: cue,
         recordRecent: isNewCue,
-        lockMap: this._rollingWordLocks,
       });
 
       this.overlay.renderTokens(result.tokens);
@@ -596,7 +577,6 @@
 
     _applySettings(newSettings) {
       this.settings = { ...DEFAULT_SETTINGS, ...newSettings };
-      this._rollingWordLocks.clear();
       this._syncNativeCaptionVisibility();
       if (this.quizTimer) {
         this.quizTimer.setEnabled(Boolean(this.settings.enabled));

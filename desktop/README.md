@@ -38,12 +38,12 @@ Launch `mpv` with its JSON IPC socket enabled:
   ```
 > `mpv` exposes live `sub-text` over IPC **and** its file path for automatic sibling/embedded subtitle loading — zero manual `.srt` selection needed!
 
-### Option C — 🎙 Live Audio Mode (Moonshine HD + Silero VAD, Works on *ANY* Player & *ANY* OS — Zero Subtitle Files!)
+### Option C — 🎙 Live Audio Mode (~150–250ms Streaming, Works on *ANY* Player & *ANY* OS — Zero Subtitle Files!)
 Works with **PotPlayer, QuickTime, Windows Media Player, VLC, Netflix desktop app, Kodi, Plex, Zoom, Discord, or videos with no subtitles at all**:
 1. Run `npm install` in `desktop/` (installs lightweight `sherpa-onnx-node` prebuilt binaries — no compiler needed).
 2. Click **`🎙 Live Audio`** in the top HUD bar.
-3. On first click, DeutschStream downloads **Moonshine Base HD int8 + Silero VAD** (~274 MB, cached in `~/.deutschstream/models/moonshine-base-en-int8/`).
-4. Runs inside an isolated background worker thread capped at 1 CPU thread (~10x faster than real time, <10% CPU, never freezes your PC!), with native OS sample-rate C++ resampling, WebRTC DSP bypass, gentle Auto Gain Control for quiet videos, and zero-flicker streaming word locking!
+3. On first click, DeutschStream downloads the streaming **Zipformer HD int8** English model trained on 10,000+ hours of GigaSpeech + LibriSpeech (~69 MB, cached in `~/.deutschstream/models/zipformer-en-2023-06-26/`).
+4. Runs inside an isolated background worker thread capped at 1 CPU thread (<6% CPU, never freezes your PC!), using native OS sample-rate C++ resampling, stereo-to-mono downmix, and `modified_beam_search` decoding to stream subtitles word-by-word into DeutschStream's German immersion overlay!
 
 ### Option D — Universal Manual Sync (`.srt` / `.vtt` / `.mkv` File Picker)
 1. Switch mode to **Manual** in the HUD bar.

@@ -4,26 +4,7 @@ const path = require("path");
 const { Worker } = require("worker_threads");
 const localStore = require("../store/localStore");
 
-const MODEL_DIR = path.join(localStore.STORE_DIR, "models", "moonshine-base-en-int8");
-
-function toFloat32Array(data) {
-  if (!data) return null;
-  if (data instanceof Float32Array) return data;
-  if (ArrayBuffer.isView(data)) {
-    // Copy to an aligned buffer first so odd byteOffsets never throw RangeError
-    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-    const aligned = new ArrayBuffer(Math.floor(bytes.byteLength / 4) * 4);
-    new Uint8Array(aligned).set(bytes.subarray(0, aligned.byteLength));
-    return new Float32Array(aligned);
-  }
-  if (data instanceof ArrayBuffer) {
-    return new Float32Array(data);
-  }
-  if (Array.isArray(data) || typeof data.length === "number") {
-    return Float32Array.from(data);
-  }
-  return null;
-}
+const MODEL_DIR = path.join(localStore.STORE_DIR, "models", "zipformer-en-2023-06-26");
 
 class StreamingAsrEngine {
   constructor(options) {
@@ -70,11 +51,7 @@ class StreamingAsrEngine {
           this._ready = true;
           finish({ ok: true });
         } else if (msg.type === "transcript") {
-          this.onTranscript({
-            text: msg.text,
-            isFinal: Boolean(msg.isFinal),
-            utteranceId: msg.utteranceId || 0,
-          });
+          this.onTranscript({ text: msg.text, isFinal: Boolean(msg.isFinal) });
         } else if (msg.type === "error") {
           this.onError(msg.error);
           if (!this._ready) {
@@ -106,17 +83,16 @@ class StreamingAsrEngine {
   }
 
   pushAudioFrame(pcmData, sampleRate) {
-    if (!this._ready || !this._worker || !pcmData) return;
+    if (!this._ready || !this._worker || !pcmData || pcmData.length === 0) return;
 
     const rate = Number(sampleRate) > 0 ? Number(sampleRate) : 16000;
-    const float32 = toFloat32Array(pcmData);
-    if (!float32 || float32.length === 0) return;
-
+    const float32 =
+      pcmData instanceof Float32Array ? pcmData : new Float32Array(pcmData);
     // Transfer underlying ArrayBuffer (zero-copy) so main process spends ~0ms
     const copy = new Float32Array(float32.length);
     copy.set(float32);
     this._worker.postMessage(
-      { type: "audio", samples: copy, sampleRate: rate, sentAt: Date.now() },
+      { type: "audio", samples: copy, sampleRate: rate },
       [copy.buffer]
     );
   }
