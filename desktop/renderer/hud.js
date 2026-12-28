@@ -461,6 +461,9 @@
         liveCapturer.stop();
         liveCapturer = null;
       }
+      if (typeof desktop.stopAsr === "function") {
+        desktop.stopAsr();
+      }
       if (liveAudioBtn) {
         liveAudioBtn.textContent = "🎙 Live Audio";
         liveAudioBtn.classList.remove("ds-live-active");
@@ -470,17 +473,17 @@
     }
 
     async function startLiveAudio() {
-      if (!DS.LiveAudioCapturer || !desktop.initWhisper) return;
+      if (!DS.LiveAudioCapturer || !desktop.startAsr) return;
       if (liveAudioBtn) {
-        liveAudioBtn.textContent = "Loading Whisper...";
+        liveAudioBtn.textContent = "Loading ASR...";
         liveAudioBtn.classList.add("ds-live-active");
       }
-      overlay.showReplayBanner("Initializing local Whisper model (one-time download ~40 MB)...");
+      overlay.showReplayBanner("Starting lightweight streaming speech model (one-time ~41 MB)...");
 
-      const initRes = await desktop.initWhisper();
+      const initRes = await desktop.startAsr();
       if (!initRes || !initRes.ok) {
         overlay.showReplayBanner(
-          (initRes && initRes.error) || "Whisper unavailable — run npm install in desktop/"
+          (initRes && initRes.error) || "Streaming ASR unavailable — run npm install in desktop/"
         );
         setTimeout(() => overlay.hideReplayBanner(), 6000);
         await stopLiveAudio();
@@ -492,30 +495,11 @@
           overlay.showReplayBanner(`Live Audio: ${msg}`);
           setTimeout(() => {
             if (liveAudioActive) overlay.hideReplayBanner();
-          }, 2500);
+          }, 2200);
         },
-        onAudioChunk: async (pcmFloat32, meta) => {
+        onAudioFrame: (pcmFloat32) => {
           if (!liveAudioActive) return;
-          const isFinal = Boolean(meta && meta.isFinal);
-          const res = await desktop.transcribeAudio(pcmFloat32);
-          if (!liveAudioActive) return;
-          if (res && res.ok && res.text) {
-            const nowSec = virtualVideo.currentTime || Date.now() / 1000;
-            liveAudioCue = {
-              startTime: nowSec,
-              endTime: nowSec + 5,
-              text: res.text,
-              isPartial: !isFinal,
-            };
-            renderCurrentCue(true);
-            if (liveCueClearTimer) clearTimeout(liveCueClearTimer);
-            liveCueClearTimer = setTimeout(() => {
-              if (liveAudioActive) {
-                liveAudioCue = null;
-                overlay.clearCue();
-              }
-            }, 4500);
-          }
+          desktop.sendAsrFrame(pcmFloat32);
         },
       });
 
@@ -538,14 +522,35 @@
       }
     }
 
-    if (typeof desktop.onWhisperProgress === "function") {
-      desktop.onWhisperProgress((info) => {
+    if (typeof desktop.onAsrProgress === "function") {
+      desktop.onAsrProgress((info) => {
         if (!info || !info.message) return;
         if (info.status === "ready") {
           overlay.hideReplayBanner();
         } else {
           overlay.showReplayBanner(info.message);
         }
+      });
+    }
+
+    if (typeof desktop.onAsrTranscript === "function") {
+      desktop.onAsrTranscript((payload) => {
+        if (!liveAudioActive || !payload || !payload.text) return;
+        const nowSec = virtualVideo.currentTime || Date.now() / 1000;
+        liveAudioCue = {
+          startTime: nowSec,
+          endTime: nowSec + 5,
+          text: payload.text,
+          isPartial: !payload.isFinal,
+        };
+        renderCurrentCue(true);
+        if (liveCueClearTimer) clearTimeout(liveCueClearTimer);
+        liveCueClearTimer = setTimeout(() => {
+          if (liveAudioActive) {
+            liveAudioCue = null;
+            overlay.clearCue();
+          }
+        }, 4200);
       });
     }
 

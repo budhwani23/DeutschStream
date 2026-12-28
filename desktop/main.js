@@ -20,7 +20,7 @@ const localStore = require("./store/localStore");
 const { SyncManager } = require("./bridges/syncManager");
 const { LocalSyncServer } = require("./syncServer");
 const { AutoSubtitleExtractor } = require("./bridges/subtitleExtractor");
-const { WhisperEngine } = require("./bridges/whisperEngine");
+const { StreamingAsrEngine } = require("./bridges/streamingAsrEngine");
 
 const EXT_ROOT = path.resolve(__dirname, "..", "extension");
 
@@ -29,7 +29,7 @@ let tray = null;
 let syncManager = null;
 let syncServer = null;
 let autoExtractor = null;
-let whisperEngine = null;
+let asrEngine = null;
 let lastAutoMediaPath = "";
 let isInteractive = false;
 let clickThroughLeaveTimer = null;
@@ -266,19 +266,21 @@ function setupIpc() {
     return pickSubtitleFile();
   });
 
-  ipcMain.handle("ds:whisper-init", async () => {
-    if (!whisperEngine) return { ok: false, error: "Whisper engine not initialized" };
-    try {
-      await whisperEngine.ensureLoaded();
-      return { ok: true };
-    } catch (err) {
-      return { ok: false, error: err && err.message ? err.message : String(err) };
+  ipcMain.handle("ds:asr-start", async () => {
+    if (!asrEngine) return { ok: false, error: "Streaming ASR engine not initialized" };
+    return asrEngine.ensureStarted();
+  });
+
+  ipcMain.on("ds:asr-frame", (_evt, pcmArray) => {
+    if (asrEngine) {
+      asrEngine.pushAudioFrame(pcmArray);
     }
   });
 
-  ipcMain.handle("ds:transcribe-audio", async (_evt, pcmArray) => {
-    if (!whisperEngine) return { ok: false, text: "", error: "Whisper engine not initialized" };
-    return whisperEngine.transcribePcm16k(pcmArray);
+  ipcMain.on("ds:asr-stop", () => {
+    if (asrEngine) {
+      asrEngine.stop();
+    }
   });
 
   ipcMain.on("ds:set-interactive", (_evt, interactive) => {
@@ -346,10 +348,23 @@ app.whenReady().then(async () => {
   }
 
   autoExtractor = new AutoSubtitleExtractor();
-  whisperEngine = new WhisperEngine({
+  asrEngine = new StreamingAsrEngine({
     onProgress: (info) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send("ds:whisper-progress", info);
+        mainWindow.webContents.send("ds:asr-progress", info);
+      }
+    },
+    onTranscript: (payload) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send("ds:asr-transcript", payload);
+      }
+    },
+    onError: (message) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send("ds:asr-progress", {
+          status: "error",
+          message: `Live Audio error: ${message}`,
+        });
       }
     },
   });
@@ -410,6 +425,7 @@ app.whenReady().then(async () => {
 app.on("will-quit", () => {
   globalShortcut.unregisterAll();
   if (clickThroughLeaveTimer) clearTimeout(clickThroughLeaveTimer);
+  if (asrEngine) asrEngine.stop();
   if (syncManager) syncManager.stop();
   if (syncServer) syncServer.stop();
   fs.unwatchFile(localStore.VOCAB_FILE);

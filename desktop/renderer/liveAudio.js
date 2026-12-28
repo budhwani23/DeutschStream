@@ -4,13 +4,9 @@
   const DS = (global.DeutschStream = global.DeutschStream || {});
 
   const TARGET_SAMPLE_RATE = 16000;
-  const CAPTURE_BUFFER_SIZE = 1024;                    // 64ms frames (down from 256ms)
-  const SILENCE_RMS_THRESHOLD = 0.0075;
-  const PARTIAL_INTERVAL_MS = 650;                     // Stream interim captions every ~650ms
-  const MIN_PARTIAL_SAMPLES = TARGET_SAMPLE_RATE * 0.6; // Start emitting after 0.6s of speech
-  const PAUSE_FINALIZE_MS = 280;                       // Finalize quickly on natural pause
-  const MAX_WINDOW_SAMPLES = TARGET_SAMPLE_RATE * 4.5; // Commit & roll window at 4.5s
-  const OVERLAP_SAMPLES = Math.floor(TARGET_SAMPLE_RATE * 0.2);
+  const CAPTURE_BUFFER_SIZE = 1024; // 64ms incremental streaming frames
+  const SILENCE_RMS_THRESHOLD = 0.005;
+  const SILENCE_IDLE_GATE_MS = 1800; // Stop sending frames after 1.8s silence -> 0% idle CPU
 
   function computeRms(float32) {
     let sum = 0;
@@ -21,46 +17,10 @@
     return Math.sqrt(sum / (float32.length || 1));
   }
 
-  function concatFloat32(chunks) {
-    let total = 0;
-    for (const c of chunks) total += c.length;
-    const out = new Float32Array(total);
-    let offset = 0;
-    for (const c of chunks) {
-      out.set(c, offset);
-      offset += c.length;
-    }
-    return out;
-  }
-
-  function trimSilence(pcm) {
-    const frame = 320; // 20ms
-    let start = 0;
-    let end = pcm.length;
-
-    while (start + frame < end) {
-      if (computeRms(pcm.subarray(start, start + frame)) >= SILENCE_RMS_THRESHOLD * 0.7) {
-        break;
-      }
-      start += frame;
-    }
-    while (end - frame > start) {
-      if (computeRms(pcm.subarray(end - frame, end)) >= SILENCE_RMS_THRESHOLD * 0.7) {
-        break;
-      }
-      end -= frame;
-    }
-    // Keep tiny 60ms padding so word edges stay crisp
-    const pad = 960;
-    const s = Math.max(0, start - pad);
-    const e = Math.min(pcm.length, end + pad);
-    return pcm.subarray(s, e);
-  }
-
   class LiveAudioCapturer {
     constructor(options) {
       const opts = options || {};
-      this.onAudioChunk = opts.onAudioChunk || function () {};
+      this.onAudioFrame = opts.onAudioFrame || function () {};
       this.onStatus = opts.onStatus || function () {};
 
       this.active = false;
@@ -69,19 +29,13 @@
       this._source = null;
       this._processor = null;
       this._muteGain = null;
-
-      this._buffers = [];
-      this._sampleCount = 0;
-      this._hasSpeech = false;
       this._lastVoiceAt = 0;
-      this._lastEmitAt = 0;
-      this._inFlight = false;
     }
 
     async start() {
       if (this.active) return true;
 
-      this.onStatus("Starting low-latency system audio capture...");
+      this.onStatus("Starting low-latency system audio stream...");
       let stream = null;
       let captureKind = "system loopback";
 
@@ -131,80 +85,26 @@
       this._processor = this._audioCtx.createScriptProcessor(CAPTURE_BUFFER_SIZE, 1, 1);
       this._muteGain = this._audioCtx.createGain();
       this._muteGain.gain.value = 0;
-
-      this._buffers = [];
-      this._sampleCount = 0;
-      this._hasSpeech = false;
-      this._lastVoiceAt = 0;
-      this._lastEmitAt = 0;
-      this._inFlight = false;
-
-      const emitChunk = (pcm, isFinal) => {
-        const trimmed = trimSilence(pcm);
-        if (trimmed.length < 3200) return; // <200ms
-        // Copy out of subarray so IPC structured clone transfers only trimmed bytes
-        const copyBuf = new Float32Array(trimmed.length);
-        copyBuf.set(trimmed);
-        this._inFlight = true;
-        Promise.resolve(this.onAudioChunk(copyBuf, { isFinal }))
-          .catch(() => {})
-          .finally(() => {
-            this._inFlight = false;
-          });
-      };
+      this._lastVoiceAt = Date.now();
 
       this._processor.onaudioprocess = (event) => {
         if (!this.active) return;
         const input = event.inputBuffer.getChannelData(0);
-        const copy = new Float32Array(input.length);
-        copy.set(input);
-
-        const rms = computeRms(copy);
         const now = Date.now();
 
-        if (rms >= SILENCE_RMS_THRESHOLD) {
-          this._hasSpeech = true;
+        if (computeRms(input) >= SILENCE_RMS_THRESHOLD) {
           this._lastVoiceAt = now;
         }
 
-        if (!this._hasSpeech) return;
-
-        this._buffers.push(copy);
-        this._sampleCount += copy.length;
-
-        const silentPause =
-          this._sampleCount >= MIN_PARTIAL_SAMPLES &&
-          now - this._lastVoiceAt >= PAUSE_FINALIZE_MS;
-        const hitMax = this._sampleCount >= MAX_WINDOW_SAMPLES;
-
-        if (silentPause || hitMax) {
-          const fullChunk = concatFloat32(this._buffers);
-
-          if (hitMax && fullChunk.length > OVERLAP_SAMPLES) {
-            const tail = fullChunk.slice(fullChunk.length - OVERLAP_SAMPLES);
-            this._buffers = [tail];
-            this._sampleCount = tail.length;
-          } else {
-            this._buffers = [];
-            this._sampleCount = 0;
-            this._hasSpeech = false;
-          }
-
-          this._lastEmitAt = now;
-          emitChunk(fullChunk, true);
+        // Keep sending trailing silence up to 1.8s so Kaldi endpoint detector fires cleanly,
+        // then gate frames during extended silence so idle CPU stays at 0%.
+        if (now - this._lastVoiceAt > SILENCE_IDLE_GATE_MS) {
           return;
         }
 
-        // Streaming partial update every ~650ms while speech is ongoing (only when not busy)
-        if (
-          !this._inFlight &&
-          this._sampleCount >= MIN_PARTIAL_SAMPLES &&
-          now - this._lastEmitAt >= PARTIAL_INTERVAL_MS
-        ) {
-          const partialChunk = concatFloat32(this._buffers);
-          this._lastEmitAt = now;
-          emitChunk(partialChunk, false);
-        }
+        const copy = new Float32Array(input.length);
+        copy.set(input);
+        this.onAudioFrame(copy);
       };
 
       this._source.connect(this._processor);
@@ -212,16 +112,12 @@
       this._muteGain.connect(this._audioCtx.destination);
 
       this.active = true;
-      this.onStatus(`Streaming (${captureKind})`);
+      this.onStatus(`Live (${captureKind})`);
       return true;
     }
 
     stop() {
       this.active = false;
-      this._buffers = [];
-      this._sampleCount = 0;
-      this._hasSpeech = false;
-      this._inFlight = false;
 
       if (this._processor) {
         try {

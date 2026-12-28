@@ -38,12 +38,12 @@ Launch `mpv` with its JSON IPC socket enabled:
   ```
 > `mpv` exposes live `sub-text` over IPC **and** its file path for automatic sibling/embedded subtitle loading — zero manual `.srt` selection needed!
 
-### Option C — 🎙 Live Audio Mode (Works on *ANY* Player & *ANY* OS — Zero Subtitle Files!)
+### Option C — 🎙 Live Audio Mode (~150–250ms Streaming, Works on *ANY* Player & *ANY* OS — Zero Subtitle Files!)
 Works with **PotPlayer, QuickTime, Windows Media Player, VLC, Netflix desktop app, Kodi, Plex, Zoom, Discord, or videos with no subtitles at all**:
-1. Make sure you've run `npm install` in `desktop/` (installs `@huggingface/transformers` for local CPU Whisper inference — zero C++ build tools needed).
+1. Run `npm install` in `desktop/` (installs lightweight `sherpa-onnx-node` prebuilt binaries — no compiler needed).
 2. Click **`🎙 Live Audio`** in the top HUD bar.
-3. On first click, DeutschStream downloads the quantized local **`whisper-tiny.en`** model (~40 MB, cached in `~/.deutschstream/models/`).
-4. System playback audio (Windows WASAPI loopback / macOS ScreenCaptureKit / Linux PipeWire-PulseAudio) is transcribed locally in real time and converted straight into hybrid German subtitles with hover tooltips (`🔊` + pronunciation text) and end-of-session summaries!
+3. On first click, DeutschStream downloads the compact streaming **Zipformer-20M int8** English model (~41 MB, cached in `~/.deutschstream/models/zipformer-en-20M/`).
+4. Runs inside an isolated background worker thread capped at 2 CPU threads (<10% CPU, never freezes your PC!), streaming 64ms audio chunks word-by-word directly into DeutschStream's German immersion overlay!
 
 ### Option D — Universal Manual Sync (`.srt` / `.vtt` / `.mkv` File Picker)
 1. Switch mode to **Manual** in the HUD bar.

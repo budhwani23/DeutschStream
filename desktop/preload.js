@@ -9,8 +9,9 @@ contextBridge.exposeInMainWorld("dsDesktop", {
   getVocab: () => ipcRenderer.invoke("ds:get-vocab"),
   syncNow: () => ipcRenderer.invoke("ds:sync-now"),
   pickSubtitle: () => ipcRenderer.invoke("ds:pick-subtitle"),
-  initWhisper: () => ipcRenderer.invoke("ds:whisper-init"),
-  transcribeAudio: (pcmFloat32) => ipcRenderer.invoke("ds:transcribe-audio", pcmFloat32),
+  startAsr: () => ipcRenderer.invoke("ds:asr-start"),
+  sendAsrFrame: (pcmFloat32) => ipcRenderer.send("ds:asr-frame", pcmFloat32),
+  stopAsr: () => ipcRenderer.send("ds:asr-stop"),
   setInteractive: (interactive) => ipcRenderer.send("ds:set-interactive", Boolean(interactive)),
   playerCommand: (action, value) => ipcRenderer.invoke("ds:player-command", { action, value }),
   quit: () => ipcRenderer.send("ds:quit"),
@@ -50,9 +51,14 @@ contextBridge.exposeInMainWorld("dsDesktop", {
     ipcRenderer.on("ds:subtitle-loaded", handler);
     return () => ipcRenderer.removeListener("ds:subtitle-loaded", handler);
   },
-  onWhisperProgress: (cb) => {
+  onAsrProgress: (cb) => {
     const handler = (_evt, info) => cb(info);
-    ipcRenderer.on("ds:whisper-progress", handler);
-    return () => ipcRenderer.removeListener("ds:whisper-progress", handler);
+    ipcRenderer.on("ds:asr-progress", handler);
+    return () => ipcRenderer.removeListener("ds:asr-progress", handler);
+  },
+  onAsrTranscript: (cb) => {
+    const handler = (_evt, payload) => cb(payload);
+    ipcRenderer.on("ds:asr-transcript", handler);
+    return () => ipcRenderer.removeListener("ds:asr-transcript", handler);
   },
 });

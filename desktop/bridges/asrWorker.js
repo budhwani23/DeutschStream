@@ -1,0 +1,230 @@
+"use strict";
+
+const { parentPort, workerData } = require("worker_threads");
+const fs = require("fs");
+const path = require("path");
+
+const MODEL_BASE_URL =
+  "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/resolve/main";
+
+const MODEL_FILES = [
+  { name: "encoder-epoch-99-avg-1.int8.onnx", expectedMb: 40.9 },
+  { name: "decoder-epoch-99-avg-1.int8.onnx", expectedMb: 0.5 },
+  { name: "joiner-epoch-99-avg-1.int8.onnx", expectedMb: 0.3 },
+  { name: "tokens.txt", expectedMb: 0.01 },
+];
+
+const MODEL_DIR =
+  (workerData && workerData.modelDir) ||
+  path.join(process.env.HOME || process.env.USERPROFILE || ".", ".deutschstream", "models", "zipformer-en-20M");
+
+let recognizer = null;
+let stream = null;
+let lastText = "";
+
+function formatAsrText(raw) {
+  const clean = String(raw || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!clean) return "";
+
+  // Zipformer-en outputs UPPERCASE tokens; normalize to readable sentence case
+  const lower = clean.toLowerCase();
+  const formatted = lower
+    .replace(/(^|[.!?]\s+)([a-z])/g, (_, pre, ch) => pre + ch.toUpperCase())
+    .replace(/\bi\b/g, "I")
+    .replace(/\bi'([a-z]+)/g, "I'$1");
+  return formatted;
+}
+
+async function downloadFile(url, destPath, onPct) {
+  const tmpPath = `${destPath}.part`;
+  const resp = await fetch(url, { redirect: "follow" });
+  if (!resp.ok) {
+    throw new Error(`Failed downloading ${path.basename(destPath)} (HTTP ${resp.status})`);
+  }
+
+  const total = Number(resp.headers.get("content-length")) || 0;
+  let received = 0;
+
+  const writer = fs.createWriteStream(tmpPath);
+  const reader = resp.body.getReader();
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      received += value.byteLength;
+      writer.write(Buffer.from(value));
+      if (total > 0 && onPct) {
+        onPct(Math.min(100, Math.round((received / total) * 100)));
+      }
+    }
+    await new Promise((resolve, reject) => {
+      writer.end((err) => (err ? reject(err) : resolve()));
+    });
+    fs.renameSync(tmpPath, destPath);
+  } catch (err) {
+    try {
+      writer.destroy();
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    } catch (_) {}
+    throw err;
+  }
+}
+
+async function ensureModelDownloaded() {
+  if (!fs.existsSync(MODEL_DIR)) {
+    fs.mkdirSync(MODEL_DIR, { recursive: true });
+  }
+
+  for (let i = 0; i < MODEL_FILES.length; i++) {
+    const file = MODEL_FILES[i];
+    const dest = path.join(MODEL_DIR, file.name);
+    if (fs.existsSync(dest) && fs.statSync(dest).size > 100) {
+      continue;
+    }
+
+    parentPort.postMessage({
+      type: "progress",
+      status: "downloading",
+      file: file.name,
+      progress: 0,
+      message: `Downloading streaming speech model (${i + 1}/${MODEL_FILES.length}): ${file.name}...`,
+    });
+
+    let lastReported = -1;
+    await downloadFile(`${MODEL_BASE_URL}/${file.name}`, dest, (pct) => {
+      if (pct > lastReported && (pct >= lastReported + 5 || pct === 100)) {
+        lastReported = pct;
+        parentPort.postMessage({
+          type: "progress",
+          status: "downloading",
+          file: file.name,
+          progress: pct,
+          message: `Downloading streaming speech model (${pct}%)...`,
+        });
+      }
+    });
+  }
+}
+
+async function initRecognizer() {
+  if (recognizer && stream) {
+    parentPort.postMessage({ type: "ready" });
+    return;
+  }
+
+  let sherpa;
+  try {
+    sherpa = require("sherpa-onnx-node");
+  } catch (err) {
+    throw new Error(
+      'Missing "sherpa-onnx-node". Run "npm install" inside desktop/ and restart.'
+    );
+  }
+
+  await ensureModelDownloaded();
+
+  parentPort.postMessage({
+    type: "progress",
+    status: "loading",
+    progress: 95,
+    message: "Loading streaming Zipformer engine...",
+  });
+
+  recognizer = new sherpa.OnlineRecognizer({
+    featConfig: {
+      sampleRate: 16000,
+      featureDim: 80,
+    },
+    modelConfig: {
+      transducer: {
+        encoder: path.join(MODEL_DIR, "encoder-epoch-99-avg-1.int8.onnx"),
+        decoder: path.join(MODEL_DIR, "decoder-epoch-99-avg-1.int8.onnx"),
+        joiner: path.join(MODEL_DIR, "joiner-epoch-99-avg-1.int8.onnx"),
+      },
+      tokens: path.join(MODEL_DIR, "tokens.txt"),
+      // Cap threads strictly at 2 so it never hogs CPU or freezes the system
+      numThreads: 2,
+      provider: "cpu",
+      debug: 0,
+    },
+    decodingMethod: "greedy_search",
+    enableEndpoint: 1,
+    rule1MinTrailingSilence: 2.0,
+    rule2MinTrailingSilence: 0.7,
+    rule3MinUtteranceLength: 16,
+  });
+
+  stream = recognizer.createStream();
+  lastText = "";
+
+  parentPort.postMessage({
+    type: "progress",
+    status: "ready",
+    progress: 100,
+    message: "Streaming Live Audio ready (~200ms latency)",
+  });
+  parentPort.postMessage({ type: "ready" });
+}
+
+function handleAudioFrame(samples) {
+  if (!recognizer || !stream || !samples || samples.length === 0) return;
+
+  const float32 = samples instanceof Float32Array ? samples : new Float32Array(samples);
+  stream.acceptWaveform({ sampleRate: 16000, samples: float32 });
+
+  while (recognizer.isReady(stream)) {
+    recognizer.decode(stream);
+  }
+
+  const res = recognizer.getResult(stream);
+  const formatted = formatAsrText(res && res.text ? res.text : "");
+  const isEndpoint = recognizer.isEndpoint(stream);
+
+  // Keep subtitle lines concise: commit cleanly on neural endpoint or after ~20 words
+  const wordCount = formatted ? formatted.split(/\s+/).length : 0;
+  const shouldCommit = isEndpoint || wordCount >= 20;
+
+  if (formatted && formatted !== lastText) {
+    lastText = formatted;
+    parentPort.postMessage({
+      type: "transcript",
+      text: formatted,
+      isFinal: shouldCommit,
+    });
+  } else if (shouldCommit && lastText) {
+    parentPort.postMessage({
+      type: "transcript",
+      text: lastText,
+      isFinal: true,
+    });
+  }
+
+  if (shouldCommit) {
+    recognizer.reset(stream);
+    lastText = "";
+  }
+}
+
+parentPort.on("message", async (msg) => {
+  if (!msg || typeof msg !== "object") return;
+  try {
+    if (msg.type === "init") {
+      await initRecognizer();
+    } else if (msg.type === "audio") {
+      handleAudioFrame(msg.samples);
+    } else if (msg.type === "reset") {
+      if (recognizer && stream) {
+        recognizer.reset(stream);
+      }
+      lastText = "";
+    }
+  } catch (err) {
+    parentPort.postMessage({
+      type: "error",
+      error: err && err.message ? err.message : String(err),
+    });
+  }
+});
