@@ -246,9 +246,35 @@
     <!-- Slow-Replay / Live Audio Status Banner -->
     <div id="replayBanner" class="ds-replay-banner ds-hidden"></div>
 
-    <!-- Hybrid Subtitle Region -->
+    <!-- Hybrid Subtitle Region with History Navigation Arrows -->
     <div id="subtitleRegion" class="ds-subtitle-region ds-hidden">
-      <div id="subtitleBox" class="ds-subtitle-box"></div>
+      <div class="ds-subtitle-nav-wrap">
+        <button
+          type="button"
+          id="prevCueBtn"
+          class="ds-cue-nav-btn ds-interactive"
+          title="Previous caption (inspect earlier German words)"
+          aria-label="Previous caption"
+        >
+          ◀
+        </button>
+        <div id="subtitleBox" class="ds-subtitle-box"></div>
+        <button
+          type="button"
+          id="nextCueBtn"
+          class="ds-cue-nav-btn ds-interactive"
+          title="Next caption / return to live"
+          aria-label="Next caption"
+        >
+          ▶
+        </button>
+      </div>
+      <div id="historyIndicator" class="ds-history-indicator ds-interactive ds-hidden">
+        <span id="historyPosText">-1</span>
+        <button type="button" id="backToLiveBtn" class="ds-history-live-btn" title="Jump back to latest caption">
+          Back to Live
+        </button>
+      </div>
     </div>
 
     <!-- Shared Modal Slot (QuizModal & VideoSummaryModal) -->

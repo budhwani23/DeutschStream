@@ -245,6 +245,92 @@
       ? new DS.LiveCaptionChunker({ maxWordsPerView: 7 })
       : null;
 
+    // Caption history ring buffer so users can step backward (◀ / ▶) when paused to inspect earlier words
+    const MAX_CAPTION_HISTORY = 60;
+    const captionHistory = []; // Array<{ key, text, tokens }>
+    let historyViewIndex = -1; // -1 = live/latest; >=0 = browsing saved history index
+    let currentLiveHistoryIdx = -1;
+
+    const prevCueBtn = document.getElementById("prevCueBtn");
+    const nextCueBtn = document.getElementById("nextCueBtn");
+    const historyIndicator = document.getElementById("historyIndicator");
+    const historyPosText = document.getElementById("historyPosText");
+    const backToLiveBtn = document.getElementById("backToLiveBtn");
+
+    function updateHistoryNavUi() {
+      const total = captionHistory.length;
+      const inHistory = historyViewIndex >= 0 && historyViewIndex < total;
+      const activeIdx = inHistory ? historyViewIndex : total - 1;
+
+      if (prevCueBtn) {
+        prevCueBtn.disabled = total <= 1 || activeIdx <= 0;
+      }
+      if (nextCueBtn) {
+        nextCueBtn.disabled = !inHistory;
+      }
+      if (historyIndicator && historyPosText) {
+        if (inHistory) {
+          const stepsBack = total - 1 - historyViewIndex;
+          historyPosText.textContent = `History: ${historyViewIndex + 1} / ${total} (-${stepsBack})`;
+          historyIndicator.classList.remove("ds-hidden");
+        } else {
+          historyIndicator.classList.add("ds-hidden");
+        }
+      }
+    }
+
+    function recordCaptionHistory(key, text, tokens, replaceLatest) {
+      if (!text || !Array.isArray(tokens) || tokens.length === 0) return;
+      const entry = { key, text, tokens };
+
+      if (replaceLatest && currentLiveHistoryIdx >= 0 && currentLiveHistoryIdx < captionHistory.length) {
+        captionHistory[currentLiveHistoryIdx] = entry;
+      } else {
+        const last = captionHistory[captionHistory.length - 1];
+        if (last && last.text === text) {
+          captionHistory[captionHistory.length - 1] = entry;
+          currentLiveHistoryIdx = captionHistory.length - 1;
+        } else {
+          captionHistory.push(entry);
+          if (captionHistory.length > MAX_CAPTION_HISTORY) {
+            captionHistory.shift();
+            if (historyViewIndex > 0) historyViewIndex -= 1;
+            else if (historyViewIndex === 0) historyViewIndex = 0;
+          }
+          currentLiveHistoryIdx = captionHistory.length - 1;
+        }
+      }
+      updateHistoryNavUi();
+    }
+
+    function showHistoryEntry(idx) {
+      if (captionHistory.length === 0) return;
+      const clamped = Math.max(0, Math.min(captionHistory.length - 1, idx));
+      if (clamped >= captionHistory.length - 1) {
+        historyViewIndex = -1;
+        const latest = captionHistory[captionHistory.length - 1];
+        if (latest) overlay.renderTokens(latest.tokens);
+      } else {
+        historyViewIndex = clamped;
+        overlay.renderTokens(captionHistory[clamped].tokens);
+      }
+      updateHistoryNavUi();
+    }
+
+    function stepHistory(delta) {
+      if (captionHistory.length === 0) return;
+      const curIdx = historyViewIndex >= 0 ? historyViewIndex : captionHistory.length - 1;
+      showHistoryEntry(curIdx + delta);
+    }
+
+    function clearCaptionHistory() {
+      captionHistory.length = 0;
+      historyViewIndex = -1;
+      currentLiveHistoryIdx = -1;
+      updateHistoryNavUi();
+    }
+    updateHistoryNavUi();
+
     const controlBarAnchor = document.getElementById("controlBarAnchor");
     const controlBar = document.getElementById("controlBar");
     const expandChip = document.getElementById("expandChip");
@@ -477,7 +563,7 @@
           overlay.subtitleBox &&
           typeof overlay.subtitleBox.matches === "function" &&
           overlay.subtitleBox.matches(":hover");
-        if (virtualVideo.paused || isHoveringSub || liveAudioActive) {
+        if (virtualVideo.paused || isHoveringSub || liveAudioActive || historyViewIndex >= 0) {
           return;
         }
         if (lastCueKey !== "") {
@@ -512,7 +598,16 @@
         }
       }
 
-      overlay.renderTokens(result.tokens);
+      const replaceInHistory = isLiveStreamingCue && !cue.isNewChunk && currentLiveHistoryIdx >= 0;
+      recordCaptionHistory(cueKey, cue.text, result.tokens, replaceInHistory);
+      if (cue.isNewChunk) {
+        cue.isNewChunk = false;
+      }
+
+      // While user is actively browsing earlier captions with ◀/▶, don't yank them back to live
+      if (historyViewIndex < 0) {
+        overlay.renderTokens(result.tokens);
+      }
 
       if (shouldRecord && result.swapped.length > 0) {
         recordSessionWords(result.swapped);
@@ -542,6 +637,7 @@
       lastCueKey = "";
       summaryShownForTrack = false;
       subtitleOffset = 0;
+      clearCaptionHistory();
 
       const dur = srtAdapter.getDuration();
       desktop.playerCommand("manual-duration", dur);
@@ -563,6 +659,7 @@
       liveAudioCue = null;
       liveLockedLemmas.clear();
       if (liveChunker) liveChunker.reset();
+      clearCaptionHistory();
       if (liveCueClearTimer) {
         clearTimeout(liveCueClearTimer);
         liveCueClearTimer = null;
@@ -711,10 +808,12 @@
         if (!rawText) return;
 
         let displayText = rawText;
+        let isNewChunk = true;
         if (liveChunker) {
           const chunk = liveChunker.push(rawText, Boolean(payload.isFinal));
           if (chunk.skip || !chunk.text) return;
-          if (chunk.isNewChunk) {
+          isNewChunk = Boolean(chunk.isNewChunk);
+          if (isNewChunk) {
             liveLockedLemmas.clear();
           }
           displayText = chunk.text;
@@ -726,6 +825,7 @@
           endTime: nowSec + 5,
           text: displayText,
           isPartial: !payload.isFinal,
+          isNewChunk,
         };
         renderCurrentCue(true);
         // Never auto-clear live subtitles on silence/pause: keep the last view visible
@@ -1078,6 +1178,20 @@
           flashSyncButton((res && res.wordCount) || Object.keys(vocabTracker.getVocab()).length);
         } catch (_) {
           syncBtn.textContent = "↻ Sync";
+        }
+      });
+    }
+
+    if (prevCueBtn) {
+      prevCueBtn.addEventListener("click", () => stepHistory(-1));
+    }
+    if (nextCueBtn) {
+      nextCueBtn.addEventListener("click", () => stepHistory(1));
+    }
+    if (backToLiveBtn) {
+      backToLiveBtn.addEventListener("click", () => {
+        if (captionHistory.length > 0) {
+          showHistoryEntry(captionHistory.length - 1);
         }
       });
     }
