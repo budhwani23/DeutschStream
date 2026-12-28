@@ -311,22 +311,33 @@ body {
   display: none;
 }
 
+.secondary-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .secondary-action-btn {
   width: 100%;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 9px 12px;
+  padding: 9px 10px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .secondary-action-btn:hover {
   background: var(--surface-hover);
   border-color: var(--gold);
+}
+
+.secondary-action-btn.synced {
+  border-color: var(--green);
+  color: var(--green);
 }
 
 .footer {

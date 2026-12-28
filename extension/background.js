@@ -4,56 +4,97 @@ const DAILY_REVIEW_ALARM = "deutschstream_daily_review";
 const BADGE_REFRESH_ALARM = "deutschstream_badge_refresh";
 const NOTIFICATION_ID = "deutschstream_due_notification";
 const NATIVE_HOST_NAME = "com.deutschstream.host";
+const LOCAL_SYNC_URL = "http://127.0.0.1:47892/sync";
 
 let _syncingFromNative = false;
 
-async function syncVocabWithDesktopHost() {
+async function syncViaLocalhost(currentVocab) {
+  if (typeof fetch !== "function") return null;
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 1200) : null;
+  try {
+    const resp = await fetch(LOCAL_SYNC_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ vocab: currentVocab }),
+      signal: controller ? controller.signal : undefined,
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    if (data && data.ok && data.vocab) {
+      return {
+        vocab: data.vocab,
+        wordCount: data.wordCount || Object.keys(data.vocab).length,
+        transport: "localhost",
+      };
+    }
+  } catch (_) {
+    // Desktop HUD not running — fall back to Native Messaging
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  return null;
+}
+
+async function syncViaNativeMessaging(currentVocab) {
   if (
-    _syncingFromNative ||
     typeof chrome === "undefined" ||
     !chrome.runtime ||
     typeof chrome.runtime.sendNativeMessage !== "function"
   ) {
     return null;
   }
+  return new Promise((resolve) => {
+    try {
+      chrome.runtime.sendNativeMessage(
+        NATIVE_HOST_NAME,
+        { type: "SYNC_VOCAB", vocab: currentVocab },
+        (resp) => {
+          if (chrome.runtime.lastError || !resp || !resp.ok || !resp.vocab) {
+            resolve(null);
+            return;
+          }
+          resolve({
+            vocab: resp.vocab,
+            wordCount: Object.keys(resp.vocab).length,
+            transport: "native",
+          });
+        }
+      );
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+async function syncVocabWithDesktopHost() {
+  if (_syncingFromNative) return null;
 
   try {
     const data = await chrome.storage.local.get(["vocab"]);
     const currentVocab = data.vocab || {};
 
-    const response = await new Promise((resolve) => {
-      try {
-        chrome.runtime.sendNativeMessage(
-          NATIVE_HOST_NAME,
-          { type: "SYNC_VOCAB", vocab: currentVocab },
-          (resp) => {
-            if (chrome.runtime.lastError || !resp || !resp.ok) {
-              resolve(null);
-              return;
-            }
-            resolve(resp);
-          }
-        );
-      } catch (_) {
-        resolve(null);
-      }
-    });
+    // Try zero-installer localhost sync first (Electron HUD), then fall back to Native Messaging
+    const result =
+      (await syncViaLocalhost(currentVocab)) ||
+      (await syncViaNativeMessaging(currentVocab));
 
-    if (response && response.vocab) {
+    if (result && result.vocab) {
       const prevJson = JSON.stringify(currentVocab);
-      const nextJson = JSON.stringify(response.vocab);
+      const nextJson = JSON.stringify(result.vocab);
       if (prevJson !== nextJson) {
         _syncingFromNative = true;
         try {
-          await chrome.storage.local.set({ vocab: response.vocab });
+          await chrome.storage.local.set({ vocab: result.vocab });
         } finally {
           _syncingFromNative = false;
         }
+        await updateBadge(false);
       }
-      return response.vocab;
+      return result;
     }
   } catch (_) {
-    // Native host is optional; ignore when not installed
+    // Optional desktop sync
   }
   return null;
 }
@@ -182,7 +223,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
   if (message.type === "DEUTSCHSTREAM_SYNC_DESKTOP") {
-    syncVocabWithDesktopHost().then((vocab) => sendResponse({ synced: Boolean(vocab) }));
+    syncVocabWithDesktopHost().then((res) =>
+      sendResponse({
+        synced: Boolean(res),
+        wordCount: res ? res.wordCount : 0,
+        transport: res ? res.transport : null,
+      })
+    );
     return true;
   }
   if (message.type === "DEUTSCHSTREAM_OPEN_LESSON") {

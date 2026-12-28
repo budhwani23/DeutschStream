@@ -16,13 +16,16 @@ const {
 
 const localStore = require("./store/localStore");
 const { SyncManager } = require("./bridges/syncManager");
+const { LocalSyncServer } = require("./syncServer");
 
 const EXT_ROOT = path.resolve(__dirname, "..", "extension");
 
 let mainWindow = null;
 let tray = null;
 let syncManager = null;
+let syncServer = null;
 let isInteractive = false;
+let clickThroughLeaveTimer = null;
 
 function loadSharedJson(relPath) {
   try {
@@ -36,12 +39,27 @@ function loadSharedJson(relPath) {
 function setClickThrough(interactive) {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   const next = Boolean(interactive);
-  if (next === isInteractive) return;
-  isInteractive = next;
+
   if (next) {
-    mainWindow.setIgnoreMouseEvents(false);
+    if (clickThroughLeaveTimer) {
+      clearTimeout(clickThroughLeaveTimer);
+      clickThroughLeaveTimer = null;
+    }
+    if (!isInteractive) {
+      isInteractive = true;
+      mainWindow.setIgnoreMouseEvents(false);
+    }
   } else {
-    mainWindow.setIgnoreMouseEvents(true, { forward: true });
+    // Small debounce prevents rapid WS_EX_TRANSPARENT toggling on Windows DWM
+    if (clickThroughLeaveTimer) return;
+    clickThroughLeaveTimer = setTimeout(() => {
+      clickThroughLeaveTimer = null;
+      if (!mainWindow || mainWindow.isDestroyed()) return;
+      if (isInteractive) {
+        isInteractive = false;
+        mainWindow.setIgnoreMouseEvents(true, { forward: true });
+      }
+    }, 80);
   }
 }
 
@@ -49,18 +67,29 @@ function createHudWindow() {
   const display = screen.getPrimaryDisplay();
   const bounds = display.bounds;
 
+  // On Windows, matching exact display height on a transparent frameless window can
+  // trigger DWM fullscreen chrome/titlebar glitches; 1px shorter avoids it cleanly.
+  const safeHeight =
+    process.platform === "win32" ? Math.max(200, bounds.height - 1) : bounds.height;
+
   mainWindow = new BrowserWindow({
     x: bounds.x,
     y: bounds.y,
     width: bounds.width,
-    height: bounds.height,
+    height: safeHeight,
     frame: false,
+    titleBarStyle: "hidden",
+    thickFrame: false,
     transparent: true,
+    backgroundColor: "#00000000",
+    autoHideMenuBar: true,
     alwaysOnTop: true,
     resizable: false,
     movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
     hasShadow: false,
-    focusable: true,
     skipTaskbar: false,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -69,6 +98,10 @@ function createHudWindow() {
       sandbox: false,
     },
   });
+
+  // Ensure native menu bar is completely removed on Windows/Linux
+  mainWindow.setMenu(null);
+  mainWindow.setMenuBarVisibility(false);
 
   // Stay above fullscreen desktop media players on macOS & Windows
   try {
@@ -108,6 +141,22 @@ function createTray() {
         },
       },
       {
+        label: "Sync Vocabulary with Chrome",
+        click: () => {
+          if (syncServer) {
+            const res = syncServer.triggerDesktopSync();
+            if (mainWindow) {
+              mainWindow.webContents.send("ds:vocab-updated", res.vocab);
+              mainWindow.webContents.send("ds:sync-status", {
+                syncedAt: res.syncedAt,
+                wordCount: res.wordCount,
+                source: "desktop",
+              });
+            }
+          }
+        },
+      },
+      {
         label: "Open Video Word Summary (Ctrl/Cmd+Shift+S)",
         click: () => {
           if (mainWindow) mainWindow.webContents.send("ds:open-summary");
@@ -127,7 +176,6 @@ function createTray() {
 
 async function pickSubtitleFile() {
   if (!mainWindow) return null;
-  // Temporarily allow interaction while dialog is open
   setClickThrough(true);
   const result = await dialog.showOpenDialog(mainWindow, {
     title: "Select English Subtitle File (.srt or .vtt)",
@@ -176,11 +224,26 @@ function setupIpc() {
   });
 
   ipcMain.handle("ds:save-vocab", (_evt, vocab) => {
-    return localStore.mergeAndSaveVocab(vocab);
+    const merged = localStore.mergeAndSaveVocab(vocab);
+    if (syncServer) {
+      syncServer.notifyClients("sync_requested", {
+        syncedAt: Date.now(),
+        wordCount: Object.keys(merged).length,
+      });
+    }
+    return merged;
   });
 
   ipcMain.handle("ds:get-vocab", () => {
     return localStore.getVocab();
+  });
+
+  ipcMain.handle("ds:sync-now", () => {
+    if (syncServer) {
+      return syncServer.triggerDesktopSync();
+    }
+    const vocab = localStore.getVocab();
+    return { ok: true, vocab, wordCount: Object.keys(vocab).length, syncedAt: Date.now() };
   });
 
   ipcMain.handle("ds:pick-subtitle", () => {
@@ -226,7 +289,7 @@ function setupIpc() {
 }
 
 function setupExternalVocabWatcher() {
-  localStore.getSettings(); // ensures directory exists on first write
+  localStore.getSettings();
   fs.watchFile(localStore.VOCAB_FILE, { interval: 2000 }, () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send("ds:vocab-updated", localStore.getVocab());
@@ -234,8 +297,20 @@ function setupExternalVocabWatcher() {
   });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  Menu.setApplicationMenu(null);
   setupIpc();
+
+  syncServer = new LocalSyncServer({
+    onVocabSynced: (merged, meta) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send("ds:vocab-updated", merged);
+        mainWindow.webContents.send("ds:sync-status", meta);
+      }
+    },
+  });
+  await syncServer.start();
+
   createHudWindow();
   createTray();
   setupExternalVocabWatcher();
@@ -260,7 +335,9 @@ app.whenReady().then(() => {
 
 app.on("will-quit", () => {
   globalShortcut.unregisterAll();
+  if (clickThroughLeaveTimer) clearTimeout(clickThroughLeaveTimer);
   if (syncManager) syncManager.stop();
+  if (syncServer) syncServer.stop();
   fs.unwatchFile(localStore.VOCAB_FILE);
 });
 

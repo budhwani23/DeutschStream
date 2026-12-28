@@ -236,6 +236,7 @@
     let summaryShownForTrack = false;
     let currentMediaName = "";
 
+    const controlBarAnchor = document.getElementById("controlBarAnchor");
     const controlBar = document.getElementById("controlBar");
     const expandChip = document.getElementById("expandChip");
     const chipSyncLabel = document.getElementById("chipSyncLabel");
@@ -251,6 +252,7 @@
     const offsetMinusBtn = document.getElementById("offsetMinusBtn");
     const offsetPlusBtn = document.getElementById("offsetPlusBtn");
     const timeReadout = document.getElementById("timeReadout");
+    const syncBtn = document.getElementById("syncBtn");
     const summaryBtn = document.getElementById("summaryBtn");
     const configBtn = document.getElementById("configBtn");
     const collapseBtn = document.getElementById("collapseBtn");
@@ -472,15 +474,33 @@
       }
     });
 
+    let syncFeedbackTimer = null;
+    function flashSyncButton(wordCount) {
+      if (!syncBtn) return;
+      syncBtn.textContent = `✓ ${wordCount}`;
+      syncBtn.classList.add("ds-synced");
+      if (syncFeedbackTimer) clearTimeout(syncFeedbackTimer);
+      syncFeedbackTimer = setTimeout(() => {
+        syncBtn.textContent = "↻ Sync";
+        syncBtn.classList.remove("ds-synced");
+      }, 2500);
+    }
+
     desktop.onVocabUpdated((vocab) => {
       vocabTracker.setVocab(vocab || {});
       renderCurrentCue(true);
     });
 
+    if (typeof desktop.onSyncStatus === "function") {
+      desktop.onSyncStatus((meta) => {
+        flashSyncButton((meta && meta.wordCount) || Object.keys(vocabTracker.getVocab()).length);
+      });
+    }
+
     desktop.onSubtitleLoaded(loadSubtitlePayload);
 
     desktop.onToggleBar(() => {
-      const hidden = controlBar.classList.toggle("ds-hidden");
+      const hidden = controlBarAnchor.classList.toggle("ds-hidden");
       expandChip.classList.toggle("ds-hidden", !hidden);
     });
 
@@ -539,6 +559,22 @@
       renderCurrentCue(true);
     });
 
+    if (syncBtn) {
+      syncBtn.addEventListener("click", async () => {
+        syncBtn.textContent = "Syncing...";
+        try {
+          const res = await desktop.syncNow();
+          if (res && res.vocab) {
+            vocabTracker.setVocab(res.vocab);
+            renderCurrentCue(true);
+          }
+          flashSyncButton((res && res.wordCount) || Object.keys(vocabTracker.getVocab()).length);
+        } catch (_) {
+          syncBtn.textContent = "↻ Sync";
+        }
+      });
+    }
+
     summaryBtn.addEventListener("click", () => openSummary());
 
     configBtn.addEventListener("click", () => {
@@ -560,12 +596,12 @@
     });
 
     collapseBtn.addEventListener("click", () => {
-      controlBar.classList.add("ds-hidden");
+      controlBarAnchor.classList.add("ds-hidden");
       expandChip.classList.remove("ds-hidden");
     });
 
     expandChip.addEventListener("click", () => {
-      controlBar.classList.remove("ds-hidden");
+      controlBarAnchor.classList.remove("ds-hidden");
       expandChip.classList.add("ds-hidden");
     });
 

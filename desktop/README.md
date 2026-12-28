@@ -45,9 +45,15 @@ Launch `mpv` with its JSON IPC socket enabled:
 
 ---
 
-## 3. Sync Vocabulary With the Chrome Extension (Native Messaging)
+## 3. Sync Vocabulary With the Chrome Extension
 
-Install the Chrome Native Messaging host (`com.deutschstream.host`) so words learned in VLC/mpv and words learned on YouTube/Netflix automatically merge via `~/.deutschstream/vocab.json`:
+### Zero-Setup Instant Sync (Recommended)
+While the Electron Desktop HUD is running, it exposes a localhost-only sync endpoint (`127.0.0.1:47892`):
+- Click **`↻ Sync Desktop`** in the Chrome extension popup (or **`↻ Sync`** in the Electron HUD bar) to merge vocabulary both ways immediately — no installer required!
+- Opening the Chrome popup or answering quizzes also auto-syncs quietly in the background.
+
+### Optional: Native Messaging Host (Sync Even When Desktop App Is Closed)
+Install the Chrome Native Messaging host (`com.deutschstream.host`) if you want Chrome to keep syncing with `~/.deutschstream/vocab.json` even while the Electron app is closed:
 
 1. Open `chrome://extensions`, enable **Developer mode**, and copy **DeutschStream**'s Extension ID.
 2. Run the installer for your OS:

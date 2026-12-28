@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld("dsDesktop", {
   saveSettings: (patch) => ipcRenderer.invoke("ds:save-settings", patch),
   saveVocab: (vocab) => ipcRenderer.invoke("ds:save-vocab", vocab),
   getVocab: () => ipcRenderer.invoke("ds:get-vocab"),
+  syncNow: () => ipcRenderer.invoke("ds:sync-now"),
   pickSubtitle: () => ipcRenderer.invoke("ds:pick-subtitle"),
   setInteractive: (interactive) => ipcRenderer.send("ds:set-interactive", Boolean(interactive)),
   playerCommand: (action, value) => ipcRenderer.invoke("ds:player-command", { action, value }),
@@ -21,6 +22,11 @@ contextBridge.exposeInMainWorld("dsDesktop", {
     const handler = (_evt, vocab) => cb(vocab);
     ipcRenderer.on("ds:vocab-updated", handler);
     return () => ipcRenderer.removeListener("ds:vocab-updated", handler);
+  },
+  onSyncStatus: (cb) => {
+    const handler = (_evt, meta) => cb(meta);
+    ipcRenderer.on("ds:sync-status", handler);
+    return () => ipcRenderer.removeListener("ds:sync-status", handler);
   },
   onToggleBar: (cb) => {
     const handler = () => cb();

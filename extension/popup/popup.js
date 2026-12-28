@@ -18,6 +18,7 @@
   const dueCountEl = document.getElementById("dueCount");
   const openLessonBtn = document.getElementById("openLessonBtn");
   const openSummaryBtn = document.getElementById("openSummaryBtn");
+  const syncDesktopBtn = document.getElementById("syncDesktopBtn");
   const lessonDuePill = document.getElementById("lessonDuePill");
   const statusMessage = document.getElementById("statusMessage");
 
@@ -166,6 +167,50 @@
         }
       });
     }
+
+    async function runDesktopSync(silent) {
+      if (!syncDesktopBtn) return;
+      if (!silent) {
+        syncDesktopBtn.textContent = "Syncing...";
+      }
+      try {
+        const resp = await chrome.runtime.sendMessage({ type: "DEUTSCHSTREAM_SYNC_DESKTOP" });
+        if (resp && resp.synced) {
+          syncDesktopBtn.textContent = `✓ Synced (${resp.wordCount})`;
+          syncDesktopBtn.classList.add("synced");
+          if (!silent) {
+            statusMessage.textContent = `Synced ${resp.wordCount} words via ${resp.transport}`;
+          }
+          setTimeout(() => {
+            syncDesktopBtn.textContent = "↻ Sync Desktop";
+            syncDesktopBtn.classList.remove("synced");
+          }, 2500);
+        } else if (!silent) {
+          syncDesktopBtn.textContent = "↻ Sync Desktop";
+          statusMessage.textContent = "Desktop HUD not running (start desktop app to sync)";
+        }
+      } catch (_) {
+        if (!silent) {
+          syncDesktopBtn.textContent = "↻ Sync Desktop";
+          statusMessage.textContent = "Desktop sync unavailable";
+        }
+      }
+    }
+
+    if (syncDesktopBtn) {
+      syncDesktopBtn.addEventListener("click", () => runDesktopSync(false));
+      // Quiet auto-sync on popup open so stats stay fresh
+      runDesktopSync(true);
+    }
+
+    // Listen to live Desktop HUD sync events while popup is open
+    try {
+      const es = new EventSource("http://127.0.0.1:47892/events");
+      es.addEventListener("sync_requested", () => {
+        runDesktopSync(true);
+      });
+      window.addEventListener("unload", () => es.close());
+    } catch (_) {}
 
     chrome.storage.onChanged.addListener((changes, areaName) => {
       if (areaName !== "local") return;
