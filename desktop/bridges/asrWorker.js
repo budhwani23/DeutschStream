@@ -216,6 +216,9 @@ async function initRecognizer() {
 
   try {
     sherpa = require("sherpa-onnx-node");
+    if (typeof sherpa.setExternalBufferEnabled === "function") {
+      sherpa.setExternalBufferEnabled(false);
+    }
   } catch (err) {
     throw new Error(
       'Missing "sherpa-onnx-node". Run "npm install" inside desktop/ and restart.'
@@ -280,16 +283,49 @@ async function initRecognizer() {
   parentPort.postMessage({ type: "ready" });
 }
 
+function resampleJsFallback(samples, srcRate, dstRate) {
+  const ratio = srcRate / dstRate;
+  const outLen = Math.max(1, Math.floor(samples.length / ratio));
+  const out = new Float32Array(outLen);
+  if (Math.abs(ratio - Math.round(ratio)) < 0.001) {
+    // Exact integer decimation (e.g. 48kHz -> 16kHz = 3:1) with box anti-aliasing filter
+    const step = Math.round(ratio);
+    const inv = 1 / step;
+    for (let i = 0; i < outLen; i++) {
+      let acc = 0;
+      const base = i * step;
+      for (let k = 0; k < step; k++) acc += samples[base + k];
+      out[i] = acc * inv;
+    }
+    return out;
+  }
+  for (let i = 0; i < outLen; i++) {
+    const pos = i * ratio;
+    const i0 = Math.floor(pos);
+    const i1 = Math.min(samples.length - 1, i0 + 1);
+    const frac = pos - i0;
+    out[i] = samples[i0] * (1 - frac) + samples[i1] * frac;
+  }
+  return out;
+}
+
 function resampleTo16k(samples, sampleRate) {
   const rate = Number(sampleRate) > 0 ? Math.round(Number(sampleRate)) : TARGET_RATE;
   const float32 = samples instanceof Float32Array ? samples : new Float32Array(samples);
   if (rate === TARGET_RATE) return float32;
 
-  if (!resampler || resamplerInputRate !== rate) {
-    resampler = new sherpa.LinearResampler(rate, TARGET_RATE);
-    resamplerInputRate = rate;
+  try {
+    if (!resampler || resamplerInputRate !== rate) {
+      resampler = new sherpa.LinearResampler(rate, TARGET_RATE);
+      resamplerInputRate = rate;
+    }
+    return resampler.resample(float32);
+  } catch (_) {
+    // Fallback if Electron V8 memory cage rejects external buffers in native resampler
+    resampler = null;
+    resamplerInputRate = 0;
+    return resampleJsFallback(float32, rate, TARGET_RATE);
   }
-  return resampler.resample(float32);
 }
 
 function flushActiveUtterance(keepTailOverlap) {
@@ -373,8 +409,13 @@ function handleAudioFrame(samples, sampleRate, sentAt) {
     // 1. Prefer Silero VAD's clean natural-pause segments whenever available
     let vadEmitted = false;
     while (!vad.isEmpty()) {
-      const seg = vad.front();
-      vad.pop();
+      let seg = null;
+      try {
+        // CRITICAL for Electron (V8 memory cage): pass false to disable external ArrayBuffers!
+        seg = vad.front(false);
+      } finally {
+        vad.pop();
+      }
       if (seg && seg.samples && seg.samples.length >= TARGET_RATE * 0.25) {
         const text = decodeSamples(seg.samples);
         if (text) {
@@ -452,8 +493,12 @@ parentPort.on("message", async (msg) => {
         try {
           vad.flush();
           while (!vad.isEmpty()) {
-            const seg = vad.front();
-            vad.pop();
+            let seg = null;
+            try {
+              seg = vad.front(false);
+            } finally {
+              vad.pop();
+            }
             if (seg && seg.samples && seg.samples.length >= TARGET_RATE * 0.25) {
               const text = decodeSamples(seg.samples);
               if (text) {
