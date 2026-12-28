@@ -84,6 +84,8 @@ function restoreCpu(winPkgDir) {
   for (const name of fs.readdirSync(backupDir)) {
     fs.copyFileSync(path.join(backupDir, name), path.join(winPkgDir, name));
   }
+  const cudaProvDll = path.join(winPkgDir, "onnxruntime_providers_cuda.dll");
+  if (fs.existsSync(cudaProvDll)) fs.unlinkSync(cudaProvDll);
   if (fs.existsSync(marker)) fs.unlinkSync(marker);
   console.log("Restored original CPU DLLs in", winPkgDir);
 }
@@ -278,6 +280,13 @@ async function main() {
       }
     }
 
+    // Prefer DLLs from bin/ or lib/ consistently and log each replaced DLL
+    dlls.sort((a, b) => {
+      const aBin = a.toLowerCase().includes(`${path.sep}bin${path.sep}`) ? 1 : 0;
+      const bBin = b.toLowerCase().includes(`${path.sep}bin${path.sep}`) ? 1 : 0;
+      return aBin - bBin;
+    });
+
     let copied = 0;
     for (const dllPath of dlls) {
       const base = path.basename(dllPath);
@@ -286,7 +295,10 @@ async function main() {
         base.toLowerCase().includes("sherpa-onnx") ||
         base.toLowerCase().includes("cargs")
       ) {
-        fs.copyFileSync(dllPath, path.join(winPkgDir, base));
+        const dest = path.join(winPkgDir, base);
+        fs.copyFileSync(dllPath, dest);
+        const mb = (fs.statSync(dest).size / 1048576).toFixed(1);
+        console.log(`  + ${base} (${mb} MB)`);
         copied++;
       }
     }

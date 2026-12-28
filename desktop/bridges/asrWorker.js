@@ -425,15 +425,11 @@ function hasCudaRuntimeFiles() {
   try {
     const winPkgDir = path.dirname(require.resolve("sherpa-onnx-win-x64/package.json"));
     const marker = path.join(winPkgDir, ".gpu-provider.json");
-    if (fs.existsSync(marker)) {
-      const meta = JSON.parse(fs.readFileSync(marker, "utf8"));
-      return meta && meta.provider ? String(meta.provider) : true;
+    if (!fs.existsSync(marker)) {
+      return false;
     }
-    // Also detect manual DLL drop-in (onnxruntime_providers_cuda.dll / directml.dll)
-    const files = fs.readdirSync(winPkgDir).map((f) => f.toLowerCase());
-    if (files.some((f) => f.includes("providers_cuda") || f.includes("cudart"))) return "cuda";
-    if (files.some((f) => f.includes("directml"))) return "directml";
-    return false;
+    const meta = JSON.parse(fs.readFileSync(marker, "utf8"));
+    return meta && meta.provider ? String(meta.provider) : false;
   } catch (_) {
     return false;
   }
@@ -556,6 +552,8 @@ function tryRestoreWindowsCpuBackup() {
     for (const name of fs.readdirSync(backupDir)) {
       fs.copyFileSync(path.join(backupDir, name), path.join(winPkgDir, name));
     }
+    const cudaProvDll = path.join(winPkgDir, "onnxruntime_providers_cuda.dll");
+    if (fs.existsSync(cudaProvDll)) fs.unlinkSync(cudaProvDll);
     if (fs.existsSync(marker)) fs.unlinkSync(marker);
     return true;
   } catch (_) {
