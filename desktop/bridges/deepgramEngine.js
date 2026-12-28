@@ -1,6 +1,16 @@
 "use strict";
 
+const https = require("https");
+
 const TARGET_RATE = 16000;
+
+function sanitizeDeepgramKey(raw) {
+  return String(raw || "")
+    .trim()
+    .replace(/^["']+|["']+$/g, "")
+    .replace(/^(authorization:\s*)?(token|bearer)\s+/i, "")
+    .trim();
+}
 
 function resampleFloat32(samples, srcRate, dstRate) {
   if (srcRate === dstRate) return samples;
@@ -28,20 +38,69 @@ function resampleFloat32(samples, srcRate, dstRate) {
   return out;
 }
 
-function float32ToPcm16Buffer(float32) {
-  const buf = Buffer.allocUnsafe(float32.length * 2);
+function float32ToPcm16Uint8(float32) {
+  const bytes = new Uint8Array(float32.length * 2);
+  const view = new DataView(bytes.buffer);
   for (let i = 0; i < float32.length; i++) {
     const clamped = Math.max(-1, Math.min(1, float32[i]));
     const s = clamped < 0 ? Math.round(clamped * 32768) : Math.round(clamped * 32767);
-    buf.writeInt16LE(s, i * 2);
+    view.setInt16(i * 2, s, true);
   }
-  return buf;
+  return bytes;
+}
+
+function diagnoseDeepgramFailure(wsUrl, apiKey) {
+  return new Promise((resolve) => {
+    try {
+      const u = new URL(wsUrl);
+      if (u.protocol !== "wss:") return resolve("");
+      const req = https.request(
+        {
+          hostname: u.hostname,
+          port: u.port || 443,
+          path: `${u.pathname}${u.search}`,
+          method: "GET",
+          headers: {
+            Authorization: `Token ${apiKey}`,
+            Upgrade: "websocket",
+            Connection: "Upgrade",
+            "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==",
+            "Sec-WebSocket-Version": "13",
+          },
+          timeout: 3500,
+        },
+        (res) => {
+          let body = "";
+          res.on("data", (c) => (body += c));
+          res.on("end", () => {
+            const dgErr = res.headers["dg-error"] || "";
+            let errMsg = dgErr;
+            if (!errMsg && body) {
+              try {
+                const parsed = JSON.parse(body);
+                errMsg = parsed.err_msg || parsed.message || "";
+              } catch (_) {}
+            }
+            resolve(errMsg ? `HTTP ${res.statusCode}: ${errMsg}` : `HTTP ${res.statusCode}`);
+          });
+        }
+      );
+      req.on("timeout", () => {
+        req.destroy();
+        resolve("Network timeout");
+      });
+      req.on("error", (err) => resolve(err && err.message ? err.message : ""));
+      req.end();
+    } catch (_) {
+      resolve("");
+    }
+  });
 }
 
 /**
  * Optional Cloud Streaming ASR Engine (Deepgram Nova-3 / Nova-2 BYOK).
- * Streams 16kHz linear16 PCM over WebSocket for ~200ms latency, near-human accuracy,
- * and ~0% local CPU/GPU usage.
+ * Streams 16kHz linear16 PCM over WebSocket using native Authorization: Token header
+ * for ~200ms latency, near-human accuracy, and ~0% local CPU/GPU usage.
  */
 class DeepgramAsrEngine {
   constructor(options) {
@@ -50,11 +109,13 @@ class DeepgramAsrEngine {
     this.onTranscript = opts.onTranscript || function () {};
     this.onError = opts.onError || function () {};
     this._WebSocketCtor = opts.WebSocketCtor || globalThis.WebSocket;
+    this._diagnose = opts.diagnose !== undefined ? Boolean(opts.diagnose) : true;
 
     this._ws = null;
     this._ready = false;
     this._keepAliveTimer = null;
     this._lastText = "";
+    this._errored = false;
   }
 
   isReady() {
@@ -63,9 +124,9 @@ class DeepgramAsrEngine {
 
   async ensureStarted(config) {
     const cfg = config || {};
-    const apiKey = String(cfg.deepgramApiKey || "").trim();
+    const apiKey = sanitizeDeepgramKey(cfg.deepgramApiKey);
     if (!apiKey) {
-      const msg = "Deepgram API key required. Add your key in Settings (⚙) -> Live Audio.";
+      const msg = "Deepgram API key required. Click 'Keys' in the top bar to paste your key.";
       this.onError(msg);
       return { ok: false, error: msg };
     }
@@ -92,7 +153,6 @@ class DeepgramAsrEngine {
       channels: "1",
     });
 
-    // Optional hotwords/keyterms boost
     const hotwords = String(cfg.hotwords || "")
       .split(/[\r\n,]+/)
       .map((s) => s.trim())
@@ -112,6 +172,7 @@ class DeepgramAsrEngine {
 
     return new Promise((resolve) => {
       let settled = false;
+      this._errored = false;
       const finish = (res) => {
         if (!settled) {
           settled = true;
@@ -127,8 +188,17 @@ class DeepgramAsrEngine {
       }, 10000);
 
       try {
-        // Deepgram natively authenticates standard WebSocket clients via ["token", apiKey] subprotocol
-        const ws = new this._WebSocketCtor(url, ["token", apiKey]);
+        // Use Node/Undici native Authorization: Token header (avoids Sec-WebSocket-Protocol handshake failures)
+        let ws;
+        try {
+          ws = new this._WebSocketCtor(url, {
+            headers: {
+              Authorization: `Token ${apiKey}`,
+            },
+          });
+        } catch (_) {
+          ws = new this._WebSocketCtor(url, ["token", apiKey]);
+        }
         ws.binaryType = "arraybuffer";
         this._ws = ws;
 
@@ -142,7 +212,7 @@ class DeepgramAsrEngine {
                 this._ws.send(JSON.stringify({ type: "KeepAlive" }));
               } catch (_) {}
             }
-          }, 8000);
+          }, 6000);
 
           this.onProgress({
             status: "ready",
@@ -176,17 +246,27 @@ class DeepgramAsrEngine {
           } catch (_) {}
         });
 
-        ws.addEventListener("error", () => {
+        ws.addEventListener("error", async (evt) => {
           clearTimeout(timeout);
-          const msg = "Deepgram WebSocket error — verify your API key and connection.";
-          this.onError(msg);
-          if (!this._ready) {
-            this.stop();
-            finish({ ok: false, error: msg });
+          if (this._errored) return;
+          this._errored = true;
+          const wasReady = this._ready;
+          this.stop();
+
+          const rawDetail = (evt && (evt.message || (evt.error && evt.error.message))) || "";
+          let detail = rawDetail;
+          if (!wasReady && this._diagnose) {
+            const diag = await diagnoseDeepgramFailure(url, apiKey);
+            if (diag) detail = diag;
           }
+          const msg = detail
+            ? `Deepgram WebSocket error (${detail}) - verify your API key in Keys.`
+            : "Deepgram WebSocket error - verify your API key and internet connection.";
+          this.onError(msg);
+          finish({ ok: false, error: msg });
         });
 
-        ws.addEventListener("close", () => {
+        ws.addEventListener("close", (evt) => {
           clearTimeout(timeout);
           this._ready = false;
           if (this._keepAliveTimer) {
@@ -194,7 +274,8 @@ class DeepgramAsrEngine {
             this._keepAliveTimer = null;
           }
           if (!settled) {
-            finish({ ok: false, error: "Deepgram connection closed before ready." });
+            const code = evt && evt.code ? ` (code ${evt.code})` : "";
+            finish({ ok: false, error: `Deepgram connection closed${code}.` });
           }
         });
       } catch (err) {
@@ -213,9 +294,9 @@ class DeepgramAsrEngine {
     const rate = Number(sampleRate) > 0 ? Number(sampleRate) : TARGET_RATE;
     const float32 = pcmData instanceof Float32Array ? pcmData : new Float32Array(pcmData);
     const pcm16k = resampleFloat32(float32, rate, TARGET_RATE);
-    const buf = float32ToPcm16Buffer(pcm16k);
+    const bytes = float32ToPcm16Uint8(pcm16k);
     try {
-      this._ws.send(buf);
+      this._ws.send(bytes);
     } catch (_) {}
   }
 
@@ -242,4 +323,4 @@ class DeepgramAsrEngine {
   }
 }
 
-module.exports = { DeepgramAsrEngine, float32ToPcm16Buffer };
+module.exports = { DeepgramAsrEngine, float32ToPcm16Uint8, sanitizeDeepgramKey };
