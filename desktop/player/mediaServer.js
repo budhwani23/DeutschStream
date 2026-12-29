@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { spawn } = require("child_process");
-const { getFfmpegPath } = require("./ffmpegUtil");
+const { getFfmpegPath, hasNvencEncoder } = require("./ffmpegUtil");
 
 const MIME_BY_EXT = {
   ".mp4": "video/mp4",
@@ -18,11 +18,25 @@ const MIME_BY_EXT = {
   ".wav": "audio/wav",
 };
 
+// Video codecs that Electron/Chromium decodes natively in fragmented MP4 (0% CPU video copy!)
+const PASSTHROUGH_VIDEO_CODECS = new Set(["h264", "hevc", "h265", "vp9", "av1"]);
+
+// CORS headers required for `<video crossorigin="anonymous">` from file:// renderer
+// (enables Web Audio API 200% boost + 5-band EQ and `<canvas>` PNG snapshots).
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+  "Access-Control-Allow-Headers": "Range",
+  "Access-Control-Expose-Headers": "Content-Range, Content-Length, Accept-Ranges",
+};
+
 /**
- * Localhost-only HTTP media server for the Electron Desktop Media Player.
+ * Localhost-only HTTP media server for DeutschStream VLC-Pro Player.
  * - `/media/<id>`: Zero-overhead HTTP 206 byte-range streaming for native MP4/WebM/MOV.
- * - `/remux/<id>?start=<sec>`: On-the-fly fragmented MP4 remux (video copy + AAC audio)
- *   via bundled `ffmpeg-static` so MKV/AVI/AC3/DTS files play seamlessly in `<video>`.
+ * - `/remux/<id>?start=<sec>&audio=<idx>`: On-the-fly fragmented MP4 remux with zero-CPU
+ *   H.264 / 4K HEVC (hvc1) / VP9 / AV1 video passthrough, selectable audio track, and
+ *   NVENC hardware fallback for exotic legacy codecs.
+ * - `/net?url=<encoded>`: Proxies & remuxes HLS (.m3u8) / RTSP / HTTP network streams cleanly!
  */
 class LocalMediaServer {
   constructor() {
@@ -61,9 +75,31 @@ class LocalMediaServer {
     };
   }
 
+  getNetworkProxyUrl(rawUrl) {
+    return `http://127.0.0.1:${this._port}/net?url=${encodeURIComponent(String(rawUrl || ""))}`;
+  }
+
   _handleRequest(req, res) {
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, CORS_HEADERS);
+      res.end();
+      return;
+    }
+
     const parsed = new URL(req.url || "/", `http://127.0.0.1:${this._port}`);
     const parts = parsed.pathname.split("/").filter(Boolean);
+
+    if (parts.length === 1 && parts[0] === "net") {
+      const targetUrl = parsed.searchParams.get("url") || "";
+      if (!/^(https?|rtsp|rtmp):\/\//i.test(targetUrl)) {
+        res.writeHead(400);
+        res.end("Invalid network stream URL");
+        return;
+      }
+      this._serveNetworkRemux(req, res, targetUrl);
+      return;
+    }
+
     if (parts.length !== 2) {
       res.writeHead(404);
       res.end("Not found");
@@ -82,7 +118,8 @@ class LocalMediaServer {
       this._serveRangeFile(req, res, entry.filePath);
     } else if (route === "remux") {
       const startSec = Math.max(0, Number(parsed.searchParams.get("start")) || 0);
-      this._serveRemuxStream(req, res, entry, startSec);
+      const audioIdx = Math.max(0, Number(parsed.searchParams.get("audio")) || 0);
+      this._serveRemuxStream(req, res, entry, startSec, audioIdx);
     } else {
       res.writeHead(404);
       res.end("Unknown route");
@@ -101,13 +138,14 @@ class LocalMediaServer {
       const start = match && match[1] ? Number(match[1]) : 0;
       const end = match && match[2] ? Math.min(total - 1, Number(match[2])) : total - 1;
       if (start >= total || start > end) {
-        res.writeHead(416, { "Content-Range": `bytes */${total}` });
+        res.writeHead(416, { ...CORS_HEADERS, "Content-Range": `bytes */${total}` });
         res.end();
         return;
       }
 
       const chunkSize = end - start + 1;
       res.writeHead(206, {
+        ...CORS_HEADERS,
         "Content-Range": `bytes ${start}-${end}/${total}`,
         "Accept-Ranges": "bytes",
         "Content-Length": chunkSize,
@@ -123,6 +161,7 @@ class LocalMediaServer {
       stream.pipe(res);
     } else {
       res.writeHead(200, {
+        ...CORS_HEADERS,
         "Content-Length": total,
         "Accept-Ranges": "bytes",
         "Content-Type": contentType,
@@ -138,21 +177,33 @@ class LocalMediaServer {
     }
   }
 
-  _serveRemuxStream(req, res, entry, startSec) {
+  async _serveRemuxStream(req, res, entry, startSec, audioIdx) {
     const bin = getFfmpegPath();
     const vCodec = String((entry.info && entry.info.videoCodec) || "").toLowerCase();
-    const canCopyVideo = !vCodec || vCodec === "h264";
+    const canCopyVideo = !vCodec || PASSTHROUGH_VIDEO_CODECS.has(vCodec);
+    const isHevc = vCodec === "hevc" || vCodec === "h265";
 
     const args = ["-v", "error"];
     if (startSec > 0) {
       args.push("-ss", startSec.toFixed(3));
     }
-    args.push("-i", entry.filePath, "-map", "0:v:0?", "-map", "0:a:0?");
+    args.push("-i", entry.filePath, "-map", "0:v:0?", "-map", `0:a:${audioIdx}?`);
+
     if (canCopyVideo) {
       args.push("-c:v", "copy");
+      // Tag HEVC as hvc1 so Chromium/macOS/Windows hardware decoders play 4K HEVC MKVs at 0% CPU!
+      if (isHevc) {
+        args.push("-tag:v", "hvc1");
+      }
     } else {
-      args.push("-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p");
+      const useNvenc = await hasNvencEncoder();
+      if (useNvenc) {
+        args.push("-c:v", "h264_nvenc", "-preset", "p1", "-cq", "23", "-pix_fmt", "yuv420p");
+      } else {
+        args.push("-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p");
+      }
     }
+
     args.push(
       "-c:a", "aac",
       "-b:a", "192k",
@@ -162,7 +213,33 @@ class LocalMediaServer {
       "pipe:1"
     );
 
+    this._pipeFfmpegToResponse(req, res, bin, args);
+  }
+
+  _serveNetworkRemux(req, res, targetUrl) {
+    const bin = getFfmpegPath();
+    const args = [
+      "-v", "error",
+      "-reconnect", "1",
+      "-reconnect_streamed", "1",
+      "-reconnect_delay_max", "3",
+      "-i", targetUrl,
+      "-map", "0:v:0?",
+      "-map", "0:a:0?",
+      "-c:v", "copy",
+      "-c:a", "aac",
+      "-b:a", "192k",
+      "-ac", "2",
+      "-movflags", "frag_keyframe+empty_moov+default_base_moof",
+      "-f", "mp4",
+      "pipe:1",
+    ];
+    this._pipeFfmpegToResponse(req, res, bin, args);
+  }
+
+  _pipeFfmpegToResponse(req, res, bin, args) {
     res.writeHead(200, {
+      ...CORS_HEADERS,
       "Content-Type": "video/mp4",
       "Cache-Control": "no-store",
     });
@@ -214,4 +291,4 @@ class LocalMediaServer {
   }
 }
 
-module.exports = { LocalMediaServer };
+module.exports = { LocalMediaServer, PASSTHROUGH_VIDEO_CODECS };

@@ -9,13 +9,25 @@ contextBridge.exposeInMainWorld("dsPlayer", {
   getVocab: () => ipcRenderer.invoke("ds:get-vocab"),
   syncNow: () => ipcRenderer.invoke("ds:sync-now"),
 
-  pickVideo: () => ipcRenderer.invoke("ds:pick-video"),
+  pickVideos: () => ipcRenderer.invoke("ds:pick-videos"),
   openVideoPath: (filePath) => ipcRenderer.invoke("ds:open-video-path", filePath),
+  openNetworkStream: (url) => ipcRenderer.invoke("ds:open-network-stream", url),
   pickSubtitle: () => ipcRenderer.invoke("ds:pick-subtitle"),
+  extractSubtitleTrack: (filePath, subIndex) =>
+    ipcRenderer.invoke("ds:extract-sub-track", { filePath, subIndex }),
   exportSrt: (cues, defaultName) => ipcRenderer.invoke("ds:export-srt", { cues, defaultName }),
+  saveSnapshot: (pngDataUrl, defaultName) =>
+    ipcRenderer.invoke("ds:save-snapshot", { pngDataUrl, defaultName }),
+  saveResume: (filePath, position, duration, audioTrackIndex) =>
+    ipcRenderer.send("ds:save-resume", { filePath, position, duration, audioTrackIndex }),
   notifySeek: (seconds) => ipcRenderer.send("ds:lookahead-seek", Number(seconds) || 0),
-  startLookahead: (filePath, duration, startAtSec) =>
-    ipcRenderer.invoke("ds:start-lookahead", { filePath, duration, startAtSec }),
+  startLookahead: (filePath, duration, startAtSec, audioTrackIndex) =>
+    ipcRenderer.invoke("ds:start-lookahead", {
+      filePath,
+      duration,
+      startAtSec,
+      audioTrackIndex: audioTrackIndex || 0,
+    }),
   toggleFullscreen: () => ipcRenderer.invoke("ds:toggle-fullscreen"),
   getPathForFile: (file) => {
     try {
@@ -47,10 +59,5 @@ contextBridge.exposeInMainWorld("dsPlayer", {
     const handler = (_evt, payload) => cb(payload);
     ipcRenderer.on("ds:lookahead-cues", handler);
     return () => ipcRenderer.removeListener("ds:lookahead-cues", handler);
-  },
-  onOpenInitialVideo: (cb) => {
-    const handler = (_evt, filePath) => cb(filePath);
-    ipcRenderer.on("ds:open-initial-video", handler);
-    return () => ipcRenderer.removeListener("ds:open-initial-video", handler);
   },
 });

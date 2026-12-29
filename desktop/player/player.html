@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeutschStream Player — Zero-Latency German Immersion</title>
+  <title>DeutschStream VLC-Pro Player — Zero-Latency German Immersion</title>
   <link rel="stylesheet" href="../../extension/ui/overlay.css" />
   <link rel="stylesheet" href="player.css" />
 </head>
@@ -13,12 +13,14 @@
     <header class="dsp-topbar">
       <div class="dsp-brand">
         <span class="dsp-flag" aria-hidden="true"><span></span><span></span><span></span></span>
-        <strong>DeutschStream Player</strong>
+        <strong>DeutschStream VLC-Pro</strong>
         <span id="latencyBadge" class="dsp-badge dsp-badge-idle">0ms Ready</span>
       </div>
 
       <div class="dsp-actions">
         <button type="button" id="openVideoBtn" class="dsp-btn dsp-btn-gold">Open Video</button>
+        <button type="button" id="openUrlBtn" class="dsp-btn" title="Open HTTP / HLS (.m3u8) / RTSP network stream">🌐 URL</button>
+        <button type="button" id="playlistToggleBtn" class="dsp-btn" title="Show / Hide Season Playlist Drawer">☰ Playlist</button>
         <button type="button" id="loadSubBtn" class="dsp-btn">Load .SRT</button>
         <button type="button" id="exportSrtBtn" class="dsp-btn" disabled title="Save generated subtitles as .srt">Export .SRT</button>
 
@@ -40,51 +42,152 @@
           <option value="gpu">ASR: GPU</option>
         </select>
 
+        <button type="button" id="eqToggleBtn" class="dsp-btn" title="5-Band Audio Equalizer &amp; Aspect Ratio / Crop">🎛 EQ / Video</button>
+        <button type="button" id="snapshotBtn" class="dsp-btn" title="Save Video Frame Snapshot (.png)">📷</button>
         <button type="button" id="syncBtn" class="dsp-btn" title="Sync SM-2 vocabulary with Chrome extension">↻ Sync</button>
         <button type="button" id="summaryBtn" class="dsp-btn" title="Open Video Word Summary">Summary</button>
       </div>
     </header>
 
-    <!-- Main Video Stage -->
-    <main id="stage" class="dsp-stage">
-      <video id="videoEl" class="dsp-video" playsinline></video>
-
-      <!-- Empty / Drag-and-Drop Welcome Overlay -->
-      <div id="dropZone" class="dsp-dropzone">
-        <div class="dsp-drop-card">
-          <div class="dsp-drop-icon">🎬</div>
-          <h1>DeutschStream Zero-Latency Media Player</h1>
-          <p>Drop any <strong>.MP4, .MKV, .WEBM, .MOV, or .AVI</strong> file here to watch with <strong>0 ms</strong> German immersion subtitles.</p>
-          <ul class="dsp-drop-features">
-            <li>Auto-loads sibling &amp; embedded MKV subtitles instantaneously</li>
-            <li>Pre-transcribes uncaptioned videos <strong>ahead of playback</strong> (Parakeet TDT 0.6B v2 + Silero VAD)</li>
-            <li>Pause anytime to hover words for <code>der/die/das</code>, <code>🔊</code> pronunciation &amp; phonetic guide</li>
-            <li>Native <code>0.7x</code> slow-replay quizzes &amp; 2-way Chrome SM-2 sync</li>
-          </ul>
-          <button type="button" id="dropOpenBtn" class="dsp-btn dsp-btn-gold dsp-btn-lg">Choose Video File</button>
+    <!-- Main Stage + Collapsible Playlist Drawer -->
+    <div class="dsp-workspace">
+      <main id="stage" class="dsp-stage">
+        <div id="videoViewport" class="dsp-video-viewport dsp-aspect-fit">
+          <video id="videoEl" class="dsp-video" playsinline crossorigin="anonymous"></video>
         </div>
-      </div>
 
-      <!-- Look-Ahead / Slow-Replay Banner -->
-      <div id="replayBanner" class="ds-replay-banner ds-hidden"></div>
-
-      <!-- Hybrid Subtitle Overlay + History Arrows -->
-      <div id="subtitleRegion" class="ds-subtitle-region dsp-sub-region ds-hidden">
-        <div class="dsp-sub-nav-wrap">
-          <button type="button" id="prevCueBtn" class="dsp-nav-arrow" title="Previous caption (inspect earlier German words)">◀</button>
-          <div id="subtitleBox" class="ds-subtitle-box"></div>
-          <button type="button" id="nextCueBtn" class="dsp-nav-arrow" title="Next caption / return to current playback">▶</button>
+        <!-- Empty / Drag-and-Drop Welcome Overlay -->
+        <div id="dropZone" class="dsp-dropzone">
+          <div class="dsp-drop-card">
+            <div class="dsp-drop-icon">🎬</div>
+            <h1>DeutschStream VLC-Pro Player</h1>
+            <p>Drop any <strong>.MP4, .MKV, .WEBM, .MOV, .AVI</strong> (or a whole season folder) for <strong>0 ms</strong> German immersion subtitles.</p>
+            <ul class="dsp-drop-features">
+              <li><strong>Multi-Track MKV:</strong> Switch audio tracks, embedded subtitle tracks &amp; chapters</li>
+              <li><strong>4K HEVC / AV1 Passthrough:</strong> Zero-CPU video remux + NVENC fallback &amp; HLS/RTSP network URLs</li>
+              <li><strong>200% VLC Audio Boost + 5-Band EQ</strong> &amp; Aspect Ratio / Cinema 21:9 Crop</li>
+              <li><strong>0 ms Look-Ahead AI (Parakeet + Silero VAD)</strong> for uncaptioned or PGS-only Blu-ray MKVs</li>
+              <li><strong>Playlist, Auto-Next &amp; Resume Memory</strong> + native <code>0.7x</code> quizzes &amp; Chrome SM-2 sync</li>
+            </ul>
+            <div class="dsp-drop-btns">
+              <button type="button" id="dropOpenBtn" class="dsp-btn dsp-btn-gold dsp-btn-lg">Choose Video(s)</button>
+              <button type="button" id="dropUrlBtn" class="dsp-btn dsp-btn-lg">🌐 Open Network URL</button>
+            </div>
+          </div>
         </div>
-        <div id="historyBar" class="dsp-history-bar ds-hidden">
-          <span id="historyLabel">History</span>
-          <button type="button" id="jumpCueBtn" class="dsp-history-btn">↺ Jump Video Here</button>
-          <button type="button" id="backLiveBtn" class="dsp-history-btn">Back to Current</button>
-        </div>
-      </div>
 
-      <!-- Shared Modal Slot (QuizModal & VideoSummaryModal) -->
-      <div id="modalSlot" class="ds-modal-slot"></div>
-    </main>
+        <!-- Resume Playback Pill -->
+        <div id="resumeBanner" class="dsp-resume-banner ds-hidden">
+          <span id="resumeText">Resumed at 0:00</span>
+          <button type="button" id="startOverBtn" class="dsp-history-btn">Start Over</button>
+          <button type="button" id="dismissResumeBtn" class="dsp-history-btn">✕</button>
+        </div>
+
+        <!-- Look-Ahead / Slow-Replay Banner -->
+        <div id="replayBanner" class="ds-replay-banner ds-hidden"></div>
+
+        <!-- Network URL Popover -->
+        <div id="urlPanel" class="dsp-popover ds-hidden">
+          <h3>🌐 Open Network Stream</h3>
+          <p class="dsp-pop-tip">Supports direct <code>.mp4/.webm</code>, <strong>HLS (<code>.m3u8</code>)</strong>, and <strong>RTSP</strong> streams (proxied via bundled <code>ffmpeg-static</code>).</p>
+          <div class="dsp-pop-row">
+            <input type="text" id="networkUrlInput" placeholder="https://example.com/stream.m3u8" class="dsp-input" />
+            <button type="button" id="playUrlBtn" class="dsp-btn dsp-btn-gold">Play</button>
+          </div>
+          <div class="dsp-pop-actions">
+            <button type="button" id="closeUrlBtn" class="dsp-btn">Close</button>
+          </div>
+        </div>
+
+        <!-- VLC-Style 5-Band EQ & Aspect Ratio / Crop Popover -->
+        <div id="eqPanel" class="dsp-popover dsp-eq-popover ds-hidden">
+          <h3>🎛 Audio Equalizer &amp; Video Aspect</h3>
+          <div class="dsp-pop-row">
+            <span class="dsp-pop-label">EQ Preset</span>
+            <select id="eqPresetSelect" class="dsp-select" style="flex: 1">
+              <option value="flat">Flat (Default)</option>
+              <option value="dialogue">Movie Dialogue (Clear Voices)</option>
+              <option value="cinema">Cinema Bass</option>
+              <option value="night">Night Mode (Soft Explosions)</option>
+            </select>
+          </div>
+          <div class="dsp-eq-bands">
+            <label class="dsp-eq-band">
+              <input type="range" class="dsp-eq-slider" data-band="0" min="-12" max="12" step="1" value="0" />
+              <span class="dsp-eq-val" data-band-val="0">0dB</span>
+              <span class="dsp-eq-freq">60Hz</span>
+            </label>
+            <label class="dsp-eq-band">
+              <input type="range" class="dsp-eq-slider" data-band="1" min="-12" max="12" step="1" value="0" />
+              <span class="dsp-eq-val" data-band-val="1">0dB</span>
+              <span class="dsp-eq-freq">230Hz</span>
+            </label>
+            <label class="dsp-eq-band">
+              <input type="range" class="dsp-eq-slider" data-band="2" min="-12" max="12" step="1" value="0" />
+              <span class="dsp-eq-val" data-band-val="2">0dB</span>
+              <span class="dsp-eq-freq">910Hz</span>
+            </label>
+            <label class="dsp-eq-band">
+              <input type="range" class="dsp-eq-slider" data-band="3" min="-12" max="12" step="1" value="0" />
+              <span class="dsp-eq-val" data-band-val="3">0dB</span>
+              <span class="dsp-eq-freq">3.6kHz</span>
+            </label>
+            <label class="dsp-eq-band">
+              <input type="range" class="dsp-eq-slider" data-band="4" min="-12" max="12" step="1" value="0" />
+              <span class="dsp-eq-val" data-band-val="4">0dB</span>
+              <span class="dsp-eq-freq">14kHz</span>
+            </label>
+          </div>
+
+          <div class="dsp-pop-divider"></div>
+          <div class="dsp-pop-row">
+            <span class="dsp-pop-label">Aspect / Crop</span>
+            <select id="aspectSelect" class="dsp-select" style="flex: 1">
+              <option value="fit">Fit (Original)</option>
+              <option value="fill">Fill / Crop Screen</option>
+              <option value="16:9">16:9 Widescreen</option>
+              <option value="21:9">21:9 CinemaScope</option>
+              <option value="4:3">4:3 Classic</option>
+              <option value="stretch">Stretch to Window</option>
+            </select>
+          </div>
+
+          <div class="dsp-pop-actions">
+            <button type="button" id="resetEqBtn" class="dsp-btn">Reset Flat</button>
+            <button type="button" id="closeEqBtn" class="dsp-btn dsp-btn-gold">Done</button>
+          </div>
+        </div>
+
+        <!-- Hybrid Subtitle Overlay + History Arrows -->
+        <div id="subtitleRegion" class="ds-subtitle-region dsp-sub-region ds-hidden">
+          <div class="dsp-sub-nav-wrap">
+            <button type="button" id="prevCueBtn" class="dsp-nav-arrow" title="Previous caption (inspect earlier German words)">◀</button>
+            <div id="subtitleBox" class="ds-subtitle-box"></div>
+            <button type="button" id="nextCueBtn" class="dsp-nav-arrow" title="Next caption / return to current playback">▶</button>
+          </div>
+          <div id="historyBar" class="dsp-history-bar ds-hidden">
+            <span id="historyLabel">History</span>
+            <button type="button" id="jumpCueBtn" class="dsp-history-btn">↺ Jump Video Here</button>
+            <button type="button" id="backLiveBtn" class="dsp-history-btn">Back to Current</button>
+          </div>
+        </div>
+
+        <!-- Shared Modal Slot (QuizModal & VideoSummaryModal) -->
+        <div id="modalSlot" class="ds-modal-slot"></div>
+      </main>
+
+      <!-- Collapsible VLC-Style Season Playlist Drawer -->
+      <aside id="playlistDrawer" class="dsp-playlist-drawer ds-hidden">
+        <div class="dsp-playlist-header">
+          <strong>Playlist (<span id="playlistCount">0</span>)</strong>
+          <label class="dsp-autonext-label">
+            <input type="checkbox" id="autoNextCheck" checked />
+            <span>Auto-Next</span>
+          </label>
+        </div>
+        <div id="playlistItems" class="dsp-playlist-items"></div>
+      </aside>
+    </div>
 
     <!-- Bottom Cinema Transport Controls -->
     <footer class="dsp-controls">
@@ -92,6 +195,7 @@
         <span id="currentTimeLabel" class="dsp-time">0:00</span>
         <div class="dsp-seek-track-wrap">
           <div id="lookaheadBar" class="dsp-lookahead-fill"></div>
+          <div id="chapterMarkers" class="dsp-chapter-markers"></div>
           <input type="range" id="seekBar" min="0" max="1000" value="0" class="dsp-seek" />
         </div>
         <span id="durationLabel" class="dsp-time">0:00</span>
@@ -99,7 +203,9 @@
 
       <div class="dsp-transport-row">
         <div class="dsp-transport-left">
+          <button type="button" id="prevEpBtn" class="dsp-btn" title="Previous Episode" disabled>⏮</button>
           <button type="button" id="playPauseBtn" class="dsp-btn dsp-btn-gold" title="Play / Pause (Space)">▶</button>
+          <button type="button" id="nextEpBtn" class="dsp-btn" title="Next Episode" disabled>⏭</button>
           <button type="button" id="back5Btn" class="dsp-btn" title="Rewind 5s (←)">-5s</button>
           <button type="button" id="fwd5Btn" class="dsp-btn" title="Forward 5s (→)">+5s</button>
           <select id="speedSelect" class="dsp-select" title="Playback Speed">
@@ -108,10 +214,12 @@
             <option value="1" selected>1.0x</option>
             <option value="1.25">1.25x</option>
             <option value="1.5">1.5x</option>
+            <option value="2">2.0x</option>
           </select>
-          <div class="dsp-vol-wrap">
+          <div class="dsp-vol-wrap" title="Volume (up to 200% VLC audio boost!)">
             <span>🔊</span>
-            <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1" class="dsp-vol-range" />
+            <input type="range" id="volumeSlider" min="0" max="2" step="0.05" value="1" class="dsp-vol-range" />
+            <span id="volumeReadout" class="dsp-vol-pct">100%</span>
           </div>
         </div>
 
@@ -121,6 +229,9 @@
         </div>
 
         <div class="dsp-transport-right">
+          <select id="audioTrackSelect" class="dsp-select dsp-track-select ds-hidden" title="Switch MKV/MP4 Audio Track"></select>
+          <select id="subTrackSelect" class="dsp-select dsp-track-select ds-hidden" title="Switch Subtitle Track or AI Look-Ahead"></select>
+          <select id="chapterSelect" class="dsp-select dsp-track-select ds-hidden" title="Jump to MKV Chapter (Shift+← / Shift+→)"></select>
           <button type="button" id="offsetMinusBtn" class="dsp-btn" title="Subtitles 0.25s earlier">-0.25s</button>
           <button type="button" id="offsetPlusBtn" class="dsp-btn" title="Subtitles 0.25s later">+0.25s</button>
           <button type="button" id="fullscreenBtn" class="dsp-btn" title="Fullscreen (F)">⛶</button>

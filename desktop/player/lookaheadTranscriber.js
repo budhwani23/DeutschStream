@@ -161,6 +161,7 @@ class LookaheadTranscriber {
 
     const jobId = ++this._jobId;
     this._filePath = filePath;
+    this._audioTrackIndex = Math.max(0, Number(opts.audioTrackIndex) || 0);
     this._duration = Math.max(1, Number(durationSec) || this.chunkSeconds);
     this._totalChunks = Math.max(1, Math.ceil(this._duration / this.chunkSeconds));
     this._priorityChunk = Math.min(
@@ -233,7 +234,8 @@ class LookaheadTranscriber {
         this._filePath,
         chunkStartSec,
         chunkDur,
-        this._abortCtrl.signal
+        this._abortCtrl.signal,
+        this._audioTrackIndex
       );
     } catch (err) {
       this._abortCtrl = null;

@@ -8,9 +8,14 @@ const localStore = require("./store/localStore");
 const { LocalSyncServer } = require("./syncServer");
 const { AutoSubtitleExtractor } = require("./bridges/subtitleExtractor");
 const { LocalMediaServer } = require("./player/mediaServer");
-const { probeMediaInfo } = require("./player/ffmpegUtil");
+const { probeMediaInfo, extractSubtitleTrackByIndex } = require("./player/ffmpegUtil");
 const { loadCachedSrt, cuesToSrt } = require("./player/subtitleCache");
 const { LookaheadTranscriber } = require("./player/lookaheadTranscriber");
+const {
+  getResumeEntry,
+  saveResumePosition,
+  scanSiblingVideos,
+} = require("./player/playbackHistory");
 
 const EXT_ROOT = path.resolve(__dirname, "..", "extension");
 
@@ -29,13 +34,20 @@ function loadSharedJson(relPath) {
   }
 }
 
+function getInitialVideoPath() {
+  const cliVideo =
+    process.env.DEUTSCHSTREAM_OPEN_VIDEO ||
+    process.argv.find((a) => /\.(mp4|mkv|webm|mov|avi|m4v)$/i.test(a) && fs.existsSync(a));
+  return cliVideo && fs.existsSync(cliVideo) ? path.resolve(cliVideo) : "";
+}
+
 function createPlayerWindow() {
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    minWidth: 880,
-    minHeight: 540,
-    title: "DeutschStream Player — Zero-Latency German Immersion",
+    width: 1320,
+    height: 820,
+    minWidth: 920,
+    minHeight: 560,
+    title: "DeutschStream VLC-Pro Player — Zero-Latency German Immersion",
     backgroundColor: "#090d16",
     autoHideMenuBar: true,
     webPreferences: {
@@ -54,13 +66,6 @@ function createPlayerWindow() {
   });
 }
 
-function getInitialVideoPath() {
-  const cliVideo =
-    process.env.DEUTSCHSTREAM_OPEN_VIDEO ||
-    process.argv.find((a) => /\.(mp4|mkv|webm|mov|avi|m4v)$/i.test(a) && fs.existsSync(a));
-  return cliVideo && fs.existsSync(cliVideo) ? path.resolve(cliVideo) : "";
-}
-
 async function openVideoFile(filePath) {
   if (!filePath || !fs.existsSync(filePath)) {
     return { ok: false, error: "Selected video file does not exist." };
@@ -70,24 +75,45 @@ async function openVideoFile(filePath) {
 
   const info = await probeMediaInfo(filePath);
   const media = mediaServer.registerMedia(filePath, info);
+  const resume = getResumeEntry(filePath);
+  const siblings = scanSiblingVideos(filePath);
 
-  // Tier 1: Instant existing subtitles (sibling .srt/.vtt, embedded MKV/MP4 via ffmpeg-static, or cached ASR .srt)
+  // Tier 1: Instant existing subtitles (sibling .srt/.vtt, embedded text track via ffmpeg, or cached ASR .srt)
+  // Note: If embedded tracks are ONLY Blu-ray PGS / DVD VobSub bitmaps, skip bitmap extraction and use AI Look-Ahead!
   let subtitle = null;
+  let bitmapOnlySubtitles = false;
   try {
     subtitle = (await autoExtractor.resolveForMedia(filePath)) || loadCachedSrt(filePath);
   } catch (_) {
     subtitle = loadCachedSrt(filePath);
   }
+  if (!subtitle && info.hasSubtitles && !info.hasTextSubtitles) {
+    bitmapOnlySubtitles = true;
+  }
+
+  const audioTrackIndex =
+    resume && resume.audioTrackIndex < (info.audioTracks || []).length
+      ? resume.audioTrackIndex
+      : 0;
+  const needsRemuxForTrack = Boolean(info.needsRemux) || audioTrackIndex > 0;
 
   return {
     ok: true,
+    isNetwork: false,
     filePath,
     fileName: path.basename(filePath),
     info,
-    streamUrl: info.needsRemux ? `${media.remuxBaseUrl}?start=0` : media.directUrl,
+    streamUrl: needsRemuxForTrack
+      ? `${media.remuxBaseUrl}?start=0&audio=${audioTrackIndex}`
+      : media.directUrl,
+    directUrl: media.directUrl,
     remuxBaseUrl: media.remuxBaseUrl,
-    needsRemux: Boolean(info.needsRemux),
+    needsRemux: needsRemuxForTrack,
+    audioTrackIndex,
     subtitle: subtitle || null,
+    bitmapOnlySubtitles,
+    resume: resume || null,
+    siblings,
   };
 }
 
@@ -130,22 +156,58 @@ function setupIpc() {
     return { ok: true, vocab, wordCount: Object.keys(vocab).length, syncedAt: Date.now() };
   });
 
-  ipcMain.handle("ds:pick-video", async () => {
+  ipcMain.handle("ds:pick-videos", async () => {
     if (!mainWindow) return null;
     const res = await dialog.showOpenDialog(mainWindow, {
-      title: "Open Local Video File",
+      title: "Open Local Video File(s)",
       filters: [
         { name: "Video Files", extensions: ["mp4", "mkv", "webm", "mov", "avi", "m4v", "ts"] },
         { name: "All Files", extensions: ["*"] },
       ],
-      properties: ["openFile"],
+      properties: ["openFile", "multiSelections"],
     });
     if (res.canceled || !res.filePaths || res.filePaths.length === 0) return null;
-    return openVideoFile(res.filePaths[0]);
+    const first = await openVideoFile(res.filePaths[0]);
+    return {
+      first,
+      selectedPaths: res.filePaths.map((p) => ({ filePath: p, fileName: path.basename(p) })),
+    };
   });
 
   ipcMain.handle("ds:open-video-path", async (_evt, filePath) => {
     return openVideoFile(filePath);
+  });
+
+  ipcMain.handle("ds:open-network-stream", async (_evt, rawUrl) => {
+    const url = String(rawUrl || "").trim();
+    if (!/^(https?|rtsp|rtmp):\/\//i.test(url)) {
+      return { ok: false, error: "Enter a valid http://, https://, rtsp://, or .m3u8 URL." };
+    }
+    if (lookahead) lookahead.cancelJob();
+    const isDirectWeb = /\.(mp4|webm|m4v)(\?|$)/i.test(url);
+    const streamUrl = isDirectWeb ? url : mediaServer.getNetworkProxyUrl(url);
+    return {
+      ok: true,
+      isNetwork: true,
+      filePath: url,
+      fileName: url.split("/").pop().split("?")[0] || url,
+      info: {
+        duration: 0,
+        audioTracks: [],
+        subtitleTracks: [],
+        chapters: [],
+        needsRemux: !isDirectWeb,
+      },
+      streamUrl,
+      directUrl: url,
+      remuxBaseUrl: "",
+      needsRemux: !isDirectWeb,
+      audioTrackIndex: 0,
+      subtitle: null,
+      bitmapOnlySubtitles: false,
+      resume: null,
+      siblings: [],
+    };
   });
 
   ipcMain.handle("ds:pick-subtitle", async () => {
@@ -168,6 +230,24 @@ function setupIpc() {
     };
   });
 
+  ipcMain.handle("ds:extract-sub-track", async (_evt, payload) => {
+    if (!payload || !payload.filePath) return { ok: false, error: "No active file" };
+    const content = await extractSubtitleTrackByIndex(payload.filePath, payload.subIndex);
+    if (!content) {
+      return {
+        ok: false,
+        error: "Track could not be extracted as text (may be image-based PGS/VobSub) — use AI Look-Ahead!",
+      };
+    }
+    return {
+      ok: true,
+      source: "embedded-ffmpeg",
+      filePath: payload.filePath,
+      fileName: `Track #${Number(payload.subIndex) + 1}`,
+      content,
+    };
+  });
+
   ipcMain.handle("ds:export-srt", async (_evt, payload) => {
     if (!mainWindow || !payload || !Array.isArray(payload.cues) || payload.cues.length === 0) {
       return { ok: false, error: "No subtitles available to export." };
@@ -183,6 +263,31 @@ function setupIpc() {
     return { ok: true, filePath: res.filePath };
   });
 
+  ipcMain.handle("ds:save-snapshot", async (_evt, payload) => {
+    if (!mainWindow || !payload || !payload.pngDataUrl) return { ok: false };
+    const base = String(payload.defaultName || "snapshot").replace(/\.[^.]+$/, "");
+    const res = await dialog.showSaveDialog(mainWindow, {
+      title: "Save Video Frame Snapshot (.png)",
+      defaultPath: `${base}_snapshot.png`,
+      filters: [{ name: "PNG Image", extensions: ["png"] }],
+    });
+    if (res.canceled || !res.filePath) return { ok: false, canceled: true };
+    const b64 = String(payload.pngDataUrl).replace(/^data:image\/png;base64,/, "");
+    fs.writeFileSync(res.filePath, Buffer.from(b64, "base64"));
+    return { ok: true, filePath: res.filePath };
+  });
+
+  ipcMain.on("ds:save-resume", (_evt, payload) => {
+    if (payload && payload.filePath && !/^(https?|rtsp|rtmp):\/\//i.test(payload.filePath)) {
+      saveResumePosition(
+        payload.filePath,
+        payload.position,
+        payload.duration,
+        payload.audioTrackIndex
+      );
+    }
+  });
+
   ipcMain.handle("ds:start-lookahead", async (_evt, payload) => {
     if (!lookahead || !payload || !payload.filePath) {
       return { ok: false, error: "No active video file" };
@@ -190,6 +295,7 @@ function setupIpc() {
     const settings = localStore.getSettings();
     return lookahead.startForFile(payload.filePath, payload.duration, {
       startAtSec: payload.startAtSec || 0,
+      audioTrackIndex: payload.audioTrackIndex || 0,
       device: settings.asrDevice || "cpu",
     });
   });

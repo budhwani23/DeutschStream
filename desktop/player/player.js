@@ -4,6 +4,14 @@
   const DS = window.DeutschStream || {};
   const api = window.dsPlayer;
 
+  const EQ_FREQS = [60, 230, 910, 3600, 14000];
+  const EQ_PRESETS = {
+    flat: [0, 0, 0, 0, 0],
+    dialogue: [-3, -1, 4, 6, 2],
+    cinema: [6, 4, 0, 2, 3],
+    night: [-6, -2, 3, 4, -2],
+  };
+
   function formatTime(sec) {
     const s = Math.max(0, Math.floor(Number(sec) || 0));
     const h = Math.floor(s / 3600);
@@ -11,6 +19,86 @@
     const r = s % 60;
     const pad = (n) => (n < 10 ? `0${n}` : String(n));
     return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
+  }
+
+  /**
+   * Web Audio API DSP chain for VLC-style 200% audio boost + 5-band Equalizer.
+   */
+  class AudioBoostEqChain {
+    constructor(videoEl) {
+      this.video = videoEl;
+      this._ctx = null;
+      this._source = null;
+      this._filters = [];
+      this._gain = null;
+      this._volume = 1.0;
+      this._bands = [0, 0, 0, 0, 0];
+    }
+
+    ensureInit() {
+      if (this._ctx) {
+        if (this._ctx.state === "suspended") {
+          this._ctx.resume().catch(() => {});
+        }
+        return true;
+      }
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this._ctx = new AudioCtx();
+        this._source = this._ctx.createMediaElementSource(this.video);
+
+        let prev = this._source;
+        this._filters = EQ_FREQS.map((freq, idx) => {
+          const f = this._ctx.createBiquadFilter();
+          f.type = idx === 0 ? "lowshelf" : idx === EQ_FREQS.length - 1 ? "highshelf" : "peaking";
+          f.frequency.value = freq;
+          f.Q.value = 1.1;
+          f.gain.value = this._bands[idx] || 0;
+          prev.connect(f);
+          prev = f;
+          return f;
+        });
+
+        this._gain = this._ctx.createGain();
+        this._gain.gain.value = this._volume;
+        prev.connect(this._gain);
+        this._gain.connect(this._ctx.destination);
+        this.video.volume = 1.0;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    setVolume(val) {
+      const clamped = Math.min(2.0, Math.max(0, Number(val) || 0));
+      this._volume = clamped;
+      if (clamped > 1.0) {
+        this.ensureInit();
+      }
+      if (this._gain) {
+        this._gain.gain.value = clamped;
+        this.video.volume = 1.0;
+      } else {
+        this.video.volume = Math.min(1.0, clamped);
+      }
+    }
+
+    setBandGain(idx, db) {
+      const clamped = Math.min(12, Math.max(-12, Number(db) || 0));
+      this._bands[idx] = clamped;
+      if (clamped !== 0) this.ensureInit();
+      if (this._filters[idx]) {
+        this._filters[idx].gain.value = clamped;
+      }
+    }
+
+    setAllBands(bands) {
+      const arr = Array.isArray(bands) ? bands : [0, 0, 0, 0, 0];
+      for (let i = 0; i < EQ_FREQS.length; i++) {
+        this.setBandGain(i, arr[i] || 0);
+      }
+    }
   }
 
   // Adapter matching DeutschStream's SubtitleOverlay interface for QuizModal & VideoSummaryModal
@@ -125,39 +213,63 @@
   }
 
   /**
-   * Thin facade over <video> that handles both native MP4/WebM seeking AND
-   * virtual offset seeking when playing an on-the-fly ffmpeg-remuxed MKV stream!
+   * Thin facade over <video> supporting native MP4/WebM seeking, MKV virtual offset seeking,
+   * live Audio Track switching, and network stream playback!
    */
   class MediaTimelineController {
     constructor(videoEl) {
       this.video = videoEl;
       this.needsRemux = false;
+      this.isNetwork = false;
+      this.directUrl = "";
       this.remuxBaseUrl = "";
       this.remuxOffsetSec = 0;
+      this.audioTrackIndex = 0;
       this.knownDuration = 0;
     }
 
     loadMedia(media) {
       this.needsRemux = Boolean(media.needsRemux);
+      this.isNetwork = Boolean(media.isNetwork);
+      this.directUrl = media.directUrl || media.streamUrl || "";
       this.remuxBaseUrl = media.remuxBaseUrl || "";
       this.remuxOffsetSec = 0;
+      this.audioTrackIndex = Number(media.audioTrackIndex) || 0;
       this.knownDuration = Number(media.info && media.info.duration) || 0;
       this.video.src = media.streamUrl;
       this.video.load();
     }
 
+    switchAudioTrack(trackIndex) {
+      const nextIdx = Math.max(0, Number(trackIndex) || 0);
+      if (nextIdx === this.audioTrackIndex || !this.remuxBaseUrl) return;
+      const curTime = this.currentTime;
+      const wasPaused = this.video.paused;
+      const rate = this.video.playbackRate || 1.0;
+
+      this.audioTrackIndex = nextIdx;
+      this.needsRemux = true;
+      this.remuxOffsetSec = curTime;
+      this.video.src = `${this.remuxBaseUrl}?start=${curTime.toFixed(2)}&audio=${nextIdx}`;
+      this.video.load();
+      this.video.playbackRate = rate;
+      if (!wasPaused) {
+        this.video.play().catch(() => {});
+      }
+    }
+
     get currentTime() {
       const t = Number(this.video.currentTime) || 0;
-      return this.needsRemux ? this.remuxOffsetSec + t : t;
+      return this.needsRemux && !this.isNetwork ? this.remuxOffsetSec + t : t;
     }
 
     set currentTime(sec) {
       const target = Math.max(0, Math.min(this.duration || 1e9, Number(sec) || 0));
-      if (this.needsRemux && this.remuxBaseUrl) {
+      if (this.needsRemux && !this.isNetwork && this.remuxBaseUrl) {
         const wasPaused = this.video.paused;
         const rate = this.video.playbackRate || 1.0;
         this.remuxOffsetSec = target;
-        this.video.src = `${this.remuxBaseUrl}?start=${target.toFixed(2)}`;
+        this.video.src = `${this.remuxBaseUrl}?start=${target.toFixed(2)}&audio=${this.audioTrackIndex}`;
         this.video.load();
         this.video.playbackRate = rate;
         if (!wasPaused) {
@@ -166,7 +278,9 @@
       } else {
         this.video.currentTime = target;
       }
-      api.notifySeek(target);
+      if (!this.isNetwork) {
+        api.notifySeek(target);
+      }
     }
 
     get duration() {
@@ -222,9 +336,16 @@
       immersionPercent: 20,
       quizIntervalMinutes: 5,
       asrDevice: "cpu",
+      autoNextEpisode: true,
+      volume: 1.0,
+      eqPreset: "flat",
+      eqBands: [0, 0, 0, 0, 0],
+      aspectMode: "fit",
     };
 
     const videoEl = document.getElementById("videoEl");
+    const videoViewport = document.getElementById("videoViewport");
+    const audioDsp = new AudioBoostEqChain(videoEl);
     const timeline = new MediaTimelineController(videoEl);
     const overlay = new PlayerOverlayAdapter();
     const srtAdapter = new DS.SrtVttAdapter();
@@ -235,7 +356,10 @@
     const stage = document.getElementById("stage");
     const dropZone = document.getElementById("dropZone");
     const dropOpenBtn = document.getElementById("dropOpenBtn");
+    const dropUrlBtn = document.getElementById("dropUrlBtn");
     const openVideoBtn = document.getElementById("openVideoBtn");
+    const openUrlBtn = document.getElementById("openUrlBtn");
+    const playlistToggleBtn = document.getElementById("playlistToggleBtn");
     const loadSubBtn = document.getElementById("loadSubBtn");
     const exportSrtBtn = document.getElementById("exportSrtBtn");
     const latencyBadge = document.getElementById("latencyBadge");
@@ -243,20 +367,51 @@
     const sliderReadout = document.getElementById("sliderReadout");
     const quizSelect = document.getElementById("quizSelect");
     const deviceSelect = document.getElementById("deviceSelect");
+    const eqToggleBtn = document.getElementById("eqToggleBtn");
+    const snapshotBtn = document.getElementById("snapshotBtn");
     const syncBtn = document.getElementById("syncBtn");
     const summaryBtn = document.getElementById("summaryBtn");
 
+    const urlPanel = document.getElementById("urlPanel");
+    const networkUrlInput = document.getElementById("networkUrlInput");
+    const playUrlBtn = document.getElementById("playUrlBtn");
+    const closeUrlBtn = document.getElementById("closeUrlBtn");
+
+    const eqPanel = document.getElementById("eqPanel");
+    const eqPresetSelect = document.getElementById("eqPresetSelect");
+    const aspectSelect = document.getElementById("aspectSelect");
+    const resetEqBtn = document.getElementById("resetEqBtn");
+    const closeEqBtn = document.getElementById("closeEqBtn");
+    const eqSliders = Array.from(document.querySelectorAll(".dsp-eq-slider"));
+
+    const playlistDrawer = document.getElementById("playlistDrawer");
+    const playlistCount = document.getElementById("playlistCount");
+    const playlistItemsEl = document.getElementById("playlistItems");
+    const autoNextCheck = document.getElementById("autoNextCheck");
+
+    const resumeBanner = document.getElementById("resumeBanner");
+    const resumeText = document.getElementById("resumeText");
+    const startOverBtn = document.getElementById("startOverBtn");
+    const dismissResumeBtn = document.getElementById("dismissResumeBtn");
+
     const seekBar = document.getElementById("seekBar");
     const lookaheadBar = document.getElementById("lookaheadBar");
+    const chapterMarkers = document.getElementById("chapterMarkers");
     const currentTimeLabel = document.getElementById("currentTimeLabel");
     const durationLabel = document.getElementById("durationLabel");
+    const prevEpBtn = document.getElementById("prevEpBtn");
     const playPauseBtn = document.getElementById("playPauseBtn");
+    const nextEpBtn = document.getElementById("nextEpBtn");
     const back5Btn = document.getElementById("back5Btn");
     const fwd5Btn = document.getElementById("fwd5Btn");
     const speedSelect = document.getElementById("speedSelect");
     const volumeSlider = document.getElementById("volumeSlider");
+    const volumeReadout = document.getElementById("volumeReadout");
     const fileTitleLabel = document.getElementById("fileTitleLabel");
     const subStatusLabel = document.getElementById("subStatusLabel");
+    const audioTrackSelect = document.getElementById("audioTrackSelect");
+    const subTrackSelect = document.getElementById("subTrackSelect");
+    const chapterSelect = document.getElementById("chapterSelect");
     const offsetMinusBtn = document.getElementById("offsetMinusBtn");
     const offsetPlusBtn = document.getElementById("offsetPlusBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
@@ -273,14 +428,37 @@
     let lastCueKey = "";
     let summaryShownForVideo = false;
     let userScrubbing = false;
+    let lastResumeSavedAt = 0;
+    let historyBrowseIdx = -1;
+    let playlist = []; // Array<{ filePath, fileName }>
+    let playlistIdx = -1;
     const sessionWords = new Map();
-
-    // Caption history for stepping back with ◀ / ▶ and jumping video to earlier lines
-    let historyBrowseIdx = -1; // -1 = live synced to video.currentTime
 
     function setBadge(text, state) {
       latencyBadge.textContent = text;
       latencyBadge.className = `dsp-badge dsp-badge-${state || "idle"}`;
+    }
+
+    function applyAspectMode(mode) {
+      const m = mode || "fit";
+      videoViewport.className = `dsp-video-viewport dsp-aspect-${m.replace(":", "-")}`;
+      aspectSelect.value = m;
+    }
+
+    function updateVolumeUi(val) {
+      const pct = Math.round((Number(val) || 0) * 100);
+      volumeReadout.textContent = `${pct}%`;
+      volumeReadout.classList.toggle("boosted", pct > 100);
+      volumeSlider.value = String(val);
+    }
+
+    function updateEqSlidersUi(bands) {
+      eqSliders.forEach((sl, idx) => {
+        const db = Number(bands[idx]) || 0;
+        sl.value = String(db);
+        const valEl = document.querySelector(`[data-band-val="${idx}"]`);
+        if (valEl) valEl.textContent = `${db > 0 ? "+" : ""}${db}dB`;
+      });
     }
 
     function hydrateControls() {
@@ -289,10 +467,18 @@
       sliderReadout.textContent = `${pct}%`;
       quizSelect.value = String(settings.quizIntervalMinutes ?? 5);
       deviceSelect.value = settings.asrDevice || "cpu";
-      if (settings.volume !== undefined) {
-        videoEl.volume = Math.min(1, Math.max(0, Number(settings.volume)));
-        volumeSlider.value = String(videoEl.volume);
-      }
+      autoNextCheck.checked = settings.autoNextEpisode !== false;
+
+      const vol = Math.min(2.0, Math.max(0, Number(settings.volume ?? 1.0)));
+      updateVolumeUi(vol);
+      audioDsp.setVolume(vol);
+
+      eqPresetSelect.value = settings.eqPreset || "flat";
+      const bands = Array.isArray(settings.eqBands) ? settings.eqBands : [0, 0, 0, 0, 0];
+      updateEqSlidersUi(bands);
+      if (bands.some((b) => b !== 0)) audioDsp.setAllBands(bands);
+
+      applyAspectMode(settings.aspectMode || "fit");
     }
     hydrateControls();
 
@@ -430,7 +616,6 @@
 
       const cue = getActiveCue(timeline.currentTime);
       if (!cue || !cue.text) {
-        // Keep last subtitle visible when paused or hovering so user can inspect meanings!
         const hovering =
           overlay.subtitleBox &&
           typeof overlay.subtitleBox.matches === "function" &&
@@ -456,6 +641,113 @@
       updateHistoryUi();
     }
 
+    function renderPlaylistUi() {
+      playlistCount.textContent = String(playlist.length);
+      prevEpBtn.disabled = playlistIdx <= 0;
+      nextEpBtn.disabled = playlistIdx < 0 || playlistIdx >= playlist.length - 1;
+      playlistItemsEl.replaceChildren();
+
+      playlist.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `dsp-pl-item${idx === playlistIdx ? " active" : ""}`;
+        const num = document.createElement("span");
+        num.textContent = `${idx + 1}.`;
+        const name = document.createElement("span");
+        name.className = "dsp-pl-name";
+        name.textContent = item.fileName;
+        name.title = item.fileName;
+        btn.appendChild(num);
+        btn.appendChild(name);
+        btn.addEventListener("click", async () => {
+          playlistIdx = idx;
+          const media = await api.openVideoPath(item.filePath);
+          await handleOpenedMedia(media, { preservePlaylist: true });
+        });
+        playlistItemsEl.appendChild(btn);
+      });
+    }
+
+    function populateTracksAndChapters(media) {
+      const info = (media && media.info) || {};
+      const audioTracks = Array.isArray(info.audioTracks) ? info.audioTracks : [];
+      const subTracks = Array.isArray(info.subtitleTracks) ? info.subtitleTracks : [];
+      const chapters = Array.isArray(info.chapters) ? info.chapters : [];
+
+      // Audio Track Dropdown
+      audioTrackSelect.replaceChildren();
+      if (audioTracks.length > 1) {
+        audioTracks.forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = String(t.index);
+          const lang = t.language ? t.language.toUpperCase() : `TRK ${t.index + 1}`;
+          opt.textContent = `🔊 ${t.title || lang}${t.channels ? ` (${t.channels})` : ""}`;
+          audioTrackSelect.appendChild(opt);
+        });
+        audioTrackSelect.value = String(media.audioTrackIndex || 0);
+        audioTrackSelect.classList.remove("ds-hidden");
+      } else {
+        audioTrackSelect.classList.add("ds-hidden");
+      }
+
+      // Subtitle Track Dropdown (Embedded tracks + AI Look-Ahead + Off)
+      subTrackSelect.replaceChildren();
+      if (!media.isNetwork) {
+        subTracks.forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = `sub:${s.index}`;
+          const lang = s.language ? s.language.toUpperCase() : `Sub ${s.index + 1}`;
+          opt.textContent = s.isBitmap
+            ? `CC ${s.title || lang} [PGS → AI]`
+            : `CC ${s.title || lang} (${s.codec})`;
+          subTrackSelect.appendChild(opt);
+        });
+        const aiOpt = document.createElement("option");
+        aiOpt.value = "ai";
+        aiOpt.textContent = "CC AI Look-Ahead (0ms)";
+        subTrackSelect.appendChild(aiOpt);
+
+        const offOpt = document.createElement("option");
+        offOpt.value = "off";
+        offOpt.textContent = "CC Off";
+        subTrackSelect.appendChild(offOpt);
+
+        if (media.subtitle && media.subtitle.source === "embedded-ffmpeg") {
+          const firstText = subTracks.find((s) => !s.isBitmap);
+          subTrackSelect.value = firstText ? `sub:${firstText.index}` : "ai";
+        } else {
+          subTrackSelect.value = "ai";
+        }
+        subTrackSelect.classList.remove("ds-hidden");
+      } else {
+        subTrackSelect.classList.add("ds-hidden");
+      }
+
+      // MKV Chapters Dropdown + Seekbar Tick Marks
+      chapterSelect.replaceChildren();
+      chapterMarkers.replaceChildren();
+      if (chapters.length > 0) {
+        const dur = Number(info.duration) || 0;
+        chapters.forEach((ch) => {
+          const opt = document.createElement("option");
+          opt.value = String(ch.startTime);
+          opt.textContent = `⚑ ${ch.title || `Ch ${ch.index + 1}`} (${formatTime(ch.startTime)})`;
+          chapterSelect.appendChild(opt);
+
+          if (dur > 0 && ch.startTime > 0 && ch.startTime < dur) {
+            const tick = document.createElement("span");
+            tick.className = "dsp-chapter-tick";
+            tick.style.left = `${(ch.startTime / dur) * 100}%`;
+            tick.title = `${ch.title} (${formatTime(ch.startTime)})`;
+            chapterMarkers.appendChild(tick);
+          }
+        });
+        chapterSelect.classList.remove("ds-hidden");
+      } else {
+        chapterSelect.classList.add("ds-hidden");
+      }
+    }
+
     function applyCuesArray(cues, sourceLabel) {
       srtAdapter.cues = (cues || []).slice().sort((a, b) => a.startTime - b.startTime);
       exportSrtBtn.disabled = srtAdapter.cues.length === 0;
@@ -477,56 +769,32 @@
         "cached-asr": `0ms • Cached Transcript (${cues.length} lines)`,
         direct: `0ms • ${subPayload.fileName} (${cues.length} lines)`,
       };
-      const tag = labelMap[subPayload.source] || `0ms • ${cues.length} lines`;
       setBadge("0ms Locked", "ready");
-      subStatusLabel.textContent = tag;
+      subStatusLabel.textContent = labelMap[subPayload.source] || `0ms • ${cues.length} lines`;
       renderCurrentCue(true);
     }
 
-    async function handleOpenedMedia(media) {
-      if (!media || !media.ok) {
-        if (media && media.error) {
-          overlay.showReplayBanner(media.error);
-          setTimeout(() => overlay.hideReplayBanner(), 4500);
-        }
-        return;
-      }
-
-      currentMedia = media;
-      sessionWords.clear();
-      replacer.clearRecent();
-      srtAdapter.cues = [];
-      lastCueKey = "";
-      historyBrowseIdx = -1;
-      subtitleOffset = 0;
-      summaryShownForVideo = false;
-      exportSrtBtn.disabled = true;
-      lookaheadBar.style.width = "0%";
-      overlay.clearCue();
-
-      dropZone.classList.add("ds-hidden");
-      fileTitleLabel.textContent = media.fileName;
-      timeline.loadMedia(media);
-
-      if (media.subtitle && media.subtitle.content) {
-        loadSubtitleText(media.subtitle);
-        timeline.play().catch(() => {});
-        return;
-      }
-
-      // No existing subtitles -> engage Look-Ahead Pre-Transcriber so playback begins with 0ms subtitles!
+    async function engageLookahead(media, startAtSec) {
+      if (!media || media.isNetwork) return;
       setBadge("Pre-Transcribing...", "working");
-      subStatusLabel.textContent = "Pre-transcribing first 25s ahead of playback (Parakeet TDT 0.6B v2)...";
-      overlay.showReplayBanner("Zero-Latency Mode: Pre-transcribing opening scene before playback...");
+      const bitmapNote = media.bitmapOnlySubtitles
+        ? "Blu-ray PGS bitmap subs detected — running 0ms AI Look-Ahead (Parakeet)..."
+        : "Pre-transcribing first 25s ahead of playback (Parakeet TDT 0.6B v2)...";
+      subStatusLabel.textContent = bitmapNote;
+      overlay.showReplayBanner(bitmapNote);
 
       const dur = media.info && media.info.duration ? media.info.duration : 60;
-      const res = await api.startLookahead(media.filePath, dur, 0);
+      const res = await api.startLookahead(
+        media.filePath,
+        dur,
+        startAtSec || 0,
+        timeline.audioTrackIndex
+      );
       overlay.hideReplayBanner();
 
       if (!res || !res.ok) {
         setBadge("No Subtitles", "idle");
         subStatusLabel.textContent = (res && res.error) || "Look-ahead ASR unavailable";
-        timeline.play().catch(() => {});
         return;
       }
 
@@ -537,6 +805,73 @@
       const pct = Math.round((res.completedChunks / Math.max(1, res.totalChunks)) * 100);
       lookaheadBar.style.width = `${pct}%`;
       setBadge(pct >= 100 ? "0ms Ready (100%)" : `0ms Ahead (${pct}%)`, "ready");
+    }
+
+    async function handleOpenedMedia(media, opts) {
+      if (!media || !media.ok) {
+        if (media && media.error) {
+          overlay.showReplayBanner(media.error);
+          setTimeout(() => overlay.hideReplayBanner(), 4500);
+        }
+        return;
+      }
+
+      const preservePlaylist = Boolean(opts && opts.preservePlaylist);
+      currentMedia = media;
+      sessionWords.clear();
+      replacer.clearRecent();
+      srtAdapter.cues = [];
+      lastCueKey = "";
+      historyBrowseIdx = -1;
+      subtitleOffset = 0;
+      summaryShownForVideo = false;
+      exportSrtBtn.disabled = true;
+      lookaheadBar.style.width = "0%";
+      resumeBanner.classList.add("ds-hidden");
+      overlay.clearCue();
+
+      if (!preservePlaylist) {
+        if (opts && Array.isArray(opts.customPlaylist) && opts.customPlaylist.length > 0) {
+          playlist = opts.customPlaylist;
+        } else if (Array.isArray(media.siblings) && media.siblings.length > 0) {
+          playlist = media.siblings;
+        } else {
+          playlist = [{ filePath: media.filePath, fileName: media.fileName }];
+        }
+        playlistIdx = Math.max(
+          0,
+          playlist.findIndex((p) => p.filePath === media.filePath)
+        );
+      }
+      renderPlaylistUi();
+      populateTracksAndChapters(media);
+
+      dropZone.classList.add("ds-hidden");
+      fileTitleLabel.textContent = media.fileName;
+      timeline.loadMedia(media);
+
+      const resumeSec = media.resume && media.resume.position > 3 ? media.resume.position : 0;
+
+      if (media.isNetwork) {
+        setBadge("Network Stream", "ready");
+        subStatusLabel.textContent = "Streaming network URL (load .srt to enable immersion)";
+        timeline.play().catch(() => {});
+        return;
+      }
+
+      if (media.subtitle && media.subtitle.content) {
+        loadSubtitleText(media.subtitle);
+      } else {
+        await engageLookahead(media, resumeSec);
+      }
+
+      if (resumeSec > 0) {
+        timeline.currentTime = resumeSec;
+        resumeText.textContent = `Resumed at ${formatTime(resumeSec)}`;
+        resumeBanner.classList.remove("ds-hidden");
+        setTimeout(() => resumeBanner.classList.add("ds-hidden"), 7000);
+      }
+
       timeline.play().catch(() => {});
     }
 
@@ -586,12 +921,7 @@
       }, 2500);
     });
 
-    api.onOpenInitialVideo(async (filePath) => {
-      const media = await api.openVideoPath(filePath);
-      await handleOpenedMedia(media);
-    });
-
-    // Video Events
+    // Video Events + Resume Persistence + Auto-Next Episode
     function updateTransport() {
       const t = timeline.currentTime;
       const d = timeline.duration;
@@ -601,11 +931,33 @@
         seekBar.value = String(Math.round((t / d) * 1000));
       }
       playPauseBtn.textContent = timeline.paused ? "▶" : "⏸";
+
+      // Update active chapter selector smoothly
+      if (currentMedia && currentMedia.info && Array.isArray(currentMedia.info.chapters) && currentMedia.info.chapters.length > 0) {
+        let activeCh = currentMedia.info.chapters[0];
+        for (const ch of currentMedia.info.chapters) {
+          if (ch.startTime <= t + 0.5) activeCh = ch;
+        }
+        if (activeCh && document.activeElement !== chapterSelect) {
+          chapterSelect.value = String(activeCh.startTime);
+        }
+      }
     }
 
     videoEl.addEventListener("timeupdate", () => {
       updateTransport();
       renderCurrentCue(false);
+
+      const now = Date.now();
+      if (currentMedia && !currentMedia.isNetwork && now - lastResumeSavedAt >= 3000) {
+        lastResumeSavedAt = now;
+        api.saveResume(
+          currentMedia.filePath,
+          timeline.currentTime,
+          timeline.duration,
+          timeline.audioTrackIndex
+        );
+      }
     });
     videoEl.addEventListener("loadedmetadata", updateTransport);
     videoEl.addEventListener("play", () => {
@@ -616,16 +968,31 @@
     videoEl.addEventListener("pause", () => {
       updateTransport();
       updateHistoryUi();
+      if (currentMedia && !currentMedia.isNetwork) {
+        api.saveResume(
+          currentMedia.filePath,
+          timeline.currentTime,
+          timeline.duration,
+          timeline.audioTrackIndex
+        );
+      }
     });
-    videoEl.addEventListener("ended", () => {
+    videoEl.addEventListener("ended", async () => {
       updateTransport();
+      if (autoNextCheck.checked && playlistIdx >= 0 && playlistIdx + 1 < playlist.length) {
+        playlistIdx += 1;
+        const nextItem = playlist[playlistIdx];
+        const media = await api.openVideoPath(nextItem.filePath);
+        await handleOpenedMedia(media, { preservePlaylist: true });
+        return;
+      }
       if (!summaryShownForVideo && sessionWords.size > 0) {
         summaryShownForVideo = true;
         openSummary();
       }
     });
 
-    // Drag & Drop support
+    // Multi-file Drag & Drop support
     stage.addEventListener("dragover", (e) => {
       e.preventDefault();
       stage.classList.add("dsp-dragover");
@@ -634,27 +1001,195 @@
     stage.addEventListener("drop", async (e) => {
       e.preventDefault();
       stage.classList.remove("dsp-dragover");
-      const files = e.dataTransfer && e.dataTransfer.files;
-      if (!files || files.length === 0) return;
-      const filePath = api.getPathForFile(files[0]);
-      if (!filePath) return;
-      if (/\.(srt|vtt)$/i.test(filePath)) {
-        const sub = await api.pickSubtitle();
-        if (sub) loadSubtitleText(sub);
-      } else {
-        const media = await api.openVideoPath(filePath);
-        await handleOpenedMedia(media);
+      const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+      if (files.length === 0) return;
+      const paths = files.map((f) => api.getPathForFile(f)).filter(Boolean);
+      if (paths.length === 0) return;
+
+      const videoPaths = paths.filter((p) => !/\.(srt|vtt)$/i.test(p));
+      if (videoPaths.length > 0) {
+        const media = await api.openVideoPath(videoPaths[0]);
+        const customPlaylist =
+          videoPaths.length > 1
+            ? videoPaths.map((p) => ({ filePath: p, fileName: p.split(/[\\/]/).pop() }))
+            : null;
+        await handleOpenedMedia(media, { customPlaylist });
       }
     });
 
-    // Controls
-    async function pickAndOpenVideo() {
-      const media = await api.pickVideo();
-      if (media) await handleOpenedMedia(media);
+    // File, URL & Playlist Controls
+    async function pickAndOpenVideos() {
+      const res = await api.pickVideos();
+      if (!res || !res.first) return;
+      const customPlaylist =
+        res.selectedPaths && res.selectedPaths.length > 1 ? res.selectedPaths : null;
+      await handleOpenedMedia(res.first, { customPlaylist });
     }
-    openVideoBtn.addEventListener("click", pickAndOpenVideo);
-    dropOpenBtn.addEventListener("click", pickAndOpenVideo);
+    openVideoBtn.addEventListener("click", pickAndOpenVideos);
+    dropOpenBtn.addEventListener("click", pickAndOpenVideos);
 
+    function toggleUrlPanel() {
+      eqPanel.classList.add("ds-hidden");
+      eqToggleBtn.classList.remove("dsp-active");
+      const opening = urlPanel.classList.contains("ds-hidden");
+      urlPanel.classList.toggle("ds-hidden");
+      openUrlBtn.classList.toggle("dsp-active", opening);
+      if (opening) setTimeout(() => networkUrlInput.focus(), 20);
+    }
+    openUrlBtn.addEventListener("click", toggleUrlPanel);
+    dropUrlBtn.addEventListener("click", toggleUrlPanel);
+    closeUrlBtn.addEventListener("click", () => {
+      urlPanel.classList.add("ds-hidden");
+      openUrlBtn.classList.remove("dsp-active");
+    });
+
+    async function launchNetworkUrl() {
+      const url = networkUrlInput.value.trim();
+      if (!url) return;
+      const media = await api.openNetworkStream(url);
+      urlPanel.classList.add("ds-hidden");
+      openUrlBtn.classList.remove("dsp-active");
+      await handleOpenedMedia(media);
+    }
+    playUrlBtn.addEventListener("click", launchNetworkUrl);
+    networkUrlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") launchNetworkUrl();
+    });
+
+    playlistToggleBtn.addEventListener("click", () => {
+      const hidden = playlistDrawer.classList.toggle("ds-hidden");
+      playlistToggleBtn.classList.toggle("dsp-active", !hidden);
+    });
+    autoNextCheck.addEventListener("change", async () => {
+      settings = await api.saveSettings({ autoNextEpisode: autoNextCheck.checked });
+    });
+
+    prevEpBtn.addEventListener("click", async () => {
+      if (playlistIdx <= 0) return;
+      playlistIdx -= 1;
+      const media = await api.openVideoPath(playlist[playlistIdx].filePath);
+      await handleOpenedMedia(media, { preservePlaylist: true });
+    });
+    nextEpBtn.addEventListener("click", async () => {
+      if (playlistIdx < 0 || playlistIdx >= playlist.length - 1) return;
+      playlistIdx += 1;
+      const media = await api.openVideoPath(playlist[playlistIdx].filePath);
+      await handleOpenedMedia(media, { preservePlaylist: true });
+    });
+
+    startOverBtn.addEventListener("click", () => {
+      resumeBanner.classList.add("ds-hidden");
+      timeline.currentTime = 0;
+      renderCurrentCue(true);
+    });
+    dismissResumeBtn.addEventListener("click", () => resumeBanner.classList.add("ds-hidden"));
+
+    // EQ & Aspect Ratio Controls
+    eqToggleBtn.addEventListener("click", () => {
+      urlPanel.classList.add("ds-hidden");
+      openUrlBtn.classList.remove("dsp-active");
+      const hidden = eqPanel.classList.toggle("ds-hidden");
+      eqToggleBtn.classList.toggle("dsp-active", !hidden);
+    });
+    closeEqBtn.addEventListener("click", () => {
+      eqPanel.classList.add("ds-hidden");
+      eqToggleBtn.classList.remove("dsp-active");
+    });
+
+    eqPresetSelect.addEventListener("change", async () => {
+      const preset = eqPresetSelect.value;
+      const bands = EQ_PRESETS[preset] || EQ_PRESETS.flat;
+      updateEqSlidersUi(bands);
+      audioDsp.setAllBands(bands);
+      settings = await api.saveSettings({ eqPreset: preset, eqBands: bands.slice() });
+    });
+
+    eqSliders.forEach((sl) => {
+      sl.addEventListener("input", async () => {
+        const idx = Number(sl.dataset.band);
+        const db = Number(sl.value);
+        const valEl = document.querySelector(`[data-band-val="${idx}"]`);
+        if (valEl) valEl.textContent = `${db > 0 ? "+" : ""}${db}dB`;
+        audioDsp.setBandGain(idx, db);
+        const curBands = eqSliders.map((s) => Number(s.value));
+        settings = await api.saveSettings({ eqPreset: "custom", eqBands: curBands });
+      });
+    });
+
+    resetEqBtn.addEventListener("click", async () => {
+      eqPresetSelect.value = "flat";
+      const flat = [0, 0, 0, 0, 0];
+      updateEqSlidersUi(flat);
+      audioDsp.setAllBands(flat);
+      applyAspectMode("fit");
+      settings = await api.saveSettings({ eqPreset: "flat", eqBands: flat, aspectMode: "fit" });
+    });
+
+    aspectSelect.addEventListener("change", async () => {
+      applyAspectMode(aspectSelect.value);
+      settings = await api.saveSettings({ aspectMode: aspectSelect.value });
+    });
+
+    // Video Frame Snapshot
+    snapshotBtn.addEventListener("click", async () => {
+      if (!videoEl.videoWidth || !videoEl.videoHeight) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = videoEl.videoWidth;
+      canvas.height = videoEl.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+      const res = await api.saveSnapshot(
+        canvas.toDataURL("image/png"),
+        currentMedia ? currentMedia.fileName : "frame"
+      );
+      if (res && res.ok) {
+        overlay.showReplayBanner(`📷 Saved snapshot: ${res.filePath}`);
+        setTimeout(() => overlay.hideReplayBanner(), 3000);
+      }
+    });
+
+    // Multi-Track Audio, Subtitle & Chapter Selectors
+    audioTrackSelect.addEventListener("change", () => {
+      const idx = Number(audioTrackSelect.value) || 0;
+      timeline.switchAudioTrack(idx);
+      overlay.showReplayBanner(`Switched to Audio Track #${idx + 1}`);
+      setTimeout(() => overlay.hideReplayBanner(), 2000);
+    });
+
+    subTrackSelect.addEventListener("change", async () => {
+      const val = subTrackSelect.value;
+      if (val === "off") {
+        settings.enabled = false;
+        overlay.clearCue();
+        return;
+      }
+      settings.enabled = true;
+      if (val === "ai") {
+        await engageLookahead(currentMedia, timeline.currentTime);
+        return;
+      }
+      if (val.startsWith("sub:") && currentMedia) {
+        const idx = Number(val.slice(4));
+        const res = await api.extractSubtitleTrack(currentMedia.filePath, idx);
+        if (res && res.ok) {
+          loadSubtitleText(res);
+        } else {
+          overlay.showReplayBanner((res && res.error) || "Switching to AI Look-Ahead...");
+          setTimeout(() => overlay.hideReplayBanner(), 3500);
+          subTrackSelect.value = "ai";
+          await engageLookahead(currentMedia, timeline.currentTime);
+        }
+      }
+    });
+
+    chapterSelect.addEventListener("change", () => {
+      const target = Number(chapterSelect.value) || 0;
+      historyBrowseIdx = -1;
+      timeline.currentTime = target;
+      renderCurrentCue(true);
+    });
+
+    // Standard Controls
     loadSubBtn.addEventListener("click", async () => {
       const sub = await api.pickSubtitle();
       if (sub) loadSubtitleText(sub);
@@ -728,9 +1263,7 @@
     seekBar.addEventListener("input", () => {
       userScrubbing = true;
       const d = timeline.duration;
-      if (d > 0) {
-        currentTimeLabel.textContent = formatTime((Number(seekBar.value) / 1000) * d);
-      }
+      if (d > 0) currentTimeLabel.textContent = formatTime((Number(seekBar.value) / 1000) * d);
     });
     seekBar.addEventListener("change", () => {
       userScrubbing = false;
@@ -747,8 +1280,10 @@
     });
 
     volumeSlider.addEventListener("input", async () => {
-      videoEl.volume = Number(volumeSlider.value);
-      await api.saveSettings({ volume: videoEl.volume });
+      const val = Number(volumeSlider.value);
+      updateVolumeUi(val);
+      audioDsp.setVolume(val);
+      await api.saveSettings({ volume: val });
     });
 
     offsetMinusBtn.addEventListener("click", () => {
@@ -798,14 +1333,29 @@
       renderCurrentCue(true);
     });
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts (Space, ←/→, Shift+←/→ Chapters, ↑/↓ Volume 200%, F Fullscreen)
     document.addEventListener("keydown", (e) => {
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
       if (quizModal.isOpen || summaryModal.isOpen) return;
+
       if (e.code === "Space") {
         e.preventDefault();
         if (timeline.paused) timeline.play().catch(() => {});
         else timeline.pause();
+      } else if (e.shiftKey && (e.code === "ArrowLeft" || e.code === "ArrowRight")) {
+        const chapters = (currentMedia && currentMedia.info && currentMedia.info.chapters) || [];
+        if (chapters.length > 0) {
+          e.preventDefault();
+          const t = timeline.currentTime;
+          if (e.code === "ArrowRight") {
+            const next = chapters.find((c) => c.startTime > t + 1);
+            if (next) timeline.currentTime = next.startTime;
+          } else {
+            const prevs = chapters.filter((c) => c.startTime < t - 2);
+            if (prevs.length > 0) timeline.currentTime = prevs[prevs.length - 1].startTime;
+          }
+          renderCurrentCue(true);
+        }
       } else if (e.code === "ArrowLeft") {
         e.preventDefault();
         timeline.currentTime = Math.max(0, timeline.currentTime - 5);
@@ -814,17 +1364,27 @@
         e.preventDefault();
         timeline.currentTime = timeline.currentTime + 5;
         renderCurrentCue(true);
+      } else if (e.code === "ArrowUp") {
+        e.preventDefault();
+        const nextVol = Math.min(2.0, Math.round((Number(volumeSlider.value) + 0.1) * 100) / 100);
+        updateVolumeUi(nextVol);
+        audioDsp.setVolume(nextVol);
+      } else if (e.code === "ArrowDown") {
+        e.preventDefault();
+        const nextVol = Math.max(0, Math.round((Number(volumeSlider.value) - 0.1) * 100) / 100);
+        updateVolumeUi(nextVol);
+        audioDsp.setVolume(nextVol);
       } else if (e.key === "f" || e.key === "F") {
         e.preventDefault();
         api.toggleFullscreen();
       }
     });
 
-    // Expose clean test hooks on window for automated headless screenshot verification
     window.__dsPlayerDebug = {
       timeline,
       srtAdapter,
       replacer,
+      audioDsp,
       quizModal,
       summaryModal,
       openSummary,
@@ -834,23 +1394,28 @@
         await handleOpenedMedia(media);
         return media;
       },
-      openSampleQuiz: () => {
-        const recent = replacer.getRecentShownWords();
-        if (recent.length > 0) {
-          quizModal.open(recent[0]);
-          return true;
-        }
-        return false;
+      togglePlaylist: () => playlistToggleBtn.click(),
+      toggleEq: () => eqToggleBtn.click(),
+      openUrlPanel: () => openUrlBtn.click(),
+      setVolumeBoost: (v) => {
+        updateVolumeUi(v);
+        audioDsp.setVolume(v);
       },
-      stepPrevCue: () => prevCueBtn.click(),
+      setEqPreset: (p) => {
+        eqPresetSelect.value = p;
+        eqPresetSelect.dispatchEvent(new Event("change"));
+      },
       getState: () => ({
         currentTime: timeline.currentTime,
         duration: timeline.duration,
         paused: timeline.paused,
         cueCount: (srtAdapter.cues || []).length,
         badge: latencyBadge.textContent,
-        subtitleText: overlay.subtitleBox.textContent,
-        sessionWordCount: sessionWords.size,
+        audioTrackCount: audioTrackSelect.options.length,
+        subTrackCount: subTrackSelect.options.length,
+        chapterCount: chapterSelect.options.length,
+        playlistCount: playlist.length,
+        volumeText: volumeReadout.textContent,
       }),
     };
 

@@ -1,7 +1,7 @@
 {
   "name": "deutschstream-player",
-  "version": "3.0.0",
-  "description": "DeutschStream Zero-Latency Desktop Media Player — built-in video player with look-ahead Parakeet TDT 0.6B v2 pre-transcription, 0ms hybrid German subtitles, 0.7x slow-replay quizzes, and Chrome SM-2 sync",
+  "version": "3.1.0-vlc-pro",
+  "description": "DeutschStream VLC-Pro Zero-Latency Desktop Media Player — 0ms look-ahead Parakeet subtitles, multi-track audio/subs, 4K HEVC passthrough, 200% boost + EQ, playlist + resume memory, chapters, network streams & 0.7x quizzes",
   "main": "main.js",
   "scripts": {
     "start": "electron .",

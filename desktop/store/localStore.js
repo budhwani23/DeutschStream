@@ -14,8 +14,12 @@ const DEFAULT_SETTINGS = {
   quizIntervalMinutes: 5,
   asrDevice: "cpu", // "cpu" | "gpu"
   autoTranscribe: true,
+  autoNextEpisode: true,
   playbackRate: 1.0,
-  volume: 1.0,
+  volume: 1.0, // Supports 0.0 -> 2.0 (200% VLC audio boost)
+  eqPreset: "flat", // "flat" | "dialogue" | "cinema" | "night"
+  eqBands: [0, 0, 0, 0, 0], // dB gain for [60Hz, 230Hz, 910Hz, 3.6kHz, 14kHz]
+  aspectMode: "fit", // "fit" | "fill" | "16:9" | "21:9" | "4:3" | "stretch"
 };
 
 function ensureDir() {
