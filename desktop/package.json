@@ -1,13 +1,14 @@
 {
-  "name": "deutschstream-desktop",
-  "version": "2.3.3",
-  "description": "Cross-platform transparent click-through German immersion HUD for VLC, mpv/IINA, and any local media player",
+  "name": "deutschstream-player",
+  "version": "3.0.0",
+  "description": "DeutschStream Zero-Latency Desktop Media Player — built-in video player with look-ahead Parakeet TDT 0.6B v2 pre-transcription, 0ms hybrid German subtitles, 0.7x slow-replay quizzes, and Chrome SM-2 sync",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "native-host": "node native-host/host.js"
   },
   "dependencies": {
+    "ffmpeg-static": "^5.2.0",
     "sherpa-onnx-node": "^2.0.4"
   },
   "devDependencies": {

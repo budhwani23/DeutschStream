@@ -8,3 +8,5 @@ desktop/native-host/host-launcher.bat
 desktop/native-host/host-launcher.sh
 desktop/native-host/com.deutschstream.host.json
 cookies.txt
+core.*
+desktop/package-lock.json

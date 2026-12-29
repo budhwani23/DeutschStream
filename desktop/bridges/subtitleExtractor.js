@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { execFile } = require("child_process");
+const { getFfmpegPath } = require("../player/ffmpegUtil");
 
 const SUBTITLE_EXTS = [".vtt", ".srt"];
 const VIDEO_EXTS = new Set([".mkv", ".mp4", ".m4v", ".mov", ".avi", ".webm", ".ts", ".m2ts"]);
@@ -89,7 +90,7 @@ function findSiblingSubtitle(mediaPath) {
 
 function runFfmpegExtract(mediaPath, mapSpec, ffmpegBin) {
   return new Promise((resolve) => {
-    const bin = ffmpegBin || "ffmpeg";
+    const bin = ffmpegBin || getFfmpegPath();
     const args = [
       "-v", "error",
       "-i", mediaPath,

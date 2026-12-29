@@ -1,27 +1,33 @@
 "use strict";
 
-const { contextBridge, ipcRenderer } = require("electron");
+const { contextBridge, ipcRenderer, webUtils } = require("electron");
 
-contextBridge.exposeInMainWorld("dsDesktop", {
+contextBridge.exposeInMainWorld("dsPlayer", {
   loadInit: () => ipcRenderer.invoke("ds:load-init"),
   saveSettings: (patch) => ipcRenderer.invoke("ds:save-settings", patch),
   saveVocab: (vocab) => ipcRenderer.invoke("ds:save-vocab", vocab),
   getVocab: () => ipcRenderer.invoke("ds:get-vocab"),
   syncNow: () => ipcRenderer.invoke("ds:sync-now"),
-  pickSubtitle: () => ipcRenderer.invoke("ds:pick-subtitle"),
-  startAsr: () => ipcRenderer.invoke("ds:asr-start"),
-  sendAsrFrame: (samples, sampleRate) =>
-    ipcRenderer.send("ds:asr-frame", { samples, sampleRate: sampleRate || 16000 }),
-  stopAsr: () => ipcRenderer.send("ds:asr-stop"),
-  setInteractive: (interactive) => ipcRenderer.send("ds:set-interactive", Boolean(interactive)),
-  playerCommand: (action, value) => ipcRenderer.invoke("ds:player-command", { action, value }),
-  quit: () => ipcRenderer.send("ds:quit"),
 
-  onPlayerState: (cb) => {
-    const handler = (_evt, state) => cb(state);
-    ipcRenderer.on("ds:player-state", handler);
-    return () => ipcRenderer.removeListener("ds:player-state", handler);
+  pickVideo: () => ipcRenderer.invoke("ds:pick-video"),
+  openVideoPath: (filePath) => ipcRenderer.invoke("ds:open-video-path", filePath),
+  pickSubtitle: () => ipcRenderer.invoke("ds:pick-subtitle"),
+  exportSrt: (cues, defaultName) => ipcRenderer.invoke("ds:export-srt", { cues, defaultName }),
+  notifySeek: (seconds) => ipcRenderer.send("ds:lookahead-seek", Number(seconds) || 0),
+  startLookahead: (filePath, duration, startAtSec) =>
+    ipcRenderer.invoke("ds:start-lookahead", { filePath, duration, startAtSec }),
+  toggleFullscreen: () => ipcRenderer.invoke("ds:toggle-fullscreen"),
+  getPathForFile: (file) => {
+    try {
+      if (webUtils && typeof webUtils.getPathForFile === "function") {
+        return webUtils.getPathForFile(file);
+      }
+      return (file && file.path) || "";
+    } catch (_) {
+      return (file && file.path) || "";
+    }
   },
+
   onVocabUpdated: (cb) => {
     const handler = (_evt, vocab) => cb(vocab);
     ipcRenderer.on("ds:vocab-updated", handler);
@@ -32,34 +38,19 @@ contextBridge.exposeInMainWorld("dsDesktop", {
     ipcRenderer.on("ds:sync-status", handler);
     return () => ipcRenderer.removeListener("ds:sync-status", handler);
   },
-  onToggleBar: (cb) => {
-    const handler = () => cb();
-    ipcRenderer.on("ds:toggle-bar", handler);
-    return () => ipcRenderer.removeListener("ds:toggle-bar", handler);
-  },
-  onOpenSummary: (cb) => {
-    const handler = () => cb();
-    ipcRenderer.on("ds:open-summary", handler);
-    return () => ipcRenderer.removeListener("ds:open-summary", handler);
-  },
-  onToggleManualPlay: (cb) => {
-    const handler = () => cb();
-    ipcRenderer.on("ds:toggle-manual-play", handler);
-    return () => ipcRenderer.removeListener("ds:toggle-manual-play", handler);
-  },
-  onSubtitleLoaded: (cb) => {
-    const handler = (_evt, data) => cb(data);
-    ipcRenderer.on("ds:subtitle-loaded", handler);
-    return () => ipcRenderer.removeListener("ds:subtitle-loaded", handler);
-  },
-  onAsrProgress: (cb) => {
+  onLookaheadProgress: (cb) => {
     const handler = (_evt, info) => cb(info);
-    ipcRenderer.on("ds:asr-progress", handler);
-    return () => ipcRenderer.removeListener("ds:asr-progress", handler);
+    ipcRenderer.on("ds:lookahead-progress", handler);
+    return () => ipcRenderer.removeListener("ds:lookahead-progress", handler);
   },
-  onAsrTranscript: (cb) => {
+  onLookaheadCues: (cb) => {
     const handler = (_evt, payload) => cb(payload);
-    ipcRenderer.on("ds:asr-transcript", handler);
-    return () => ipcRenderer.removeListener("ds:asr-transcript", handler);
+    ipcRenderer.on("ds:lookahead-cues", handler);
+    return () => ipcRenderer.removeListener("ds:lookahead-cues", handler);
+  },
+  onOpenInitialVideo: (cb) => {
+    const handler = (_evt, filePath) => cb(filePath);
+    ipcRenderer.on("ds:open-initial-video", handler);
+    return () => ipcRenderer.removeListener("ds:open-initial-video", handler);
   },
 });

@@ -10,14 +10,12 @@ const SETTINGS_FILE = path.join(STORE_DIR, "settings.json");
 
 const DEFAULT_SETTINGS = {
   enabled: true,
-  immersionPercent: 10,
+  immersionPercent: 20,
   quizIntervalMinutes: 5,
-  playerMode: "auto", // "auto" | "vlc" | "mpv" | "manual"
-  vlcHost: "127.0.0.1",
-  vlcPort: 8080,
-  vlcPassword: "deutschstream",
-  mpvSocketPath:
-    process.platform === "win32" ? "\\\\.\\pipe\\mpvsocket" : "/tmp/mpvsocket",
+  asrDevice: "cpu", // "cpu" | "gpu"
+  autoTranscribe: true,
+  playbackRate: 1.0,
+  volume: 1.0,
 };
 
 function ensureDir() {

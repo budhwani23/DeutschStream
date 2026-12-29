@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeutschStream Player — Zero-Latency German Immersion</title>
+  <link rel="stylesheet" href="../../extension/ui/overlay.css" />
+  <link rel="stylesheet" href="player.css" />
+</head>
+<body>
+  <div id="appShell" class="dsp-shell">
+    <!-- Top Header & Immersion Bar -->
+    <header class="dsp-topbar">
+      <div class="dsp-brand">
+        <span class="dsp-flag" aria-hidden="true"><span></span><span></span><span></span></span>
+        <strong>DeutschStream Player</strong>
+        <span id="latencyBadge" class="dsp-badge dsp-badge-idle">0ms Ready</span>
+      </div>
+
+      <div class="dsp-actions">
+        <button type="button" id="openVideoBtn" class="dsp-btn dsp-btn-gold">Open Video</button>
+        <button type="button" id="loadSubBtn" class="dsp-btn">Load .SRT</button>
+        <button type="button" id="exportSrtBtn" class="dsp-btn" disabled title="Save generated subtitles as .srt">Export .SRT</button>
+
+        <div class="dsp-slider-group" title="German Immersion Percentage">
+          <span class="dsp-label">DE</span>
+          <span id="sliderReadout" class="dsp-pct">20%</span>
+          <input type="range" id="immersionSlider" min="1" max="100" value="20" class="dsp-range" />
+        </div>
+
+        <select id="quizSelect" class="dsp-select" title="In-Video Quiz Interval (with 0.7x slow replay)">
+          <option value="5">Quiz: 5m</option>
+          <option value="10">Quiz: 10m</option>
+          <option value="30">Quiz: 30m</option>
+          <option value="0">Quiz: Off</option>
+        </select>
+
+        <select id="deviceSelect" class="dsp-select" title="Look-Ahead Pre-Transcription Compute Device">
+          <option value="cpu">ASR: CPU</option>
+          <option value="gpu">ASR: GPU</option>
+        </select>
+
+        <button type="button" id="syncBtn" class="dsp-btn" title="Sync SM-2 vocabulary with Chrome extension">↻ Sync</button>
+        <button type="button" id="summaryBtn" class="dsp-btn" title="Open Video Word Summary">Summary</button>
+      </div>
+    </header>
+
+    <!-- Main Video Stage -->
+    <main id="stage" class="dsp-stage">
+      <video id="videoEl" class="dsp-video" playsinline></video>
+
+      <!-- Empty / Drag-and-Drop Welcome Overlay -->
+      <div id="dropZone" class="dsp-dropzone">
+        <div class="dsp-drop-card">
+          <div class="dsp-drop-icon">🎬</div>
+          <h1>DeutschStream Zero-Latency Media Player</h1>
+          <p>Drop any <strong>.MP4, .MKV, .WEBM, .MOV, or .AVI</strong> file here to watch with <strong>0 ms</strong> German immersion subtitles.</p>
+          <ul class="dsp-drop-features">
+            <li>Auto-loads sibling &amp; embedded MKV subtitles instantaneously</li>
+            <li>Pre-transcribes uncaptioned videos <strong>ahead of playback</strong> (Parakeet TDT 0.6B v2 + Silero VAD)</li>
+            <li>Pause anytime to hover words for <code>der/die/das</code>, <code>🔊</code> pronunciation &amp; phonetic guide</li>
+            <li>Native <code>0.7x</code> slow-replay quizzes &amp; 2-way Chrome SM-2 sync</li>
+          </ul>
+          <button type="button" id="dropOpenBtn" class="dsp-btn dsp-btn-gold dsp-btn-lg">Choose Video File</button>
+        </div>
+      </div>
+
+      <!-- Look-Ahead / Slow-Replay Banner -->
+      <div id="replayBanner" class="ds-replay-banner ds-hidden"></div>
+
+      <!-- Hybrid Subtitle Overlay + History Arrows -->
+      <div id="subtitleRegion" class="ds-subtitle-region dsp-sub-region ds-hidden">
+        <div class="dsp-sub-nav-wrap">
+          <button type="button" id="prevCueBtn" class="dsp-nav-arrow" title="Previous caption (inspect earlier German words)">◀</button>
+          <div id="subtitleBox" class="ds-subtitle-box"></div>
+          <button type="button" id="nextCueBtn" class="dsp-nav-arrow" title="Next caption / return to current playback">▶</button>
+        </div>
+        <div id="historyBar" class="dsp-history-bar ds-hidden">
+          <span id="historyLabel">History</span>
+          <button type="button" id="jumpCueBtn" class="dsp-history-btn">↺ Jump Video Here</button>
+          <button type="button" id="backLiveBtn" class="dsp-history-btn">Back to Current</button>
+        </div>
+      </div>
+
+      <!-- Shared Modal Slot (QuizModal & VideoSummaryModal) -->
+      <div id="modalSlot" class="ds-modal-slot"></div>
+    </main>
+
+    <!-- Bottom Cinema Transport Controls -->
+    <footer class="dsp-controls">
+      <div class="dsp-seek-row">
+        <span id="currentTimeLabel" class="dsp-time">0:00</span>
+        <div class="dsp-seek-track-wrap">
+          <div id="lookaheadBar" class="dsp-lookahead-fill"></div>
+          <input type="range" id="seekBar" min="0" max="1000" value="0" class="dsp-seek" />
+        </div>
+        <span id="durationLabel" class="dsp-time">0:00</span>
+      </div>
+
+      <div class="dsp-transport-row">
+        <div class="dsp-transport-left">
+          <button type="button" id="playPauseBtn" class="dsp-btn dsp-btn-gold" title="Play / Pause (Space)">▶</button>
+          <button type="button" id="back5Btn" class="dsp-btn" title="Rewind 5s (←)">-5s</button>
+          <button type="button" id="fwd5Btn" class="dsp-btn" title="Forward 5s (→)">+5s</button>
+          <select id="speedSelect" class="dsp-select" title="Playback Speed">
+            <option value="0.7">0.7x</option>
+            <option value="0.85">0.85x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+          </select>
+          <div class="dsp-vol-wrap">
+            <span>🔊</span>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1" class="dsp-vol-range" />
+          </div>
+        </div>
+
+        <div class="dsp-transport-center">
+          <span id="fileTitleLabel" class="dsp-file-title">No video loaded</span>
+          <span id="subStatusLabel" class="dsp-sub-status"></span>
+        </div>
+
+        <div class="dsp-transport-right">
+          <button type="button" id="offsetMinusBtn" class="dsp-btn" title="Subtitles 0.25s earlier">-0.25s</button>
+          <button type="button" id="offsetPlusBtn" class="dsp-btn" title="Subtitles 0.25s later">+0.25s</button>
+          <button type="button" id="fullscreenBtn" class="dsp-btn" title="Fullscreen (F)">⛶</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Reuse DeutschStream Core & UI Modules Directly (extension/ untouched!) -->
+  <script src="../../extension/adapters/srtVttAdapter.js"></script>
+  <script src="../../extension/engine/pronunciation.js"></script>
+  <script src="../../extension/engine/vocabTracker.js"></script>
+  <script src="../../extension/engine/replacer.js"></script>
+  <script src="../../extension/engine/quizTimer.js"></script>
+  <script src="../../extension/ui/quizModal.js"></script>
+  <script src="../../extension/ui/summaryModal.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

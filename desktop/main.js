@@ -2,105 +2,42 @@
 
 const path = require("path");
 const fs = require("fs");
-const {
-  app,
-  BrowserWindow,
-  ipcMain,
-  dialog,
-  screen,
-  globalShortcut,
-  Tray,
-  Menu,
-  nativeImage,
-  session,
-  desktopCapturer,
-} = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, Menu } = require("electron");
 
 const localStore = require("./store/localStore");
-const { SyncManager } = require("./bridges/syncManager");
 const { LocalSyncServer } = require("./syncServer");
 const { AutoSubtitleExtractor } = require("./bridges/subtitleExtractor");
-const { StreamingAsrEngine } = require("./bridges/streamingAsrEngine");
+const { LocalMediaServer } = require("./player/mediaServer");
+const { probeMediaInfo } = require("./player/ffmpegUtil");
+const { loadCachedSrt, cuesToSrt } = require("./player/subtitleCache");
+const { LookaheadTranscriber } = require("./player/lookaheadTranscriber");
 
 const EXT_ROOT = path.resolve(__dirname, "..", "extension");
 
 let mainWindow = null;
-let tray = null;
-let syncManager = null;
 let syncServer = null;
+let mediaServer = null;
 let autoExtractor = null;
-let asrEngine = null;
-let lastAutoMediaPath = "";
-let isInteractive = false;
-let clickThroughLeaveTimer = null;
+let lookahead = null;
 
 function loadSharedJson(relPath) {
   try {
     return JSON.parse(fs.readFileSync(path.join(EXT_ROOT, relPath), "utf8"));
   } catch (err) {
-    console.error(`[DeutschStream Desktop] Failed to load ${relPath}:`, err);
+    console.error(`[DeutschStream Player] Failed to load ${relPath}:`, err);
     return {};
   }
 }
 
-function setClickThrough(interactive) {
-  if (!mainWindow || mainWindow.isDestroyed()) return;
-  const next = Boolean(interactive);
-
-  if (next) {
-    if (clickThroughLeaveTimer) {
-      clearTimeout(clickThroughLeaveTimer);
-      clickThroughLeaveTimer = null;
-    }
-    if (!isInteractive) {
-      isInteractive = true;
-      mainWindow.setIgnoreMouseEvents(false);
-    }
-  } else {
-    // Small debounce prevents rapid WS_EX_TRANSPARENT toggling on Windows DWM
-    if (clickThroughLeaveTimer) return;
-    clickThroughLeaveTimer = setTimeout(() => {
-      clickThroughLeaveTimer = null;
-      if (!mainWindow || mainWindow.isDestroyed()) return;
-      if (isInteractive) {
-        isInteractive = false;
-        mainWindow.setIgnoreMouseEvents(true, { forward: true });
-      }
-    }, 80);
-  }
-}
-
-function createHudWindow() {
-  const display = screen.getPrimaryDisplay();
-  const bounds = display.bounds;
-
-  // On Windows, matching exact display height on a transparent frameless window can
-  // trigger DWM fullscreen chrome/titlebar glitches; 1px shorter avoids it cleanly.
-  const safeHeight =
-    process.platform === "win32" ? Math.max(200, bounds.height - 1) : bounds.height;
-
+function createPlayerWindow() {
   mainWindow = new BrowserWindow({
-    x: bounds.x,
-    y: bounds.y,
-    width: bounds.width,
-    height: safeHeight,
-    title: "",
-    show: false,
-    frame: false,
-    thickFrame: false,
-    transparent: true,
-    backgroundColor: "#00000000",
-    backgroundMaterial: "none",
-    roundedCorners: false,
+    width: 1280,
+    height: 800,
+    minWidth: 880,
+    minHeight: 540,
+    title: "DeutschStream Player — Zero-Latency German Immersion",
+    backgroundColor: "#090d16",
     autoHideMenuBar: true,
-    alwaysOnTop: true,
-    resizable: false,
-    movable: false,
-    minimizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    hasShadow: false,
-    skipTaskbar: process.platform === "win32",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -109,123 +46,49 @@ function createHudWindow() {
     },
   });
 
-  // Ensure native menu bar is completely removed on Windows/Linux
   mainWindow.removeMenu();
-  mainWindow.setMenuBarVisibility(false);
-  mainWindow.setIgnoreMouseEvents(true, { forward: true });
-
-  mainWindow.once("ready-to-show", () => {
-    if (!mainWindow || mainWindow.isDestroyed()) return;
-    // showInactive avoids initial white HWND frame flash & focus-stealing on Windows
-    mainWindow.showInactive();
-    // Stay above fullscreen desktop media players on macOS & Windows
-    try {
-      mainWindow.setAlwaysOnTop(true, "screen-saver", 1);
-      mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-    } catch (_) {}
-  });
-
-  mainWindow.loadFile(path.join(__dirname, "renderer", "hud.html"));
+  mainWindow.loadFile(path.join(__dirname, "player", "player.html"));
 
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
 }
 
-function createTray() {
-  try {
-    const iconPath = path.join(EXT_ROOT, "icons", "icon48.png");
-    const icon = nativeImage.createFromPath(iconPath);
-    tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
-    tray.setToolTip("DeutschStream Desktop HUD");
-
-    const menu = Menu.buildFromTemplate([
-      {
-        label: "Toggle Control Bar (Ctrl/Cmd+Shift+D)",
-        click: () => {
-          if (mainWindow) mainWindow.webContents.send("ds:toggle-bar");
-        },
-      },
-      {
-        label: "Load .SRT / .VTT Subtitles...",
-        click: async () => {
-          const picked = await pickSubtitleFile();
-          if (picked && mainWindow) {
-            mainWindow.webContents.send("ds:subtitle-loaded", picked);
-          }
-        },
-      },
-      {
-        label: "Sync Vocabulary with Chrome",
-        click: () => {
-          if (syncServer) {
-            const res = syncServer.triggerDesktopSync();
-            if (mainWindow) {
-              mainWindow.webContents.send("ds:vocab-updated", res.vocab);
-              mainWindow.webContents.send("ds:sync-status", {
-                syncedAt: res.syncedAt,
-                wordCount: res.wordCount,
-                source: "desktop",
-              });
-            }
-          }
-        },
-      },
-      {
-        label: "Open Video Word Summary (Ctrl/Cmd+Shift+S)",
-        click: () => {
-          if (mainWindow) mainWindow.webContents.send("ds:open-summary");
-        },
-      },
-      { type: "separator" },
-      {
-        label: "Quit DeutschStream HUD",
-        click: () => app.quit(),
-      },
-    ]);
-    tray.setContextMenu(menu);
-  } catch (err) {
-    console.warn("[DeutschStream Desktop] Tray unavailable:", err.message);
-  }
+function getInitialVideoPath() {
+  const cliVideo =
+    process.env.DEUTSCHSTREAM_OPEN_VIDEO ||
+    process.argv.find((a) => /\.(mp4|mkv|webm|mov|avi|m4v)$/i.test(a) && fs.existsSync(a));
+  return cliVideo && fs.existsSync(cliVideo) ? path.resolve(cliVideo) : "";
 }
 
-async function pickSubtitleFile() {
-  if (!mainWindow) return null;
-  setClickThrough(true);
-  const result = await dialog.showOpenDialog(mainWindow, {
-    title: "Select Subtitle (.srt/.vtt) or Video File (.mkv/.mp4)",
-    filters: [
-      { name: "Subtitles & Videos", extensions: ["srt", "vtt", "mkv", "mp4", "mov", "avi", "m4v", "webm"] },
-      { name: "Subtitles Only", extensions: ["srt", "vtt"] },
-      { name: "All Files", extensions: ["*"] },
-    ],
-    properties: ["openFile"],
-  });
-  setClickThrough(false);
+async function openVideoFile(filePath) {
+  if (!filePath || !fs.existsSync(filePath)) {
+    return { ok: false, error: "Selected video file does not exist." };
+  }
 
-  if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
-    return null;
-  }
-  const filePath = result.filePaths[0];
+  if (lookahead) lookahead.cancelJob();
+
+  const info = await probeMediaInfo(filePath);
+  const media = mediaServer.registerMedia(filePath, info);
+
+  // Tier 1: Instant existing subtitles (sibling .srt/.vtt, embedded MKV/MP4 via ffmpeg-static, or cached ASR .srt)
+  let subtitle = null;
   try {
-    if (autoExtractor) {
-      const resolved = await autoExtractor.resolveForMedia(filePath);
-      if (resolved) return resolved;
-    }
-    const ext = path.extname(filePath).toLowerCase();
-    if (ext === ".srt" || ext === ".vtt") {
-      return {
-        source: "direct",
-        filePath,
-        fileName: path.basename(filePath),
-        content: fs.readFileSync(filePath, "utf8"),
-      };
-    }
-    return { error: "No sibling .srt/.vtt or embedded subtitle track found (install ffmpeg for .mkv extraction)." };
-  } catch (err) {
-    console.error("[DeutschStream Desktop] Failed reading subtitle/media file:", err);
-    return null;
+    subtitle = (await autoExtractor.resolveForMedia(filePath)) || loadCachedSrt(filePath);
+  } catch (_) {
+    subtitle = loadCachedSrt(filePath);
   }
+
+  return {
+    ok: true,
+    filePath,
+    fileName: path.basename(filePath),
+    info,
+    streamUrl: info.needsRemux ? `${media.remuxBaseUrl}?start=0` : media.directUrl,
+    remuxBaseUrl: media.remuxBaseUrl,
+    needsRemux: Boolean(info.needsRemux),
+    subtitle: subtitle || null,
+  };
 }
 
 function setupIpc() {
@@ -236,15 +99,12 @@ function setupIpc() {
       dictionary: loadSharedJson("data/de_freq_1000.json"),
       lemmaMap: loadSharedJson("data/lemma_map.json"),
       storeDir: localStore.STORE_DIR,
+      initialVideoPath: getInitialVideoPath(),
     };
   });
 
   ipcMain.handle("ds:save-settings", (_evt, patch) => {
-    const next = localStore.saveSettings(patch);
-    if (syncManager) {
-      syncManager.updateSettings(next);
-    }
-    return next;
+    return localStore.saveSettings(patch);
   });
 
   ipcMain.handle("ds:save-vocab", (_evt, vocab) => {
@@ -270,72 +130,81 @@ function setupIpc() {
     return { ok: true, vocab, wordCount: Object.keys(vocab).length, syncedAt: Date.now() };
   });
 
-  ipcMain.handle("ds:pick-subtitle", () => {
-    return pickSubtitleFile();
+  ipcMain.handle("ds:pick-video", async () => {
+    if (!mainWindow) return null;
+    const res = await dialog.showOpenDialog(mainWindow, {
+      title: "Open Local Video File",
+      filters: [
+        { name: "Video Files", extensions: ["mp4", "mkv", "webm", "mov", "avi", "m4v", "ts"] },
+        { name: "All Files", extensions: ["*"] },
+      ],
+      properties: ["openFile"],
+    });
+    if (res.canceled || !res.filePaths || res.filePaths.length === 0) return null;
+    return openVideoFile(res.filePaths[0]);
   });
 
-  ipcMain.handle("ds:asr-start", async () => {
-    if (!asrEngine) return { ok: false, error: "Streaming ASR engine not initialized" };
-    const res = await asrEngine.ensureStarted();
-    if (res && res.ok && syncManager) {
-      syncManager.setPaused(true);
+  ipcMain.handle("ds:open-video-path", async (_evt, filePath) => {
+    return openVideoFile(filePath);
+  });
+
+  ipcMain.handle("ds:pick-subtitle", async () => {
+    if (!mainWindow) return null;
+    const res = await dialog.showOpenDialog(mainWindow, {
+      title: "Load English Subtitle File (.srt / .vtt)",
+      filters: [
+        { name: "Subtitle Files", extensions: ["srt", "vtt"] },
+        { name: "All Files", extensions: ["*"] },
+      ],
+      properties: ["openFile"],
+    });
+    if (res.canceled || !res.filePaths || res.filePaths.length === 0) return null;
+    const filePath = res.filePaths[0];
+    return {
+      source: "direct",
+      filePath,
+      fileName: path.basename(filePath),
+      content: fs.readFileSync(filePath, "utf8"),
+    };
+  });
+
+  ipcMain.handle("ds:export-srt", async (_evt, payload) => {
+    if (!mainWindow || !payload || !Array.isArray(payload.cues) || payload.cues.length === 0) {
+      return { ok: false, error: "No subtitles available to export." };
     }
-    return res;
+    const base = String(payload.defaultName || "subtitles").replace(/\.[^.]+$/, "");
+    const res = await dialog.showSaveDialog(mainWindow, {
+      title: "Export Generated Subtitles (.srt)",
+      defaultPath: `${base}.en.srt`,
+      filters: [{ name: "SubRip Subtitle", extensions: ["srt"] }],
+    });
+    if (res.canceled || !res.filePath) return { ok: false, canceled: true };
+    fs.writeFileSync(res.filePath, cuesToSrt(payload.cues), "utf8");
+    return { ok: true, filePath: res.filePath };
   });
 
-  ipcMain.on("ds:asr-frame", (_evt, payload) => {
-    if (!asrEngine || !payload) return;
-    if (payload.samples) {
-      asrEngine.pushAudioFrame(payload.samples, payload.sampleRate);
-    } else {
-      asrEngine.pushAudioFrame(payload, 16000);
+  ipcMain.handle("ds:start-lookahead", async (_evt, payload) => {
+    if (!lookahead || !payload || !payload.filePath) {
+      return { ok: false, error: "No active video file" };
+    }
+    const settings = localStore.getSettings();
+    return lookahead.startForFile(payload.filePath, payload.duration, {
+      startAtSec: payload.startAtSec || 0,
+      device: settings.asrDevice || "cpu",
+    });
+  });
+
+  ipcMain.on("ds:lookahead-seek", (_evt, seconds) => {
+    if (lookahead) {
+      lookahead.notifySeek(seconds);
     }
   });
 
-  ipcMain.on("ds:asr-stop", () => {
-    if (asrEngine) {
-      asrEngine.stop();
-    }
-    if (syncManager) {
-      syncManager.setPaused(false);
-    }
-  });
-
-  ipcMain.on("ds:set-interactive", (_evt, interactive) => {
-    setClickThrough(interactive);
-  });
-
-  ipcMain.handle("ds:player-command", async (_evt, payload) => {
-    if (!syncManager || !payload) return { ok: false };
-    const { action, value } = payload;
-    switch (action) {
-      case "pause":
-        await syncManager.pause();
-        return { ok: true };
-      case "play":
-        await syncManager.play();
-        return { ok: true };
-      case "seek":
-        await syncManager.seek(value);
-        return { ok: true };
-      case "rate":
-        await syncManager.setPlaybackRate(value);
-        return { ok: true };
-      case "manual-nudge":
-        return { ok: true, offset: syncManager.manual.nudgeOffset(value) };
-      case "manual-duration":
-        syncManager.manual.setDuration(value);
-        return { ok: true };
-      case "manual-filename":
-        syncManager.manual.setFilename(value);
-        return { ok: true };
-      default:
-        return { ok: false };
-    }
-  });
-
-  ipcMain.on("ds:quit", () => {
-    app.quit();
+  ipcMain.handle("ds:toggle-fullscreen", () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return false;
+    const next = !mainWindow.isFullScreen();
+    mainWindow.setFullScreen(next);
+    return next;
   });
 }
 
@@ -351,43 +220,31 @@ function setupExternalVocabWatcher() {
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
 
-  // Enable cross-platform system loopback audio capture for Live Audio Whisper mode
-  try {
-    session.defaultSession.setDisplayMediaRequestHandler(async (_request, callback) => {
-      try {
-        const sources = await desktopCapturer.getSources({ types: ["screen"] });
-        callback({ video: sources[0], audio: "loopback" });
-      } catch (_) {
-        callback({});
-      }
-    });
-  } catch (err) {
-    console.warn("[DeutschStream Desktop] DisplayMedia loopback setup warning:", err.message);
-  }
-
   autoExtractor = new AutoSubtitleExtractor();
-  asrEngine = new StreamingAsrEngine({
+  mediaServer = new LocalMediaServer();
+  await mediaServer.start();
+
+  lookahead = new LookaheadTranscriber({
     onProgress: (info) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send("ds:asr-progress", info);
+        mainWindow.webContents.send("ds:lookahead-progress", info);
       }
     },
-    onTranscript: (payload) => {
+    onCues: (payload) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send("ds:asr-transcript", payload);
+        mainWindow.webContents.send("ds:lookahead-cues", payload);
       }
     },
     onError: (message) => {
+      console.error("[DeutschStream Look-Ahead ASR]", message);
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send("ds:asr-progress", {
+        mainWindow.webContents.send("ds:lookahead-progress", {
           status: "error",
-          message: `Live Audio error: ${message}`,
+          message: `ASR error: ${message}`,
         });
       }
     },
   });
-
-  setupIpc();
 
   syncServer = new LocalSyncServer({
     onVocabSynced: (merged, meta) => {
@@ -399,52 +256,14 @@ app.whenReady().then(async () => {
   });
   await syncServer.start();
 
-  createHudWindow();
-  createTray();
+  setupIpc();
+  createPlayerWindow();
   setupExternalVocabWatcher();
-
-  syncManager = new SyncManager(localStore.getSettings(), (state) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send("ds:player-state", state);
-    }
-
-    // Option 1: Auto-discover sibling .srt/.vtt or extract embedded MKV subtitles via ffmpeg
-    if (
-      state &&
-      state.connected &&
-      state.filePath &&
-      state.filePath !== lastAutoMediaPath &&
-      autoExtractor
-    ) {
-      lastAutoMediaPath = state.filePath;
-      autoExtractor
-        .resolveForMedia(state.filePath)
-        .then((sub) => {
-          if (sub && sub.content && mainWindow && !mainWindow.isDestroyed()) {
-            mainWindow.webContents.send("ds:subtitle-loaded", sub);
-          }
-        })
-        .catch(() => {});
-    }
-  });
-  syncManager.start();
-
-  globalShortcut.register("CommandOrControl+Shift+D", () => {
-    if (mainWindow) mainWindow.webContents.send("ds:toggle-bar");
-  });
-  globalShortcut.register("CommandOrControl+Shift+S", () => {
-    if (mainWindow) mainWindow.webContents.send("ds:open-summary");
-  });
-  globalShortcut.register("CommandOrControl+Shift+P", () => {
-    if (mainWindow) mainWindow.webContents.send("ds:toggle-manual-play");
-  });
 });
 
 app.on("will-quit", () => {
-  globalShortcut.unregisterAll();
-  if (clickThroughLeaveTimer) clearTimeout(clickThroughLeaveTimer);
-  if (asrEngine) asrEngine.stop();
-  if (syncManager) syncManager.stop();
+  if (lookahead) lookahead.stop();
+  if (mediaServer) mediaServer.stop();
   if (syncServer) syncServer.stop();
   fs.unwatchFile(localStore.VOCAB_FILE);
 });
