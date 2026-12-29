@@ -81,9 +81,25 @@ function scanSiblingVideos(filePath) {
   }
 }
 
+function getRecentFiles(limit = 5) {
+  const map = readHistoryMap();
+  return Object.entries(map)
+    .map(([filePath, meta]) => ({
+      filePath,
+      fileName: path.basename(filePath),
+      position: Number(meta && meta.position) || 0,
+      duration: Number(meta && meta.duration) || 0,
+      updatedAt: Number(meta && meta.updatedAt) || 0,
+    }))
+    .filter((item) => item.filePath && fs.existsSync(item.filePath))
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .slice(0, Math.max(1, limit));
+}
+
 module.exports = {
   HISTORY_FILE,
   getResumeEntry,
   saveResumePosition,
   scanSiblingVideos,
+  getRecentFiles,
 };

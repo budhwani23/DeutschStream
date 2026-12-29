@@ -15,6 +15,7 @@ const {
   getResumeEntry,
   saveResumePosition,
   scanSiblingVideos,
+  getRecentFiles,
 } = require("./player/playbackHistory");
 
 const EXT_ROOT = path.resolve(__dirname, "..", "extension");
@@ -47,8 +48,8 @@ function createPlayerWindow() {
     height: 820,
     minWidth: 920,
     minHeight: 560,
-    title: "DeutschStream VLC-Pro Player — Zero-Latency German Immersion",
-    backgroundColor: "#090d16",
+    title: "DeutschStream",
+    backgroundColor: "#0a0a0c",
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -126,6 +127,7 @@ function setupIpc() {
       lemmaMap: loadSharedJson("data/lemma_map.json"),
       storeDir: localStore.STORE_DIR,
       initialVideoPath: getInitialVideoPath(),
+      recentFiles: getRecentFiles(5),
     };
   });
 

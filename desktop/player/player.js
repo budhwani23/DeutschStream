@@ -146,7 +146,8 @@
           const speakBtn = document.createElement("button");
           speakBtn.type = "button";
           speakBtn.className = "ds-speak-btn";
-          speakBtn.textContent = "🔊";
+          speakBtn.innerHTML =
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
           speakBtn.title = `Listen to ${speakText}`;
           speakBtn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -214,7 +215,7 @@
 
   /**
    * Thin facade over <video> supporting native MP4/WebM seeking, MKV virtual offset seeking,
-   * live Audio Track switching, and network stream playback!
+   * live Audio Track switching, and network stream playback.
    */
   class MediaTimelineController {
     constructor(videoEl) {
@@ -353,47 +354,79 @@
     const vocabTracker = new DS.VocabTracker(desktopStorageAdapter);
     vocabTracker.setVocab(initData.vocab || {});
 
+    // Core Stage & HUD elements
     const stage = document.getElementById("stage");
     const dropZone = document.getElementById("dropZone");
     const dropOpenBtn = document.getElementById("dropOpenBtn");
     const dropUrlBtn = document.getElementById("dropUrlBtn");
+    const recentSection = document.getElementById("recentSection");
+    const recentList = document.getElementById("recentList");
+
     const openVideoBtn = document.getElementById("openVideoBtn");
     const openUrlBtn = document.getElementById("openUrlBtn");
     const playlistToggleBtn = document.getElementById("playlistToggleBtn");
+    const playlistBtnBadge = document.getElementById("playlistBtnBadge");
+    const fileTitleLabel = document.getElementById("fileTitleLabel");
+    const statusDot = document.getElementById("statusDot");
+    const latencyBadge = document.getElementById("latencyBadge");
+    const subStatusLabel = document.getElementById("subStatusLabel");
+    const osdToast = document.getElementById("osdToast");
+
+    // Popovers & Triggers
+    const tracksPanel = document.getElementById("tracksPanel");
+    const tracksToggleBtn = document.getElementById("tracksToggleBtn");
+    const audioTrackList = document.getElementById("audioTrackList");
+    const subTrackList = document.getElementById("subTrackList");
     const loadSubBtn = document.getElementById("loadSubBtn");
     const exportSrtBtn = document.getElementById("exportSrtBtn");
-    const latencyBadge = document.getElementById("latencyBadge");
+    const offsetMinusBtn = document.getElementById("offsetMinusBtn");
+    const offsetPlusBtn = document.getElementById("offsetPlusBtn");
+    const offsetReadout = document.getElementById("offsetReadout");
+
+    const chaptersPanel = document.getElementById("chaptersPanel");
+    const chaptersToggleBtn = document.getElementById("chaptersToggleBtn");
+    const chapterList = document.getElementById("chapterList");
+
+    const immersionPanel = document.getElementById("immersionPanel");
+    const immersionToggleBtn = document.getElementById("immersionToggleBtn");
+    const dePillText = document.getElementById("dePillText");
     const immersionSlider = document.getElementById("immersionSlider");
     const sliderReadout = document.getElementById("sliderReadout");
-    const quizSelect = document.getElementById("quizSelect");
-    const deviceSelect = document.getElementById("deviceSelect");
-    const eqToggleBtn = document.getElementById("eqToggleBtn");
-    const snapshotBtn = document.getElementById("snapshotBtn");
-    const syncBtn = document.getElementById("syncBtn");
+    const quizBtns = Array.from(document.querySelectorAll("[data-quiz]"));
+    const deviceBtns = Array.from(document.querySelectorAll("[data-device]"));
     const summaryBtn = document.getElementById("summaryBtn");
+    const syncBtn = document.getElementById("syncBtn");
+
+    const eqPanel = document.getElementById("eqPanel");
+    const eqToggleBtn = document.getElementById("eqToggleBtn");
+    const speedBtns = Array.from(document.querySelectorAll("[data-speed]"));
+    const aspectBtns = Array.from(document.querySelectorAll("[data-aspect]"));
+    const eqPresetBtns = Array.from(document.querySelectorAll("[data-preset]"));
+    const eqSliders = Array.from(document.querySelectorAll(".dsp-eq-slider"));
+    const resetEqBtn = document.getElementById("resetEqBtn");
+    const snapshotBtn = document.getElementById("snapshotBtn");
 
     const urlPanel = document.getElementById("urlPanel");
     const networkUrlInput = document.getElementById("networkUrlInput");
     const playUrlBtn = document.getElementById("playUrlBtn");
     const closeUrlBtn = document.getElementById("closeUrlBtn");
 
-    const eqPanel = document.getElementById("eqPanel");
-    const eqPresetSelect = document.getElementById("eqPresetSelect");
-    const aspectSelect = document.getElementById("aspectSelect");
-    const resetEqBtn = document.getElementById("resetEqBtn");
-    const closeEqBtn = document.getElementById("closeEqBtn");
-    const eqSliders = Array.from(document.querySelectorAll(".dsp-eq-slider"));
-
     const playlistDrawer = document.getElementById("playlistDrawer");
     const playlistCount = document.getElementById("playlistCount");
     const playlistItemsEl = document.getElementById("playlistItems");
     const autoNextCheck = document.getElementById("autoNextCheck");
+    const closePlaylistBtn = document.getElementById("closePlaylistBtn");
 
     const resumeBanner = document.getElementById("resumeBanner");
     const resumeText = document.getElementById("resumeText");
     const startOverBtn = document.getElementById("startOverBtn");
     const dismissResumeBtn = document.getElementById("dismissResumeBtn");
 
+    // Bottom OSC Transport
+    const scrubberWrap = document.getElementById("scrubberWrap");
+    const scrubTooltip = document.getElementById("scrubTooltip");
+    const scrubProgress = document.getElementById("scrubProgress");
+    const scrubThumb = document.getElementById("scrubThumb");
     const seekBar = document.getElementById("seekBar");
     const lookaheadBar = document.getElementById("lookaheadBar");
     const chapterMarkers = document.getElementById("chapterMarkers");
@@ -401,19 +434,14 @@
     const durationLabel = document.getElementById("durationLabel");
     const prevEpBtn = document.getElementById("prevEpBtn");
     const playPauseBtn = document.getElementById("playPauseBtn");
+    const playIconSvg = document.getElementById("playIconSvg");
+    const pauseIconSvg = document.getElementById("pauseIconSvg");
     const nextEpBtn = document.getElementById("nextEpBtn");
     const back5Btn = document.getElementById("back5Btn");
     const fwd5Btn = document.getElementById("fwd5Btn");
-    const speedSelect = document.getElementById("speedSelect");
+    const muteBtn = document.getElementById("muteBtn");
     const volumeSlider = document.getElementById("volumeSlider");
     const volumeReadout = document.getElementById("volumeReadout");
-    const fileTitleLabel = document.getElementById("fileTitleLabel");
-    const subStatusLabel = document.getElementById("subStatusLabel");
-    const audioTrackSelect = document.getElementById("audioTrackSelect");
-    const subTrackSelect = document.getElementById("subTrackSelect");
-    const chapterSelect = document.getElementById("chapterSelect");
-    const offsetMinusBtn = document.getElementById("offsetMinusBtn");
-    const offsetPlusBtn = document.getElementById("offsetPlusBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
 
     const prevCueBtn = document.getElementById("prevCueBtn");
@@ -430,19 +458,134 @@
     let userScrubbing = false;
     let lastResumeSavedAt = 0;
     let historyBrowseIdx = -1;
-    let playlist = []; // Array<{ filePath, fileName }>
+    let playlist = [];
     let playlistIdx = -1;
+    let activeSubKey = "ai";
+    let preMuteVol = 1.0;
+    let hudHideTimer = null;
+    let osdTimer = null;
     const sessionWords = new Map();
+
+    // ================================================================
+    // Popover & Auto-Hiding HUD Management
+    // ================================================================
+    const popovers = [
+      { panel: tracksPanel, trigger: tracksToggleBtn },
+      { panel: chaptersPanel, trigger: chaptersToggleBtn },
+      { panel: immersionPanel, trigger: immersionToggleBtn },
+      { panel: eqPanel, trigger: eqToggleBtn },
+      { panel: urlPanel, trigger: openUrlBtn },
+    ];
+
+    function anyPopoverOpen() {
+      return (
+        popovers.some((p) => !p.panel.classList.contains("ds-hidden")) ||
+        !playlistDrawer.classList.contains("ds-hidden")
+      );
+    }
+
+    function closeAllPopovers(exceptPanel) {
+      for (const p of popovers) {
+        if (p.panel !== exceptPanel) {
+          p.panel.classList.add("ds-hidden");
+          if (p.trigger) p.trigger.classList.remove("dsp-active");
+        }
+      }
+    }
+
+    function togglePopover(panel, trigger, onOpen) {
+      const opening = panel.classList.contains("ds-hidden");
+      closeAllPopovers(opening ? panel : null);
+      if (opening) {
+        playlistDrawer.classList.add("ds-hidden");
+        playlistToggleBtn.classList.remove("dsp-active");
+        document.body.classList.remove("dsp-playlist-open");
+      }
+      panel.classList.toggle("ds-hidden", !opening);
+      if (trigger) trigger.classList.toggle("dsp-active", opening);
+      if (opening) {
+        showHudNow();
+        if (typeof onOpen === "function") onOpen();
+      } else {
+        scheduleHudHide();
+      }
+    }
+
+    function showHudNow() {
+      document.body.classList.remove("dsp-hud-hidden");
+      scheduleHudHide();
+    }
+
+    function scheduleHudHide() {
+      if (hudHideTimer) clearTimeout(hudHideTimer);
+      if (!currentMedia || timeline.paused || anyPopoverOpen() || quizModal.isOpen || summaryModal.isOpen) {
+        document.body.classList.remove("dsp-hud-hidden");
+        return;
+      }
+      hudHideTimer = setTimeout(() => {
+        if (!timeline.paused && !anyPopoverOpen() && !quizModal.isOpen && !summaryModal.isOpen) {
+          document.body.classList.add("dsp-hud-hidden");
+        }
+      }, 2800);
+    }
+
+    function showOsd(text, ms = 1400) {
+      osdToast.textContent = text;
+      osdToast.classList.remove("ds-hidden");
+      if (osdTimer) clearTimeout(osdTimer);
+      osdTimer = setTimeout(() => osdToast.classList.add("ds-hidden"), ms);
+    }
 
     function setBadge(text, state) {
       latencyBadge.textContent = text;
-      latencyBadge.className = `dsp-badge dsp-badge-${state || "idle"}`;
+      statusDot.className = `dsp-status-dot dsp-dot-${state || "idle"}`;
+    }
+
+    // ================================================================
+    // Recent Files (Continue Watching on Quiet Empty State)
+    // ================================================================
+    function renderRecentFiles(recents) {
+      if (!Array.isArray(recents) || recents.length === 0) {
+        recentSection.classList.add("ds-hidden");
+        return;
+      }
+      recentList.replaceChildren();
+      recents.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dsp-recent-item";
+        const name = document.createElement("span");
+        name.className = "dsp-recent-name";
+        name.textContent = item.fileName;
+        const meta = document.createElement("span");
+        meta.className = "dsp-recent-meta";
+        meta.textContent =
+          item.duration > 0
+            ? `${formatTime(item.position)} / ${formatTime(item.duration)}`
+            : formatTime(item.position);
+        btn.appendChild(name);
+        btn.appendChild(meta);
+        btn.addEventListener("click", async () => {
+          const media = await api.openVideoPath(item.filePath);
+          await handleOpenedMedia(media);
+        });
+        recentList.appendChild(btn);
+      });
+      recentSection.classList.remove("ds-hidden");
+    }
+    renderRecentFiles(initData.recentFiles || []);
+
+    // ================================================================
+    // Controls Hydration (Speed, Aspect, EQ, Volume, Immersion)
+    // ================================================================
+    function updateSegmented(btns, attr, activeVal) {
+      btns.forEach((b) => b.classList.toggle("active", String(b.dataset[attr]) === String(activeVal)));
     }
 
     function applyAspectMode(mode) {
       const m = mode || "fit";
       videoViewport.className = `dsp-video-viewport dsp-aspect-${m.replace(":", "-")}`;
-      aspectSelect.value = m;
+      updateSegmented(aspectBtns, "aspect", m);
     }
 
     function updateVolumeUi(val) {
@@ -457,36 +600,57 @@
         const db = Number(bands[idx]) || 0;
         sl.value = String(db);
         const valEl = document.querySelector(`[data-band-val="${idx}"]`);
-        if (valEl) valEl.textContent = `${db > 0 ? "+" : ""}${db}dB`;
+        if (valEl) valEl.textContent = `${db > 0 ? "+" : ""}${db}`;
       });
+    }
+
+    function updateImmersionUi(pct) {
+      immersionSlider.value = String(pct);
+      sliderReadout.textContent = `${pct}%`;
+      dePillText.textContent = `DE ${pct}%`;
+    }
+
+    function updateOffsetUi() {
+      const v = Math.round(subtitleOffset * 100) / 100;
+      offsetReadout.textContent = `${v > 0 ? "+" : ""}${v.toFixed(v % 1 === 0 ? 1 : 2)}s`;
     }
 
     function hydrateControls() {
       const pct = Math.min(100, Math.max(1, Number(settings.immersionPercent) || 20));
-      immersionSlider.value = String(pct);
-      sliderReadout.textContent = `${pct}%`;
-      quizSelect.value = String(settings.quizIntervalMinutes ?? 5);
-      deviceSelect.value = settings.asrDevice || "cpu";
+      updateImmersionUi(pct);
+      updateSegmented(quizBtns, "quiz", settings.quizIntervalMinutes ?? 5);
+      updateSegmented(deviceBtns, "device", settings.asrDevice || "cpu");
+      updateSegmented(speedBtns, "speed", "1");
       autoNextCheck.checked = settings.autoNextEpisode !== false;
 
       const vol = Math.min(2.0, Math.max(0, Number(settings.volume ?? 1.0)));
       updateVolumeUi(vol);
       audioDsp.setVolume(vol);
 
-      eqPresetSelect.value = settings.eqPreset || "flat";
+      const preset = settings.eqPreset || "flat";
+      updateSegmented(eqPresetBtns, "preset", preset);
       const bands = Array.isArray(settings.eqBands) ? settings.eqBands : [0, 0, 0, 0, 0];
       updateEqSlidersUi(bands);
       if (bands.some((b) => b !== 0)) audioDsp.setAllBands(bands);
 
       applyAspectMode(settings.aspectMode || "fit");
+      updateOffsetUi();
     }
-    hydrateControls();
 
+    // ================================================================
+    // Quiz & Summary Modals
+    // ================================================================
     const summaryModal = new DS.VideoSummaryModal({
       video: timeline,
       overlay,
-      onOpen: () => quizTimer.setSuspended(true),
-      onClose: () => quizTimer.setSuspended(false),
+      onOpen: () => {
+        quizTimer.setSuspended(true);
+        showHudNow();
+      },
+      onClose: () => {
+        quizTimer.setSuspended(false);
+        scheduleHudHide();
+      },
     });
 
     const quizModal = new DS.QuizModalController({
@@ -494,8 +658,14 @@
       overlay,
       replacer,
       vocabTracker,
-      onQuizStart: () => quizTimer.setSuspended(true),
-      onQuizEnd: () => quizTimer.setSuspended(false),
+      onQuizStart: () => {
+        quizTimer.setSuspended(true);
+        showHudNow();
+      },
+      onQuizEnd: () => {
+        quizTimer.setSuspended(false);
+        scheduleHudHide();
+      },
       onVocabUpdated: () => renderCurrentCue(true),
     });
 
@@ -516,8 +686,11 @@
       },
     });
 
+    hydrateControls();
+
     function openSummary() {
       if (quizModal.isOpen) return;
+      closeAllPopovers();
       timeline.pause();
       const vocab = vocabTracker.getVocab();
       const words = Array.from(sessionWords.values()).map((w) => ({
@@ -602,7 +775,7 @@
     }
 
     function renderCurrentCue(force) {
-      if (!settings.enabled) {
+      if (!settings.enabled || activeSubKey === "off") {
         overlay.clearCue();
         lastCueKey = "";
         return;
@@ -641,8 +814,17 @@
       updateHistoryUi();
     }
 
+    // ================================================================
+    // Playlist, Multi-Track Audio/Sub Popovers & Chapter List
+    // ================================================================
     function renderPlaylistUi() {
       playlistCount.textContent = String(playlist.length);
+      if (playlist.length > 1) {
+        playlistBtnBadge.textContent = String(playlist.length);
+        playlistBtnBadge.classList.remove("ds-hidden");
+      } else {
+        playlistBtnBadge.classList.add("ds-hidden");
+      }
       prevEpBtn.disabled = playlistIdx <= 0;
       nextEpBtn.disabled = playlistIdx < 0 || playlistIdx >= playlist.length - 1;
       playlistItemsEl.replaceChildren();
@@ -652,7 +834,8 @@
         btn.type = "button";
         btn.className = `dsp-pl-item${idx === playlistIdx ? " active" : ""}`;
         const num = document.createElement("span");
-        num.textContent = `${idx + 1}.`;
+        num.className = "dsp-pl-num";
+        num.textContent = String(idx + 1).padStart(2, "0");
         const name = document.createElement("span");
         name.className = "dsp-pl-name";
         name.textContent = item.fileName;
@@ -668,84 +851,142 @@
       });
     }
 
-    function populateTracksAndChapters(media) {
-      const info = (media && media.info) || {};
+    function createMenuRow(label, metaText, isActive, onClick) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `dsp-menu-item${isActive ? " active" : ""}`;
+      const lbl = document.createElement("span");
+      lbl.className = "dsp-menu-label";
+      lbl.textContent = label;
+      lbl.title = label;
+      btn.appendChild(lbl);
+
+      if (metaText) {
+        const meta = document.createElement("span");
+        meta.className = "dsp-menu-meta";
+        meta.textContent = metaText;
+        btn.appendChild(meta);
+      } else if (isActive) {
+        const chk = document.createElement("span");
+        chk.className = "dsp-menu-check";
+        chk.textContent = "✓";
+        btn.appendChild(chk);
+      }
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    function renderTracksMenu() {
+      const info = (currentMedia && currentMedia.info) || {};
       const audioTracks = Array.isArray(info.audioTracks) ? info.audioTracks : [];
       const subTracks = Array.isArray(info.subtitleTracks) ? info.subtitleTracks : [];
-      const chapters = Array.isArray(info.chapters) ? info.chapters : [];
 
-      // Audio Track Dropdown
-      audioTrackSelect.replaceChildren();
-      if (audioTracks.length > 1) {
+      // Audio Column
+      audioTrackList.replaceChildren();
+      if (audioTracks.length === 0) {
+        audioTrackList.appendChild(createMenuRow("Default Audio", "", true, () => {}));
+      } else {
         audioTracks.forEach((t) => {
-          const opt = document.createElement("option");
-          opt.value = String(t.index);
-          const lang = t.language ? t.language.toUpperCase() : `TRK ${t.index + 1}`;
-          opt.textContent = `🔊 ${t.title || lang}${t.channels ? ` (${t.channels})` : ""}`;
-          audioTrackSelect.appendChild(opt);
+          const lang = t.language && t.language !== "und" ? t.language.toUpperCase() : `Track ${t.index + 1}`;
+          const label = t.title || lang;
+          const meta = t.channels || t.codec.toUpperCase();
+          const active = t.index === timeline.audioTrackIndex;
+          audioTrackList.appendChild(
+            createMenuRow(label, active ? "✓" : meta, active, () => {
+              timeline.switchAudioTrack(t.index);
+              renderTracksMenu();
+              showOsd(`Audio: ${label}`);
+            })
+          );
         });
-        audioTrackSelect.value = String(media.audioTrackIndex || 0);
-        audioTrackSelect.classList.remove("ds-hidden");
-      } else {
-        audioTrackSelect.classList.add("ds-hidden");
       }
 
-      // Subtitle Track Dropdown (Embedded tracks + AI Look-Ahead + Off)
-      subTrackSelect.replaceChildren();
-      if (!media.isNetwork) {
+      // Subtitles Column
+      subTrackList.replaceChildren();
+      if (currentMedia && !currentMedia.isNetwork) {
         subTracks.forEach((s) => {
-          const opt = document.createElement("option");
-          opt.value = `sub:${s.index}`;
-          const lang = s.language ? s.language.toUpperCase() : `Sub ${s.index + 1}`;
-          opt.textContent = s.isBitmap
-            ? `CC ${s.title || lang} [PGS → AI]`
-            : `CC ${s.title || lang} (${s.codec})`;
-          subTrackSelect.appendChild(opt);
+          const key = `sub:${s.index}`;
+          const lang = s.language && s.language !== "und" ? s.language.toUpperCase() : `Track ${s.index + 1}`;
+          const label = s.isBitmap ? `${s.title || lang} (PGS → AI)` : s.title || lang;
+          const active = activeSubKey === key;
+          subTrackList.appendChild(
+            createMenuRow(label, active ? "✓" : s.codec.toUpperCase(), active, async () => {
+              if (s.isBitmap) {
+                activeSubKey = "ai";
+                renderTracksMenu();
+                showOsd("Blu-ray PGS detected — running AI Look-Ahead");
+                await engageLookahead(currentMedia, timeline.currentTime);
+                return;
+              }
+              const res = await api.extractSubtitleTrack(currentMedia.filePath, s.index);
+              if (res && res.ok && res.content) {
+                activeSubKey = key;
+                loadSubtitleText(res);
+                renderTracksMenu();
+                showOsd(`Subtitles: ${label}`);
+              } else {
+                activeSubKey = "ai";
+                renderTracksMenu();
+                await engageLookahead(currentMedia, timeline.currentTime);
+              }
+            })
+          );
         });
-        const aiOpt = document.createElement("option");
-        aiOpt.value = "ai";
-        aiOpt.textContent = "CC AI Look-Ahead (0ms)";
-        subTrackSelect.appendChild(aiOpt);
 
-        const offOpt = document.createElement("option");
-        offOpt.value = "off";
-        offOpt.textContent = "CC Off";
-        subTrackSelect.appendChild(offOpt);
-
-        if (media.subtitle && media.subtitle.source === "embedded-ffmpeg") {
-          const firstText = subTracks.find((s) => !s.isBitmap);
-          subTrackSelect.value = firstText ? `sub:${firstText.index}` : "ai";
-        } else {
-          subTrackSelect.value = "ai";
-        }
-        subTrackSelect.classList.remove("ds-hidden");
-      } else {
-        subTrackSelect.classList.add("ds-hidden");
+        subTrackList.appendChild(
+          createMenuRow("AI Look-Ahead", activeSubKey === "ai" ? "✓" : "0ms AI", activeSubKey === "ai", async () => {
+            activeSubKey = "ai";
+            renderTracksMenu();
+            closeAllPopovers();
+            await engageLookahead(currentMedia, timeline.currentTime);
+          })
+        );
       }
 
-      // MKV Chapters Dropdown + Seekbar Tick Marks
-      chapterSelect.replaceChildren();
+      subTrackList.appendChild(
+        createMenuRow("Off", activeSubKey === "off" ? "✓" : "", activeSubKey === "off", () => {
+          activeSubKey = "off";
+          overlay.clearCue();
+          setBadge("Subtitles Off", "idle");
+          renderTracksMenu();
+          showOsd("Subtitles Off");
+        })
+      );
+    }
+
+    function renderChaptersUi(chapters, duration) {
       chapterMarkers.replaceChildren();
-      if (chapters.length > 0) {
-        const dur = Number(info.duration) || 0;
-        chapters.forEach((ch) => {
-          const opt = document.createElement("option");
-          opt.value = String(ch.startTime);
-          opt.textContent = `⚑ ${ch.title || `Ch ${ch.index + 1}`} (${formatTime(ch.startTime)})`;
-          chapterSelect.appendChild(opt);
-
-          if (dur > 0 && ch.startTime > 0 && ch.startTime < dur) {
-            const tick = document.createElement("span");
-            tick.className = "dsp-chapter-tick";
-            tick.style.left = `${(ch.startTime / dur) * 100}%`;
-            tick.title = `${ch.title} (${formatTime(ch.startTime)})`;
-            chapterMarkers.appendChild(tick);
-          }
-        });
-        chapterSelect.classList.remove("ds-hidden");
-      } else {
-        chapterSelect.classList.add("ds-hidden");
+      chapterList.replaceChildren();
+      if (!Array.isArray(chapters) || chapters.length === 0) {
+        chaptersToggleBtn.classList.add("ds-hidden");
+        return;
       }
+
+      chaptersToggleBtn.classList.remove("ds-hidden");
+      const curT = timeline.currentTime;
+      let activeIdx = 0;
+      chapters.forEach((ch, idx) => {
+        if (ch.startTime <= curT + 0.5) activeIdx = idx;
+      });
+
+      chapters.forEach((ch, idx) => {
+        if (duration > 0 && ch.startTime > 0 && ch.startTime < duration) {
+          const tick = document.createElement("span");
+          tick.className = "dsp-chapter-tick";
+          tick.style.left = `${(ch.startTime / duration) * 100}%`;
+          chapterMarkers.appendChild(tick);
+        }
+
+        const label = ch.title || `Chapter ${idx + 1}`;
+        chapterList.appendChild(
+          createMenuRow(label, formatTime(ch.startTime), idx === activeIdx, () => {
+            timeline.currentTime = ch.startTime;
+            renderCurrentCue(true);
+            closeAllPopovers();
+            showOsd(label);
+          })
+        );
+      });
     }
 
     function applyCuesArray(cues, sourceLabel) {
@@ -764,22 +1005,22 @@
       lookaheadBar.style.width = "100%";
 
       const labelMap = {
-        sibling: `0ms • Sibling SRT (${cues.length} lines)`,
-        "embedded-ffmpeg": `0ms • Embedded Track (${cues.length} lines)`,
-        "cached-asr": `0ms • Cached Transcript (${cues.length} lines)`,
-        direct: `0ms • ${subPayload.fileName} (${cues.length} lines)`,
+        sibling: `Sibling SRT · ${cues.length} lines`,
+        "embedded-ffmpeg": `Embedded Track · ${cues.length} lines`,
+        "cached-asr": `Cached AI · ${cues.length} lines`,
+        direct: `${subPayload.fileName} · ${cues.length} lines`,
       };
-      setBadge("0ms Locked", "ready");
-      subStatusLabel.textContent = labelMap[subPayload.source] || `0ms • ${cues.length} lines`;
+      setBadge("0ms", "ready");
+      subStatusLabel.textContent = labelMap[subPayload.source] || `${cues.length} lines`;
       renderCurrentCue(true);
     }
 
     async function engageLookahead(media, startAtSec) {
       if (!media || media.isNetwork) return;
-      setBadge("Pre-Transcribing...", "working");
+      setBadge("AI Look-Ahead…", "working");
       const bitmapNote = media.bitmapOnlySubtitles
-        ? "Blu-ray PGS bitmap subs detected — running 0ms AI Look-Ahead (Parakeet)..."
-        : "Pre-transcribing first 25s ahead of playback (Parakeet TDT 0.6B v2)...";
+        ? "Blu-ray PGS detected — pre-transcribing with Parakeet AI…"
+        : "Pre-transcribing first 25s ahead of playback…";
       subStatusLabel.textContent = bitmapNote;
       overlay.showReplayBanner(bitmapNote);
 
@@ -798,20 +1039,21 @@
         return;
       }
 
+      activeSubKey = "ai";
       applyCuesArray(
         res.cues,
-        `0ms Look-Ahead (${res.completedChunks}/${res.totalChunks} chunks • ${String(res.provider || "cpu").toUpperCase()})`
+        `Look-Ahead · ${res.completedChunks}/${res.totalChunks} chunks (${String(res.provider || "cpu").toUpperCase()})`
       );
       const pct = Math.round((res.completedChunks / Math.max(1, res.totalChunks)) * 100);
       lookaheadBar.style.width = `${pct}%`;
-      setBadge(pct >= 100 ? "0ms Ready (100%)" : `0ms Ahead (${pct}%)`, "ready");
+      setBadge(pct >= 100 ? "0ms" : `0ms (${pct}%)`, "ready");
+      renderTracksMenu();
     }
 
     async function handleOpenedMedia(media, opts) {
       if (!media || !media.ok) {
         if (media && media.error) {
-          overlay.showReplayBanner(media.error);
-          setTimeout(() => overlay.hideReplayBanner(), 4500);
+          showOsd(media.error, 3500);
         }
         return;
       }
@@ -824,10 +1066,14 @@
       lastCueKey = "";
       historyBrowseIdx = -1;
       subtitleOffset = 0;
+      updateOffsetUi();
       summaryShownForVideo = false;
       exportSrtBtn.disabled = true;
       lookaheadBar.style.width = "0%";
+      scrubProgress.style.width = "0%";
+      scrubThumb.style.left = "0%";
       resumeBanner.classList.add("ds-hidden");
+      closeAllPopovers();
       overlay.clearCue();
 
       if (!preservePlaylist) {
@@ -843,18 +1089,32 @@
           playlist.findIndex((p) => p.filePath === media.filePath)
         );
       }
-      renderPlaylistUi();
-      populateTracksAndChapters(media);
 
+      const info = media.info || {};
+      const subTracks = Array.isArray(info.subtitleTracks) ? info.subtitleTracks : [];
+      if (media.subtitle && media.subtitle.source === "embedded-ffmpeg") {
+        const firstText = subTracks.find((s) => !s.isBitmap);
+        activeSubKey = firstText ? `sub:${firstText.index}` : "ai";
+      } else {
+        activeSubKey = "ai";
+      }
+
+      document.body.classList.remove("dsp-empty");
       dropZone.classList.add("ds-hidden");
       fileTitleLabel.textContent = media.fileName;
+      document.title = `${media.fileName} — DeutschStream`;
+
+      renderPlaylistUi();
+      renderTracksMenu();
+      renderChaptersUi(info.chapters || [], Number(info.duration) || 0);
       timeline.loadMedia(media);
+      showHudNow();
 
       const resumeSec = media.resume && media.resume.position > 3 ? media.resume.position : 0;
 
       if (media.isNetwork) {
-        setBadge("Network Stream", "ready");
-        subStatusLabel.textContent = "Streaming network URL (load .srt to enable immersion)";
+        setBadge("Live Stream", "ready");
+        subStatusLabel.textContent = "Network URL";
         timeline.play().catch(() => {});
         return;
       }
@@ -875,21 +1135,23 @@
       timeline.play().catch(() => {});
     }
 
+    // ================================================================
     // IPC Listeners
+    // ================================================================
     api.onLookaheadProgress((info) => {
       if (!info) return;
       if (info.status === "downloading" || info.status === "loading") {
-        setBadge("Loading Model...", "working");
-        overlay.showReplayBanner(info.message || "Preparing Parakeet TDT 0.6B v2...");
+        setBadge("Loading AI…", "working");
+        overlay.showReplayBanner(info.message || "Preparing Parakeet TDT 0.6B v2…");
         subStatusLabel.textContent = info.message || "";
       } else if (info.status === "transcribing") {
         subStatusLabel.textContent = info.message || "";
       } else if (info.status === "done") {
         lookaheadBar.style.width = "100%";
-        setBadge("0ms Ready (100%)", "ready");
-        subStatusLabel.textContent = info.message || "0ms subtitles ready";
+        setBadge("0ms", "ready");
+        subStatusLabel.textContent = info.message || "Subtitles ready";
       } else if (info.status === "error") {
-        overlay.showReplayBanner(info.message || "Look-ahead ASR error");
+        showOsd(info.message || "Look-ahead ASR error", 3500);
       }
     });
 
@@ -897,12 +1159,12 @@
       if (!payload || !Array.isArray(payload.cues)) return;
       const pct = Math.round((payload.completedChunks / Math.max(1, payload.totalChunks)) * 100);
       lookaheadBar.style.width = `${pct}%`;
-      setBadge(payload.isComplete ? "0ms Ready (100%)" : `0ms Ahead (${pct}%)`, "ready");
+      setBadge(payload.isComplete ? "0ms" : `0ms (${pct}%)`, "ready");
       applyCuesArray(
         payload.cues,
         payload.isComplete
-          ? `0ms • ${payload.cues.length} lines ready & cached`
-          : `0ms Look-Ahead: ${payload.cues.length} lines (${payload.completedChunks}/${payload.totalChunks} chunks)`
+          ? `${payload.cues.length} lines cached`
+          : `${payload.cues.length} lines (${payload.completedChunks}/${payload.totalChunks})`
       );
     });
 
@@ -913,35 +1175,33 @@
 
     api.onSyncStatus((meta) => {
       const count = (meta && meta.wordCount) || Object.keys(vocabTracker.getVocab()).length;
-      syncBtn.textContent = `✓ ${count}`;
+      syncBtn.textContent = `Synced (${count})`;
       syncBtn.classList.add("dsp-synced");
+      showOsd(`Synced ${count} words with Chrome`);
       setTimeout(() => {
-        syncBtn.textContent = "↻ Sync";
+        syncBtn.textContent = "Sync Extension";
         syncBtn.classList.remove("dsp-synced");
       }, 2500);
     });
 
-    // Video Events + Resume Persistence + Auto-Next Episode
+    // ================================================================
+    // Transport, Scrubber Hover Tooltip & Video Events
+    // ================================================================
     function updateTransport() {
       const t = timeline.currentTime;
       const d = timeline.duration;
       currentTimeLabel.textContent = formatTime(t);
       durationLabel.textContent = formatTime(d);
       if (!userScrubbing && d > 0) {
-        seekBar.value = String(Math.round((t / d) * 1000));
+        const pct = Math.min(100, Math.max(0, (t / d) * 100));
+        seekBar.value = String(Math.round(pct * 10));
+        scrubProgress.style.width = `${pct}%`;
+        scrubThumb.style.left = `${pct}%`;
       }
-      playPauseBtn.textContent = timeline.paused ? "▶" : "⏸";
-
-      // Update active chapter selector smoothly
-      if (currentMedia && currentMedia.info && Array.isArray(currentMedia.info.chapters) && currentMedia.info.chapters.length > 0) {
-        let activeCh = currentMedia.info.chapters[0];
-        for (const ch of currentMedia.info.chapters) {
-          if (ch.startTime <= t + 0.5) activeCh = ch;
-        }
-        if (activeCh && document.activeElement !== chapterSelect) {
-          chapterSelect.value = String(activeCh.startTime);
-        }
-      }
+      const isPaused = timeline.paused;
+      playIconSvg.classList.toggle("ds-hidden", !isPaused);
+      pauseIconSvg.classList.toggle("ds-hidden", isPaused);
+      document.body.classList.toggle("dsp-paused", isPaused);
     }
 
     videoEl.addEventListener("timeupdate", () => {
@@ -964,10 +1224,12 @@
       historyBrowseIdx = -1;
       updateTransport();
       renderCurrentCue(true);
+      scheduleHudHide();
     });
     videoEl.addEventListener("pause", () => {
       updateTransport();
       updateHistoryUi();
+      showHudNow();
       if (currentMedia && !currentMedia.isNetwork) {
         api.saveResume(
           currentMedia.filePath,
@@ -979,6 +1241,7 @@
     });
     videoEl.addEventListener("ended", async () => {
       updateTransport();
+      showHudNow();
       if (autoNextCheck.checked && playlistIdx >= 0 && playlistIdx + 1 < playlist.length) {
         playlistIdx += 1;
         const nextItem = playlist[playlistIdx];
@@ -992,7 +1255,69 @@
       }
     });
 
-    // Multi-file Drag & Drop support
+    // Click stage to toggle play/pause (or close open popovers first)
+    videoViewport.addEventListener("click", () => {
+      if (anyPopoverOpen()) {
+        closeAllPopovers();
+        playlistDrawer.classList.add("ds-hidden");
+        playlistToggleBtn.classList.remove("dsp-active");
+        document.body.classList.remove("dsp-playlist-open");
+        scheduleHudHide();
+        return;
+      }
+      if (!currentMedia) return;
+      if (timeline.paused) timeline.play().catch(() => {});
+      else timeline.pause();
+    });
+    videoViewport.addEventListener("dblclick", () => {
+      if (currentMedia) api.toggleFullscreen();
+    });
+
+    stage.addEventListener("mousemove", () => {
+      if (currentMedia) showHudNow();
+    });
+
+    // Interactive Scrubber + Chapter Hover Tooltip
+    scrubberWrap.addEventListener("mousemove", (e) => {
+      const d = timeline.duration;
+      if (d <= 0) return;
+      const rect = scrubberWrap.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      const hoverSec = ratio * d;
+      const chapters = (currentMedia && currentMedia.info && currentMedia.info.chapters) || [];
+      let chTitle = "";
+      for (const ch of chapters) {
+        if (ch.startTime <= hoverSec + 0.25) chTitle = ch.title || "";
+      }
+      scrubTooltip.textContent = chTitle ? `${formatTime(hoverSec)} · ${chTitle}` : formatTime(hoverSec);
+      const clampedPx = Math.min(rect.width - 48, Math.max(48, ratio * rect.width));
+      scrubTooltip.style.left = `${clampedPx}px`;
+      scrubTooltip.classList.remove("ds-hidden");
+    });
+    scrubberWrap.addEventListener("mouseleave", () => {
+      scrubTooltip.classList.add("ds-hidden");
+    });
+
+    seekBar.addEventListener("input", () => {
+      userScrubbing = true;
+      const d = timeline.duration;
+      const pct = Number(seekBar.value) / 10;
+      scrubProgress.style.width = `${pct}%`;
+      scrubThumb.style.left = `${pct}%`;
+      if (d > 0) currentTimeLabel.textContent = formatTime((pct / 100) * d);
+    });
+    seekBar.addEventListener("change", () => {
+      userScrubbing = false;
+      const d = timeline.duration;
+      if (d > 0) {
+        timeline.currentTime = (Number(seekBar.value) / 1000) * d;
+        renderCurrentCue(true);
+      }
+    });
+
+    // ================================================================
+    // Drag & Drop + File / Network Stream Actions
+    // ================================================================
     stage.addEventListener("dragover", (e) => {
       e.preventDefault();
       stage.classList.add("dsp-dragover");
@@ -1017,7 +1342,6 @@
       }
     });
 
-    // File, URL & Playlist Controls
     async function pickAndOpenVideos() {
       const res = await api.pickVideos();
       if (!res || !res.first) return;
@@ -1028,27 +1352,18 @@
     openVideoBtn.addEventListener("click", pickAndOpenVideos);
     dropOpenBtn.addEventListener("click", pickAndOpenVideos);
 
-    function toggleUrlPanel() {
-      eqPanel.classList.add("ds-hidden");
-      eqToggleBtn.classList.remove("dsp-active");
-      const opening = urlPanel.classList.contains("ds-hidden");
-      urlPanel.classList.toggle("ds-hidden");
-      openUrlBtn.classList.toggle("dsp-active", opening);
-      if (opening) setTimeout(() => networkUrlInput.focus(), 20);
+    function openUrlPopover() {
+      togglePopover(urlPanel, openUrlBtn, () => setTimeout(() => networkUrlInput.focus(), 20));
     }
-    openUrlBtn.addEventListener("click", toggleUrlPanel);
-    dropUrlBtn.addEventListener("click", toggleUrlPanel);
-    closeUrlBtn.addEventListener("click", () => {
-      urlPanel.classList.add("ds-hidden");
-      openUrlBtn.classList.remove("dsp-active");
-    });
+    openUrlBtn.addEventListener("click", openUrlPopover);
+    dropUrlBtn.addEventListener("click", openUrlPopover);
+    closeUrlBtn.addEventListener("click", () => closeAllPopovers());
 
     async function launchNetworkUrl() {
       const url = networkUrlInput.value.trim();
       if (!url) return;
       const media = await api.openNetworkStream(url);
-      urlPanel.classList.add("ds-hidden");
-      openUrlBtn.classList.remove("dsp-active");
+      closeAllPopovers();
       await handleOpenedMedia(media);
     }
     playUrlBtn.addEventListener("click", launchNetworkUrl);
@@ -1056,9 +1371,20 @@
       if (e.key === "Enter") launchNetworkUrl();
     });
 
+    // Playlist Drawer
     playlistToggleBtn.addEventListener("click", () => {
+      closeAllPopovers();
       const hidden = playlistDrawer.classList.toggle("ds-hidden");
       playlistToggleBtn.classList.toggle("dsp-active", !hidden);
+      document.body.classList.toggle("dsp-playlist-open", !hidden);
+      if (!hidden) showHudNow();
+      else scheduleHudHide();
+    });
+    closePlaylistBtn.addEventListener("click", () => {
+      playlistDrawer.classList.add("ds-hidden");
+      playlistToggleBtn.classList.remove("dsp-active");
+      document.body.classList.remove("dsp-playlist-open");
+      scheduleHudHide();
     });
     autoNextCheck.addEventListener("change", async () => {
       settings = await api.saveSettings({ autoNextEpisode: autoNextCheck.checked });
@@ -1084,24 +1410,91 @@
     });
     dismissResumeBtn.addEventListener("click", () => resumeBanner.classList.add("ds-hidden"));
 
-    // EQ & Aspect Ratio Controls
-    eqToggleBtn.addEventListener("click", () => {
-      urlPanel.classList.add("ds-hidden");
-      openUrlBtn.classList.remove("dsp-active");
-      const hidden = eqPanel.classList.toggle("ds-hidden");
-      eqToggleBtn.classList.toggle("dsp-active", !hidden);
+    // Popover Triggers
+    tracksToggleBtn.addEventListener("click", () => {
+      renderTracksMenu();
+      togglePopover(tracksPanel, tracksToggleBtn);
     });
-    closeEqBtn.addEventListener("click", () => {
-      eqPanel.classList.add("ds-hidden");
-      eqToggleBtn.classList.remove("dsp-active");
+    chaptersToggleBtn.addEventListener("click", () => {
+      const ch = (currentMedia && currentMedia.info && currentMedia.info.chapters) || [];
+      renderChaptersUi(ch, timeline.duration);
+      togglePopover(chaptersPanel, chaptersToggleBtn);
+    });
+    immersionToggleBtn.addEventListener("click", () => {
+      togglePopover(immersionPanel, immersionToggleBtn);
+    });
+    eqToggleBtn.addEventListener("click", () => {
+      togglePopover(eqPanel, eqToggleBtn);
     });
 
-    eqPresetSelect.addEventListener("change", async () => {
-      const preset = eqPresetSelect.value;
-      const bands = EQ_PRESETS[preset] || EQ_PRESETS.flat;
-      updateEqSlidersUi(bands);
-      audioDsp.setAllBands(bands);
-      settings = await api.saveSettings({ eqPreset: preset, eqBands: bands.slice() });
+    // German Immersion Popover Actions
+    immersionSlider.addEventListener("input", () => {
+      const pct = Math.min(100, Math.max(1, Number(immersionSlider.value) || 20));
+      settings.immersionPercent = pct;
+      updateImmersionUi(pct);
+      renderCurrentCue(true);
+    });
+    immersionSlider.addEventListener("change", async () => {
+      settings = await api.saveSettings({ immersionPercent: Number(immersionSlider.value) || 20 });
+    });
+
+    quizBtns.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const val = Number(btn.dataset.quiz) || 0;
+        updateSegmented(quizBtns, "quiz", val);
+        settings = await api.saveSettings({ quizIntervalMinutes: val });
+        quizTimer.setIntervalMinutes(val);
+        showOsd(val > 0 ? `Quiz every ${val} min` : "Quizzes Off");
+      });
+    });
+
+    deviceBtns.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const val = btn.dataset.device || "cpu";
+        updateSegmented(deviceBtns, "device", val);
+        settings = await api.saveSettings({ asrDevice: val });
+        showOsd(`Look-Ahead ASR: ${val.toUpperCase()}`);
+      });
+    });
+
+    summaryBtn.addEventListener("click", openSummary);
+    syncBtn.addEventListener("click", async () => {
+      const res = await api.syncNow();
+      if (res && res.vocab) {
+        vocabTracker.setVocab(res.vocab);
+        renderCurrentCue(true);
+      }
+    });
+
+    // Playback Speed, Aspect, EQ & Snapshot Actions
+    speedBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = Number(btn.dataset.speed) || 1;
+        timeline.playbackRate = r;
+        updateSegmented(speedBtns, "speed", r);
+        showOsd(`Speed ${r}×`);
+      });
+    });
+
+    aspectBtns.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const mode = btn.dataset.aspect || "fit";
+        applyAspectMode(mode);
+        settings = await api.saveSettings({ aspectMode: mode });
+        showOsd(`Aspect: ${btn.textContent}`);
+      });
+    });
+
+    eqPresetBtns.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const preset = btn.dataset.preset || "flat";
+        const bands = EQ_PRESETS[preset] || EQ_PRESETS.flat;
+        updateSegmented(eqPresetBtns, "preset", preset);
+        updateEqSlidersUi(bands);
+        audioDsp.setAllBands(bands);
+        settings = await api.saveSettings({ eqPreset: preset, eqBands: bands.slice() });
+        showOsd(`EQ: ${btn.textContent}`);
+      });
     });
 
     eqSliders.forEach((sl) => {
@@ -1109,28 +1502,24 @@
         const idx = Number(sl.dataset.band);
         const db = Number(sl.value);
         const valEl = document.querySelector(`[data-band-val="${idx}"]`);
-        if (valEl) valEl.textContent = `${db > 0 ? "+" : ""}${db}dB`;
+        if (valEl) valEl.textContent = `${db > 0 ? "+" : ""}${db}`;
         audioDsp.setBandGain(idx, db);
+        updateSegmented(eqPresetBtns, "preset", "custom");
         const curBands = eqSliders.map((s) => Number(s.value));
         settings = await api.saveSettings({ eqPreset: "custom", eqBands: curBands });
       });
     });
 
     resetEqBtn.addEventListener("click", async () => {
-      eqPresetSelect.value = "flat";
       const flat = [0, 0, 0, 0, 0];
+      updateSegmented(eqPresetBtns, "preset", "flat");
       updateEqSlidersUi(flat);
       audioDsp.setAllBands(flat);
       applyAspectMode("fit");
       settings = await api.saveSettings({ eqPreset: "flat", eqBands: flat, aspectMode: "fit" });
+      showOsd("EQ & Aspect Reset");
     });
 
-    aspectSelect.addEventListener("change", async () => {
-      applyAspectMode(aspectSelect.value);
-      settings = await api.saveSettings({ aspectMode: aspectSelect.value });
-    });
-
-    // Video Frame Snapshot
     snapshotBtn.addEventListener("click", async () => {
       if (!videoEl.videoWidth || !videoEl.videoHeight) return;
       const canvas = document.createElement("canvas");
@@ -1143,216 +1532,179 @@
         currentMedia ? currentMedia.fileName : "frame"
       );
       if (res && res.ok) {
-        overlay.showReplayBanner(`📷 Saved snapshot: ${res.filePath}`);
-        setTimeout(() => overlay.hideReplayBanner(), 3000);
+        closeAllPopovers();
+        showOsd("Snapshot saved (.png)", 2200);
       }
     });
 
-    // Multi-Track Audio, Subtitle & Chapter Selectors
-    audioTrackSelect.addEventListener("change", () => {
-      const idx = Number(audioTrackSelect.value) || 0;
-      timeline.switchAudioTrack(idx);
-      overlay.showReplayBanner(`Switched to Audio Track #${idx + 1}`);
-      setTimeout(() => overlay.hideReplayBanner(), 2000);
-    });
-
-    subTrackSelect.addEventListener("change", async () => {
-      const val = subTrackSelect.value;
-      if (val === "off") {
-        settings.enabled = false;
-        overlay.clearCue();
-        return;
-      }
-      settings.enabled = true;
-      if (val === "ai") {
-        await engageLookahead(currentMedia, timeline.currentTime);
-        return;
-      }
-      if (val.startsWith("sub:") && currentMedia) {
-        const idx = Number(val.slice(4));
-        const res = await api.extractSubtitleTrack(currentMedia.filePath, idx);
-        if (res && res.ok) {
-          loadSubtitleText(res);
-        } else {
-          overlay.showReplayBanner((res && res.error) || "Switching to AI Look-Ahead...");
-          setTimeout(() => overlay.hideReplayBanner(), 3500);
-          subTrackSelect.value = "ai";
-          await engageLookahead(currentMedia, timeline.currentTime);
-        }
-      }
-    });
-
-    chapterSelect.addEventListener("change", () => {
-      const target = Number(chapterSelect.value) || 0;
-      historyBrowseIdx = -1;
-      timeline.currentTime = target;
-      renderCurrentCue(true);
-    });
-
-    // Standard Controls
+    // Subtitles Load / Export / Sync Offset
     loadSubBtn.addEventListener("click", async () => {
-      const sub = await api.pickSubtitle();
-      if (sub) loadSubtitleText(sub);
+      const res = await api.pickSubtitle();
+      if (res && res.ok) {
+        activeSubKey = "direct";
+        loadSubtitleText(res);
+        renderTracksMenu();
+        showOsd(`Loaded ${res.fileName}`);
+      }
     });
 
     exportSrtBtn.addEventListener("click", async () => {
       if (!srtAdapter.cues || srtAdapter.cues.length === 0) return;
-      const res = await api.exportSrt(srtAdapter.cues, currentMedia ? currentMedia.fileName : "subtitles");
+      const res = await api.exportSrt(
+        currentMedia ? currentMedia.filePath : "",
+        srtAdapter.cues
+      );
       if (res && res.ok) {
-        overlay.showReplayBanner(`Saved subtitles to ${res.filePath}`);
-        setTimeout(() => overlay.hideReplayBanner(), 3000);
+        showOsd("Subtitles exported (.srt)", 2000);
       }
-    });
-
-    immersionSlider.addEventListener("input", async () => {
-      const pct = Number(immersionSlider.value);
-      sliderReadout.textContent = `${pct}%`;
-      settings.immersionPercent = pct;
-      renderCurrentCue(true);
-      await api.saveSettings({ immersionPercent: pct });
-    });
-
-    quizSelect.addEventListener("change", async () => {
-      const mins = Number(quizSelect.value);
-      settings.quizIntervalMinutes = mins;
-      quizTimer.setIntervalMinutes(mins);
-      await api.saveSettings({ quizIntervalMinutes: mins });
-    });
-
-    deviceSelect.addEventListener("change", async () => {
-      settings = await api.saveSettings({ asrDevice: deviceSelect.value });
-    });
-
-    syncBtn.addEventListener("click", async () => {
-      syncBtn.textContent = "Syncing...";
-      const res = await api.syncNow();
-      if (res && res.vocab) {
-        vocabTracker.setVocab(res.vocab);
-        renderCurrentCue(true);
-      }
-      const count = (res && res.wordCount) || Object.keys(vocabTracker.getVocab()).length;
-      syncBtn.textContent = `✓ ${count}`;
-      syncBtn.classList.add("dsp-synced");
-      setTimeout(() => {
-        syncBtn.textContent = "↻ Sync";
-        syncBtn.classList.remove("dsp-synced");
-      }, 2500);
-    });
-
-    summaryBtn.addEventListener("click", () => openSummary());
-
-    playPauseBtn.addEventListener("click", () => {
-      if (timeline.paused) timeline.play().catch(() => {});
-      else timeline.pause();
-    });
-    videoEl.addEventListener("click", () => {
-      if (timeline.paused) timeline.play().catch(() => {});
-      else timeline.pause();
-    });
-    videoEl.addEventListener("dblclick", () => api.toggleFullscreen());
-
-    back5Btn.addEventListener("click", () => {
-      timeline.currentTime = Math.max(0, timeline.currentTime - 5);
-      renderCurrentCue(true);
-    });
-    fwd5Btn.addEventListener("click", () => {
-      timeline.currentTime = timeline.currentTime + 5;
-      renderCurrentCue(true);
-    });
-
-    seekBar.addEventListener("input", () => {
-      userScrubbing = true;
-      const d = timeline.duration;
-      if (d > 0) currentTimeLabel.textContent = formatTime((Number(seekBar.value) / 1000) * d);
-    });
-    seekBar.addEventListener("change", () => {
-      userScrubbing = false;
-      const d = timeline.duration;
-      if (d > 0) {
-        historyBrowseIdx = -1;
-        timeline.currentTime = (Number(seekBar.value) / 1000) * d;
-        renderCurrentCue(true);
-      }
-    });
-
-    speedSelect.addEventListener("change", () => {
-      timeline.playbackRate = Number(speedSelect.value) || 1.0;
-    });
-
-    volumeSlider.addEventListener("input", async () => {
-      const val = Number(volumeSlider.value);
-      updateVolumeUi(val);
-      audioDsp.setVolume(val);
-      await api.saveSettings({ volume: val });
     });
 
     offsetMinusBtn.addEventListener("click", () => {
       subtitleOffset = Math.round((subtitleOffset - 0.25) * 100) / 100;
+      updateOffsetUi();
       renderCurrentCue(true);
+      showOsd(`Subtitle Sync ${offsetReadout.textContent}`);
     });
     offsetPlusBtn.addEventListener("click", () => {
       subtitleOffset = Math.round((subtitleOffset + 0.25) * 100) / 100;
+      updateOffsetUi();
       renderCurrentCue(true);
+      showOsd(`Subtitle Sync ${offsetReadout.textContent}`);
     });
+
+    // Transport Buttons
+    playPauseBtn.addEventListener("click", () => {
+      if (!currentMedia) return;
+      if (timeline.paused) timeline.play().catch(() => {});
+      else timeline.pause();
+    });
+    back5Btn.addEventListener("click", () => {
+      timeline.currentTime = Math.max(0, timeline.currentTime - 5);
+      renderCurrentCue(true);
+      showOsd("-5s");
+    });
+    fwd5Btn.addEventListener("click", () => {
+      timeline.currentTime = timeline.currentTime + 5;
+      renderCurrentCue(true);
+      showOsd("+5s");
+    });
+
+    muteBtn.addEventListener("click", () => {
+      const cur = Number(volumeSlider.value) || 0;
+      if (cur > 0) {
+        preMuteVol = cur;
+        updateVolumeUi(0);
+        audioDsp.setVolume(0);
+        showOsd("Muted");
+      } else {
+        const restore = preMuteVol > 0 ? preMuteVol : 1.0;
+        updateVolumeUi(restore);
+        audioDsp.setVolume(restore);
+        showOsd(`Volume ${Math.round(restore * 100)}%`);
+      }
+    });
+
+    volumeSlider.addEventListener("input", () => {
+      const val = Number(volumeSlider.value);
+      updateVolumeUi(val);
+      audioDsp.setVolume(val);
+    });
+    volumeSlider.addEventListener("change", async () => {
+      const val = Number(volumeSlider.value);
+      settings = await api.saveSettings({ volume: val });
+      showOsd(`Volume ${Math.round(val * 100)}%`);
+    });
+
     fullscreenBtn.addEventListener("click", () => api.toggleFullscreen());
 
     // Caption History Arrows
     prevCueBtn.addEventListener("click", () => {
-      const cues = srtAdapter.cues || [];
-      if (cues.length === 0) return;
+      const total = (srtAdapter.cues || []).length;
+      if (total === 0) return;
       const cur = historyBrowseIdx >= 0 ? historyBrowseIdx : findCueIndexAtTime(timeline.currentTime);
-      historyBrowseIdx = Math.max(0, cur - 1);
-      renderCueObject(cues[historyBrowseIdx], false);
-      updateHistoryUi();
-    });
-    nextCueBtn.addEventListener("click", () => {
-      const cues = srtAdapter.cues || [];
-      if (historyBrowseIdx < 0) return;
-      const liveIdx = findCueIndexAtTime(timeline.currentTime);
-      if (historyBrowseIdx + 1 >= liveIdx && liveIdx >= 0) {
-        historyBrowseIdx = -1;
-        renderCurrentCue(true);
-      } else if (historyBrowseIdx + 1 < cues.length) {
-        historyBrowseIdx += 1;
-        renderCueObject(cues[historyBrowseIdx], false);
-        updateHistoryUi();
-      } else {
-        historyBrowseIdx = -1;
+      if (cur > 0) {
+        historyBrowseIdx = cur - 1;
         renderCurrentCue(true);
       }
     });
-    jumpCueBtn.addEventListener("click", () => {
-      const cue = historyBrowseIdx >= 0 ? srtAdapter.cues[historyBrowseIdx] : null;
-      if (!cue) return;
-      historyBrowseIdx = -1;
-      timeline.currentTime = Math.max(0, cue.startTime);
+    nextCueBtn.addEventListener("click", () => {
+      const total = (srtAdapter.cues || []).length;
+      if (historyBrowseIdx < 0) return;
+      const liveIdx = findCueIndexAtTime(timeline.currentTime);
+      if (historyBrowseIdx + 1 < total && historyBrowseIdx + 1 <= Math.max(liveIdx, 0)) {
+        historyBrowseIdx += 1;
+      } else {
+        historyBrowseIdx = -1;
+      }
       renderCurrentCue(true);
+    });
+    jumpCueBtn.addEventListener("click", () => {
+      if (historyBrowseIdx >= 0 && srtAdapter.cues[historyBrowseIdx]) {
+        const target = srtAdapter.cues[historyBrowseIdx].startTime;
+        historyBrowseIdx = -1;
+        timeline.currentTime = target;
+        renderCurrentCue(true);
+      }
     });
     backLiveBtn.addEventListener("click", () => {
       historyBrowseIdx = -1;
       renderCurrentCue(true);
     });
 
-    // Keyboard shortcuts (Space, ←/→, Shift+←/→ Chapters, ↑/↓ Volume 200%, F Fullscreen)
+    // Keyboard Shortcuts
     document.addEventListener("keydown", (e) => {
-      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+        if (e.key === "Escape") {
+          closeAllPopovers();
+          e.target.blur();
+        }
+        return;
+      }
       if (quizModal.isOpen || summaryModal.isOpen) return;
+
+      if ((e.ctrlKey || e.metaKey) && (e.key === "o" || e.key === "O")) {
+        e.preventDefault();
+        pickAndOpenVideos();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === "u" || e.key === "U")) {
+        e.preventDefault();
+        openUrlPopover();
+        return;
+      }
+      if (e.key === "Escape") {
+        closeAllPopovers();
+        playlistDrawer.classList.add("ds-hidden");
+        playlistToggleBtn.classList.remove("dsp-active");
+        document.body.classList.remove("dsp-playlist-open");
+        return;
+      }
+
+      if (!currentMedia) return;
 
       if (e.code === "Space") {
         e.preventDefault();
         if (timeline.paused) timeline.play().catch(() => {});
         else timeline.pause();
       } else if (e.shiftKey && (e.code === "ArrowLeft" || e.code === "ArrowRight")) {
-        const chapters = (currentMedia && currentMedia.info && currentMedia.info.chapters) || [];
+        const chapters = (currentMedia.info && currentMedia.info.chapters) || [];
         if (chapters.length > 0) {
           e.preventDefault();
           const t = timeline.currentTime;
           if (e.code === "ArrowRight") {
             const next = chapters.find((c) => c.startTime > t + 1);
-            if (next) timeline.currentTime = next.startTime;
+            if (next) {
+              timeline.currentTime = next.startTime;
+              showOsd(next.title || "Next Chapter");
+            }
           } else {
             const prevs = chapters.filter((c) => c.startTime < t - 2);
-            if (prevs.length > 0) timeline.currentTime = prevs[prevs.length - 1].startTime;
+            if (prevs.length > 0) {
+              const target = prevs[prevs.length - 1];
+              timeline.currentTime = target.startTime;
+              showOsd(target.title || "Previous Chapter");
+            }
           }
           renderCurrentCue(true);
         }
@@ -1360,26 +1712,31 @@
         e.preventDefault();
         timeline.currentTime = Math.max(0, timeline.currentTime - 5);
         renderCurrentCue(true);
+        showOsd("-5s");
       } else if (e.code === "ArrowRight") {
         e.preventDefault();
         timeline.currentTime = timeline.currentTime + 5;
         renderCurrentCue(true);
+        showOsd("+5s");
       } else if (e.code === "ArrowUp") {
         e.preventDefault();
         const nextVol = Math.min(2.0, Math.round((Number(volumeSlider.value) + 0.1) * 100) / 100);
         updateVolumeUi(nextVol);
         audioDsp.setVolume(nextVol);
+        showOsd(`Volume ${Math.round(nextVol * 100)}%`);
       } else if (e.code === "ArrowDown") {
         e.preventDefault();
         const nextVol = Math.max(0, Math.round((Number(volumeSlider.value) - 0.1) * 100) / 100);
         updateVolumeUi(nextVol);
         audioDsp.setVolume(nextVol);
+        showOsd(`Volume ${Math.round(nextVol * 100)}%`);
       } else if (e.key === "f" || e.key === "F") {
         e.preventDefault();
         api.toggleFullscreen();
       }
     });
 
+    // Debug & Automated Verification Hooks
     window.__dsPlayerDebug = {
       timeline,
       srtAdapter,
@@ -1395,15 +1752,23 @@
         return media;
       },
       togglePlaylist: () => playlistToggleBtn.click(),
+      toggleTracks: () => tracksToggleBtn.click(),
+      toggleChapters: () => chaptersToggleBtn.click(),
+      toggleImmersion: () => immersionToggleBtn.click(),
       toggleEq: () => eqToggleBtn.click(),
-      openUrlPanel: () => openUrlBtn.click(),
+      openUrlPanel: () => openUrlPopover(),
+      closeAllPopovers: () => closeAllPopovers(),
       setVolumeBoost: (v) => {
         updateVolumeUi(v);
         audioDsp.setVolume(v);
       },
       setEqPreset: (p) => {
-        eqPresetSelect.value = p;
-        eqPresetSelect.dispatchEvent(new Event("change"));
+        const btn = eqPresetBtns.find((b) => b.dataset.preset === p);
+        if (btn) btn.click();
+      },
+      setAspect: (a) => {
+        const btn = aspectBtns.find((b) => b.dataset.aspect === a);
+        if (btn) btn.click();
       },
       getState: () => ({
         currentTime: timeline.currentTime,
@@ -1411,9 +1776,9 @@
         paused: timeline.paused,
         cueCount: (srtAdapter.cues || []).length,
         badge: latencyBadge.textContent,
-        audioTrackCount: audioTrackSelect.options.length,
-        subTrackCount: subTrackSelect.options.length,
-        chapterCount: chapterSelect.options.length,
+        audioTrackCount: ((currentMedia && currentMedia.info && currentMedia.info.audioTracks) || []).length,
+        subTrackCount: subTrackList.children.length,
+        chapterCount: ((currentMedia && currentMedia.info && currentMedia.info.chapters) || []).length,
         playlistCount: playlist.length,
         volumeText: volumeReadout.textContent,
       }),

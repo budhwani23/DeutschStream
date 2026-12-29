@@ -3,241 +3,439 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeutschStream VLC-Pro Player — Zero-Latency German Immersion</title>
+  <title>DeutschStream</title>
   <link rel="stylesheet" href="../../extension/ui/overlay.css" />
   <link rel="stylesheet" href="player.css" />
 </head>
-<body>
+<body class="dsp-empty">
   <div id="appShell" class="dsp-shell">
-    <!-- Top Header & Immersion Bar -->
-    <header class="dsp-topbar">
-      <div class="dsp-brand">
-        <span class="dsp-flag" aria-hidden="true"><span></span><span></span><span></span></span>
-        <strong>DeutschStream VLC-Pro</strong>
-        <span id="latencyBadge" class="dsp-badge dsp-badge-idle">0ms Ready</span>
+    <!-- Full-Bleed Cinema Video Stage -->
+    <main id="stage" class="dsp-stage">
+      <div id="videoViewport" class="dsp-video-viewport dsp-aspect-fit">
+        <video id="videoEl" class="dsp-video" playsinline crossorigin="anonymous"></video>
       </div>
 
-      <div class="dsp-actions">
-        <button type="button" id="openVideoBtn" class="dsp-btn dsp-btn-gold">Open Video</button>
-        <button type="button" id="openUrlBtn" class="dsp-btn" title="Open HTTP / HLS (.m3u8) / RTSP network stream">🌐 URL</button>
-        <button type="button" id="playlistToggleBtn" class="dsp-btn" title="Show / Hide Season Playlist Drawer">☰ Playlist</button>
-        <button type="button" id="loadSubBtn" class="dsp-btn">Load .SRT</button>
-        <button type="button" id="exportSrtBtn" class="dsp-btn" disabled title="Save generated subtitles as .srt">Export .SRT</button>
+      <!-- Quiet Native Studio Empty State (IINA / QuickTime inspired) -->
+      <div id="dropZone" class="dsp-empty-view">
+        <div class="dsp-empty-inner">
+          <div class="dsp-empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="4.5" width="23" height="19" rx="4" />
+              <polygon points="11.5,9.5 18.5,14 11.5,18.5" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <h1 class="dsp-empty-title">DeutschStream</h1>
+          <p class="dsp-empty-sub">Drop a video file here to start playing</p>
 
-        <div class="dsp-slider-group" title="German Immersion Percentage">
-          <span class="dsp-label">DE</span>
-          <span id="sliderReadout" class="dsp-pct">20%</span>
-          <input type="range" id="immersionSlider" min="1" max="100" value="20" class="dsp-range" />
+          <div class="dsp-empty-actions">
+            <button type="button" id="dropOpenBtn" class="dsp-pill-primary">
+              <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+              </svg>
+              <span>Open File…</span>
+            </button>
+            <button type="button" id="dropUrlBtn" class="dsp-pill-secondary">
+              <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M2.5 12h19" />
+                <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19z" />
+              </svg>
+              <span>Open Stream…</span>
+            </button>
+          </div>
+
+          <p class="dsp-empty-hint">
+            <span><kbd>Ctrl</kbd>+<kbd>O</kbd> Open</span>
+            <span class="dsp-dot">·</span>
+            <span><kbd>Ctrl</kbd>+<kbd>U</kbd> Network URL</span>
+            <span class="dsp-dot">·</span>
+            <span>MP4 · MKV · WEBM · MOV · HLS</span>
+          </p>
+
+          <div id="recentSection" class="dsp-recent ds-hidden">
+            <div class="dsp-recent-label">Continue Watching</div>
+            <div id="recentList" class="dsp-recent-list"></div>
+          </div>
         </div>
-
-        <select id="quizSelect" class="dsp-select" title="In-Video Quiz Interval (with 0.7x slow replay)">
-          <option value="5">Quiz: 5m</option>
-          <option value="10">Quiz: 10m</option>
-          <option value="30">Quiz: 30m</option>
-          <option value="0">Quiz: Off</option>
-        </select>
-
-        <select id="deviceSelect" class="dsp-select" title="Look-Ahead Pre-Transcription Compute Device">
-          <option value="cpu">ASR: CPU</option>
-          <option value="gpu">ASR: GPU</option>
-        </select>
-
-        <button type="button" id="eqToggleBtn" class="dsp-btn" title="5-Band Audio Equalizer &amp; Aspect Ratio / Crop">🎛 EQ / Video</button>
-        <button type="button" id="snapshotBtn" class="dsp-btn" title="Save Video Frame Snapshot (.png)">📷</button>
-        <button type="button" id="syncBtn" class="dsp-btn" title="Sync SM-2 vocabulary with Chrome extension">↻ Sync</button>
-        <button type="button" id="summaryBtn" class="dsp-btn" title="Open Video Word Summary">Summary</button>
       </div>
-    </header>
 
-    <!-- Main Stage + Collapsible Playlist Drawer -->
-    <div class="dsp-workspace">
-      <main id="stage" class="dsp-stage">
-        <div id="videoViewport" class="dsp-video-viewport dsp-aspect-fit">
-          <video id="videoEl" class="dsp-video" playsinline crossorigin="anonymous"></video>
-        </div>
-
-        <!-- Empty / Drag-and-Drop Welcome Overlay -->
-        <div id="dropZone" class="dsp-dropzone">
-          <div class="dsp-drop-card">
-            <div class="dsp-drop-icon">🎬</div>
-            <h1>DeutschStream VLC-Pro Player</h1>
-            <p>Drop any <strong>.MP4, .MKV, .WEBM, .MOV, .AVI</strong> (or a whole season folder) for <strong>0 ms</strong> German immersion subtitles.</p>
-            <ul class="dsp-drop-features">
-              <li><strong>Multi-Track MKV:</strong> Switch audio tracks, embedded subtitle tracks &amp; chapters</li>
-              <li><strong>4K HEVC / AV1 Passthrough:</strong> Zero-CPU video remux + NVENC fallback &amp; HLS/RTSP network URLs</li>
-              <li><strong>200% VLC Audio Boost + 5-Band EQ</strong> &amp; Aspect Ratio / Cinema 21:9 Crop</li>
-              <li><strong>0 ms Look-Ahead AI (Parakeet + Silero VAD)</strong> for uncaptioned or PGS-only Blu-ray MKVs</li>
-              <li><strong>Playlist, Auto-Next &amp; Resume Memory</strong> + native <code>0.7x</code> quizzes &amp; Chrome SM-2 sync</li>
-            </ul>
-            <div class="dsp-drop-btns">
-              <button type="button" id="dropOpenBtn" class="dsp-btn dsp-btn-gold dsp-btn-lg">Choose Video(s)</button>
-              <button type="button" id="dropUrlBtn" class="dsp-btn dsp-btn-lg">🌐 Open Network URL</button>
-            </div>
+      <!-- Auto-Hiding Top Cinema Overlay Bar -->
+      <header id="topHud" class="dsp-top-hud">
+        <div class="dsp-top-left">
+          <button type="button" id="openVideoBtn" class="dsp-icon-btn" title="Open Video (Ctrl+O)">
+            <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            </svg>
+          </button>
+          <button type="button" id="openUrlBtn" class="dsp-icon-btn" title="Open Network Stream (Ctrl+U)">
+            <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M2.5 12h19" />
+              <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19z" />
+            </svg>
+          </button>
+          <div class="dsp-title-block">
+            <span id="fileTitleLabel" class="dsp-file-title"></span>
+            <span class="dsp-meta-line">
+              <span id="statusDot" class="dsp-status-dot dsp-dot-idle"></span>
+              <span id="latencyBadge" class="dsp-status-tag">Ready</span>
+              <span id="subStatusLabel" class="dsp-sub-status"></span>
+            </span>
           </div>
         </div>
 
-        <!-- Resume Playback Pill -->
-        <div id="resumeBanner" class="dsp-resume-banner ds-hidden">
-          <span id="resumeText">Resumed at 0:00</span>
-          <button type="button" id="startOverBtn" class="dsp-history-btn">Start Over</button>
-          <button type="button" id="dismissResumeBtn" class="dsp-history-btn">✕</button>
+        <div class="dsp-top-right">
+          <button type="button" id="playlistToggleBtn" class="dsp-icon-btn dsp-top-pill-btn" title="Playlist">
+            <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="14" y2="18" />
+            </svg>
+            <span id="playlistBtnBadge" class="dsp-mini-count ds-hidden">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Transient IINA / mpv Style OSD Pill -->
+      <div id="osdToast" class="dsp-osd-toast ds-hidden"></div>
+
+      <!-- Resume Playback Pill -->
+      <div id="resumeBanner" class="dsp-resume-banner ds-hidden">
+        <span id="resumeText">Resumed at 0:00</span>
+        <button type="button" id="startOverBtn" class="dsp-ghost-chip">Start Over</button>
+        <button type="button" id="dismissResumeBtn" class="dsp-ghost-x" aria-label="Dismiss">
+          <svg class="dsp-ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Slow-Replay / Look-Ahead Status Banner -->
+      <div id="replayBanner" class="ds-replay-banner dsp-status-banner ds-hidden"></div>
+
+      <!-- Hybrid German Immersion Subtitles + Subtle History Arrows -->
+      <div id="subtitleRegion" class="ds-subtitle-region dsp-sub-region ds-hidden">
+        <div class="dsp-sub-nav-wrap">
+          <button type="button" id="prevCueBtn" class="dsp-nav-arrow" title="Previous caption">
+            <svg class="dsp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div id="subtitleBox" class="ds-subtitle-box"></div>
+          <button type="button" id="nextCueBtn" class="dsp-nav-arrow" title="Next caption">
+            <svg class="dsp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div id="historyBar" class="dsp-history-bar ds-hidden">
+          <span id="historyLabel">Line 1 / 1</span>
+          <button type="button" id="jumpCueBtn" class="dsp-ghost-chip">Jump Here</button>
+          <button type="button" id="backLiveBtn" class="dsp-ghost-chip">Resume Live</button>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- FLOATING GLASS POPOVERS (Infuse / IINA / Netflix style)   -->
+      <!-- ========================================================= -->
+
+      <!-- 1. Audio & Subtitles Popover (CC) -->
+      <div id="tracksPanel" class="dsp-popover dsp-tracks-popover ds-hidden" role="dialog" aria-label="Audio and Subtitles">
+        <div class="dsp-tracks-grid">
+          <div class="dsp-tracks-col">
+            <div class="dsp-pop-heading">Audio</div>
+            <div id="audioTrackList" class="dsp-menu-list"></div>
+          </div>
+          <div class="dsp-tracks-divider"></div>
+          <div class="dsp-tracks-col">
+            <div class="dsp-pop-heading">Subtitles</div>
+            <div id="subTrackList" class="dsp-menu-list"></div>
+          </div>
+        </div>
+        <div class="dsp-pop-footer">
+          <div class="dsp-footer-group">
+            <button type="button" id="loadSubBtn" class="dsp-subtle-btn">Load .SRT…</button>
+            <button type="button" id="exportSrtBtn" class="dsp-subtle-btn" disabled>Export .SRT</button>
+          </div>
+          <div class="dsp-footer-group">
+            <span class="dsp-footer-label">Sync</span>
+            <button type="button" id="offsetMinusBtn" class="dsp-subtle-btn">-0.25s</button>
+            <span id="offsetReadout" class="dsp-offset-val">0.0s</span>
+            <button type="button" id="offsetPlusBtn" class="dsp-subtle-btn">+0.25s</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Chapters Popover -->
+      <div id="chaptersPanel" class="dsp-popover dsp-chapters-popover ds-hidden" role="dialog" aria-label="Chapters">
+        <div class="dsp-pop-heading">Chapters</div>
+        <div id="chapterList" class="dsp-menu-list dsp-scroll-list"></div>
+      </div>
+
+      <!-- 3. German Immersion Popover (DE) -->
+      <div id="immersionPanel" class="dsp-popover dsp-immersion-popover ds-hidden" role="dialog" aria-label="German Immersion">
+        <div class="dsp-pop-heading-row">
+          <span class="dsp-pop-heading">German Immersion</span>
+          <span id="sliderReadout" class="dsp-accent-val">20%</span>
+        </div>
+        <input type="range" id="immersionSlider" min="1" max="100" value="20" class="dsp-flat-slider" />
+
+        <div class="dsp-pop-section">
+          <div class="dsp-field-label">In-Video Quiz Interval</div>
+          <div id="quizPills" class="dsp-seg-group">
+            <button type="button" class="dsp-seg-btn" data-quiz="0">Off</button>
+            <button type="button" class="dsp-seg-btn" data-quiz="5">5m</button>
+            <button type="button" class="dsp-seg-btn" data-quiz="10">10m</button>
+            <button type="button" class="dsp-seg-btn" data-quiz="30">30m</button>
+          </div>
         </div>
 
-        <!-- Look-Ahead / Slow-Replay Banner -->
-        <div id="replayBanner" class="ds-replay-banner ds-hidden"></div>
-
-        <!-- Network URL Popover -->
-        <div id="urlPanel" class="dsp-popover ds-hidden">
-          <h3>🌐 Open Network Stream</h3>
-          <p class="dsp-pop-tip">Supports direct <code>.mp4/.webm</code>, <strong>HLS (<code>.m3u8</code>)</strong>, and <strong>RTSP</strong> streams (proxied via bundled <code>ffmpeg-static</code>).</p>
-          <div class="dsp-pop-row">
-            <input type="text" id="networkUrlInput" placeholder="https://example.com/stream.m3u8" class="dsp-input" />
-            <button type="button" id="playUrlBtn" class="dsp-btn dsp-btn-gold">Play</button>
-          </div>
-          <div class="dsp-pop-actions">
-            <button type="button" id="closeUrlBtn" class="dsp-btn">Close</button>
+        <div class="dsp-pop-section">
+          <div class="dsp-field-label">Look-Ahead AI Engine (Parakeet)</div>
+          <div id="devicePills" class="dsp-seg-group">
+            <button type="button" class="dsp-seg-btn" data-device="cpu">CPU</button>
+            <button type="button" class="dsp-seg-btn" data-device="gpu">GPU (CUDA)</button>
           </div>
         </div>
 
-        <!-- VLC-Style 5-Band EQ & Aspect Ratio / Crop Popover -->
-        <div id="eqPanel" class="dsp-popover dsp-eq-popover ds-hidden">
-          <h3>🎛 Audio Equalizer &amp; Video Aspect</h3>
-          <div class="dsp-pop-row">
-            <span class="dsp-pop-label">EQ Preset</span>
-            <select id="eqPresetSelect" class="dsp-select" style="flex: 1">
-              <option value="flat">Flat (Default)</option>
-              <option value="dialogue">Movie Dialogue (Clear Voices)</option>
-              <option value="cinema">Cinema Bass</option>
-              <option value="night">Night Mode (Soft Explosions)</option>
-            </select>
+        <div class="dsp-pop-footer">
+          <button type="button" id="summaryBtn" class="dsp-subtle-btn">Word Summary</button>
+          <button type="button" id="syncBtn" class="dsp-subtle-btn">Sync Extension</button>
+        </div>
+      </div>
+
+      <!-- 4. Playback, Equalizer & Video Settings Popover -->
+      <div id="eqPanel" class="dsp-popover dsp-settings-popover ds-hidden" role="dialog" aria-label="Playback and Audio Settings">
+        <div class="dsp-pop-section">
+          <div class="dsp-field-label">Playback Speed</div>
+          <div id="speedPills" class="dsp-seg-group">
+            <button type="button" class="dsp-seg-btn" data-speed="0.7">0.7×</button>
+            <button type="button" class="dsp-seg-btn" data-speed="0.85">0.85×</button>
+            <button type="button" class="dsp-seg-btn" data-speed="1">1.0×</button>
+            <button type="button" class="dsp-seg-btn" data-speed="1.25">1.25×</button>
+            <button type="button" class="dsp-seg-btn" data-speed="1.5">1.5×</button>
+            <button type="button" class="dsp-seg-btn" data-speed="2">2.0×</button>
+          </div>
+        </div>
+
+        <div class="dsp-pop-section">
+          <div class="dsp-field-label">Aspect &amp; Crop</div>
+          <div id="aspectPills" class="dsp-seg-group">
+            <button type="button" class="dsp-seg-btn" data-aspect="fit">Fit</button>
+            <button type="button" class="dsp-seg-btn" data-aspect="fill">Fill</button>
+            <button type="button" class="dsp-seg-btn" data-aspect="16:9">16:9</button>
+            <button type="button" class="dsp-seg-btn" data-aspect="21:9">21:9</button>
+            <button type="button" class="dsp-seg-btn" data-aspect="4:3">4:3</button>
+            <button type="button" class="dsp-seg-btn" data-aspect="stretch">Stretch</button>
+          </div>
+        </div>
+
+        <div class="dsp-pop-section">
+          <div class="dsp-pop-heading-row">
+            <span class="dsp-field-label">5-Band Audio Equalizer</span>
+            <button type="button" id="resetEqBtn" class="dsp-link-btn">Reset</button>
+          </div>
+          <div id="eqPresetPills" class="dsp-seg-group">
+            <button type="button" class="dsp-seg-btn" data-preset="flat">Flat</button>
+            <button type="button" class="dsp-seg-btn" data-preset="dialogue">Dialogue</button>
+            <button type="button" class="dsp-seg-btn" data-preset="cinema">Cinema</button>
+            <button type="button" class="dsp-seg-btn" data-preset="night">Night</button>
           </div>
           <div class="dsp-eq-bands">
             <label class="dsp-eq-band">
+              <span class="dsp-eq-val" data-band-val="0">0</span>
               <input type="range" class="dsp-eq-slider" data-band="0" min="-12" max="12" step="1" value="0" />
-              <span class="dsp-eq-val" data-band-val="0">0dB</span>
-              <span class="dsp-eq-freq">60Hz</span>
+              <span class="dsp-eq-freq">60</span>
             </label>
             <label class="dsp-eq-band">
+              <span class="dsp-eq-val" data-band-val="1">0</span>
               <input type="range" class="dsp-eq-slider" data-band="1" min="-12" max="12" step="1" value="0" />
-              <span class="dsp-eq-val" data-band-val="1">0dB</span>
-              <span class="dsp-eq-freq">230Hz</span>
+              <span class="dsp-eq-freq">230</span>
             </label>
             <label class="dsp-eq-band">
+              <span class="dsp-eq-val" data-band-val="2">0</span>
               <input type="range" class="dsp-eq-slider" data-band="2" min="-12" max="12" step="1" value="0" />
-              <span class="dsp-eq-val" data-band-val="2">0dB</span>
-              <span class="dsp-eq-freq">910Hz</span>
+              <span class="dsp-eq-freq">910</span>
             </label>
             <label class="dsp-eq-band">
+              <span class="dsp-eq-val" data-band-val="3">0</span>
               <input type="range" class="dsp-eq-slider" data-band="3" min="-12" max="12" step="1" value="0" />
-              <span class="dsp-eq-val" data-band-val="3">0dB</span>
-              <span class="dsp-eq-freq">3.6kHz</span>
+              <span class="dsp-eq-freq">3.6k</span>
             </label>
             <label class="dsp-eq-band">
+              <span class="dsp-eq-val" data-band-val="4">0</span>
               <input type="range" class="dsp-eq-slider" data-band="4" min="-12" max="12" step="1" value="0" />
-              <span class="dsp-eq-val" data-band-val="4">0dB</span>
-              <span class="dsp-eq-freq">14kHz</span>
+              <span class="dsp-eq-freq">14k</span>
             </label>
           </div>
-
-          <div class="dsp-pop-divider"></div>
-          <div class="dsp-pop-row">
-            <span class="dsp-pop-label">Aspect / Crop</span>
-            <select id="aspectSelect" class="dsp-select" style="flex: 1">
-              <option value="fit">Fit (Original)</option>
-              <option value="fill">Fill / Crop Screen</option>
-              <option value="16:9">16:9 Widescreen</option>
-              <option value="21:9">21:9 CinemaScope</option>
-              <option value="4:3">4:3 Classic</option>
-              <option value="stretch">Stretch to Window</option>
-            </select>
-          </div>
-
-          <div class="dsp-pop-actions">
-            <button type="button" id="resetEqBtn" class="dsp-btn">Reset Flat</button>
-            <button type="button" id="closeEqBtn" class="dsp-btn dsp-btn-gold">Done</button>
-          </div>
         </div>
 
-        <!-- Hybrid Subtitle Overlay + History Arrows -->
-        <div id="subtitleRegion" class="ds-subtitle-region dsp-sub-region ds-hidden">
-          <div class="dsp-sub-nav-wrap">
-            <button type="button" id="prevCueBtn" class="dsp-nav-arrow" title="Previous caption (inspect earlier German words)">◀</button>
-            <div id="subtitleBox" class="ds-subtitle-box"></div>
-            <button type="button" id="nextCueBtn" class="dsp-nav-arrow" title="Next caption / return to current playback">▶</button>
-          </div>
-          <div id="historyBar" class="dsp-history-bar ds-hidden">
-            <span id="historyLabel">History</span>
-            <button type="button" id="jumpCueBtn" class="dsp-history-btn">↺ Jump Video Here</button>
-            <button type="button" id="backLiveBtn" class="dsp-history-btn">Back to Current</button>
-          </div>
+        <div class="dsp-pop-footer">
+          <button type="button" id="snapshotBtn" class="dsp-subtle-btn">
+            <svg class="dsp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <span>Save Frame PNG</span>
+          </button>
         </div>
+      </div>
 
-        <!-- Shared Modal Slot (QuizModal & VideoSummaryModal) -->
-        <div id="modalSlot" class="ds-modal-slot"></div>
-      </main>
+      <!-- 5. Open Network Stream Modal -->
+      <div id="urlPanel" class="dsp-popover dsp-url-popover ds-hidden" role="dialog" aria-label="Open Network Stream">
+        <div class="dsp-pop-heading-row">
+          <span class="dsp-pop-heading">Open Network Stream</span>
+          <button type="button" id="closeUrlBtn" class="dsp-ghost-x" aria-label="Close">
+            <svg class="dsp-ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <p class="dsp-pop-tip">Paste a direct video, HLS (<code>.m3u8</code>), or RTSP URL.</p>
+        <div class="dsp-url-row">
+          <input type="text" id="networkUrlInput" placeholder="https://example.com/stream.m3u8" class="dsp-input" />
+          <button type="button" id="playUrlBtn" class="dsp-pill-primary dsp-pill-sm">Play</button>
+        </div>
+      </div>
 
-      <!-- Collapsible VLC-Style Season Playlist Drawer -->
-      <aside id="playlistDrawer" class="dsp-playlist-drawer ds-hidden">
+      <!-- IINA-Style Frosted Glass Right-Side Playlist Inspector -->
+      <aside id="playlistDrawer" class="dsp-playlist-drawer ds-hidden" aria-label="Playlist">
         <div class="dsp-playlist-header">
-          <strong>Playlist (<span id="playlistCount">0</span>)</strong>
-          <label class="dsp-autonext-label">
-            <input type="checkbox" id="autoNextCheck" checked />
-            <span>Auto-Next</span>
-          </label>
+          <div class="dsp-playlist-title">
+            <span>Up Next</span>
+            <span id="playlistCount" class="dsp-playlist-count">0</span>
+          </div>
+          <div class="dsp-playlist-controls">
+            <label class="dsp-switch-label" title="Automatically play next episode">
+              <input type="checkbox" id="autoNextCheck" checked />
+              <span>Auto-Next</span>
+            </label>
+            <button type="button" id="closePlaylistBtn" class="dsp-ghost-x" aria-label="Close playlist">
+              <svg class="dsp-ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
         </div>
         <div id="playlistItems" class="dsp-playlist-items"></div>
       </aside>
-    </div>
 
-    <!-- Bottom Cinema Transport Controls -->
-    <footer class="dsp-controls">
-      <div class="dsp-seek-row">
-        <span id="currentTimeLabel" class="dsp-time">0:00</span>
-        <div class="dsp-seek-track-wrap">
-          <div id="lookaheadBar" class="dsp-lookahead-fill"></div>
-          <div id="chapterMarkers" class="dsp-chapter-markers"></div>
-          <input type="range" id="seekBar" min="0" max="1000" value="0" class="dsp-seek" />
-        </div>
-        <span id="durationLabel" class="dsp-time">0:00</span>
-      </div>
+      <!-- Auto-Hiding Floating Bottom OSC (IINA 1.5 / Infuse / Netflix) -->
+      <footer id="bottomHud" class="dsp-bottom-hud">
+        <div class="dsp-osc">
+          <!-- Hover-Expanding Scrubber + Chapter Ticks + Live Cursor Tooltip -->
+          <div id="scrubberWrap" class="dsp-scrubber-wrap">
+            <div id="scrubTooltip" class="dsp-scrub-tooltip ds-hidden">0:00</div>
+            <div class="dsp-scrub-rail">
+              <div id="lookaheadBar" class="dsp-scrub-buffer"></div>
+              <div id="scrubProgress" class="dsp-scrub-progress"></div>
+              <div id="chapterMarkers" class="dsp-chapter-markers"></div>
+            </div>
+            <div id="scrubThumb" class="dsp-scrub-thumb"></div>
+            <input type="range" id="seekBar" min="0" max="1000" value="0" class="dsp-seek-native" aria-label="Seek timeline" />
+          </div>
 
-      <div class="dsp-transport-row">
-        <div class="dsp-transport-left">
-          <button type="button" id="prevEpBtn" class="dsp-btn" title="Previous Episode" disabled>⏮</button>
-          <button type="button" id="playPauseBtn" class="dsp-btn dsp-btn-gold" title="Play / Pause (Space)">▶</button>
-          <button type="button" id="nextEpBtn" class="dsp-btn" title="Next Episode" disabled>⏭</button>
-          <button type="button" id="back5Btn" class="dsp-btn" title="Rewind 5s (←)">-5s</button>
-          <button type="button" id="fwd5Btn" class="dsp-btn" title="Forward 5s (→)">+5s</button>
-          <select id="speedSelect" class="dsp-select" title="Playback Speed">
-            <option value="0.7">0.7x</option>
-            <option value="0.85">0.85x</option>
-            <option value="1" selected>1.0x</option>
-            <option value="1.25">1.25x</option>
-            <option value="1.5">1.5x</option>
-            <option value="2">2.0x</option>
-          </select>
-          <div class="dsp-vol-wrap" title="Volume (up to 200% VLC audio boost!)">
-            <span>🔊</span>
-            <input type="range" id="volumeSlider" min="0" max="2" step="0.05" value="1" class="dsp-vol-range" />
-            <span id="volumeReadout" class="dsp-vol-pct">100%</span>
+          <!-- Minimal Monochrome SVG Transport Row -->
+          <div class="dsp-osc-row">
+            <div class="dsp-osc-left">
+              <button type="button" id="prevEpBtn" class="dsp-icon-btn" title="Previous Episode" disabled>
+                <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="19 20 9 12 19 4 19 20" fill="currentColor" stroke="none" />
+                  <line x1="5" y1="5" x2="5" y2="19" />
+                </svg>
+              </button>
+
+              <button type="button" id="playPauseBtn" class="dsp-icon-btn dsp-play-btn" title="Play / Pause (Space)">
+                <svg id="playIconSvg" class="dsp-ico-lg" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6.5 4.5 19.5 12 6.5 19.5" />
+                </svg>
+                <svg id="pauseIconSvg" class="dsp-ico-lg ds-hidden" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4.5" width="4.2" height="15" rx="1.2" />
+                  <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" />
+                </svg>
+              </button>
+
+              <button type="button" id="nextEpBtn" class="dsp-icon-btn" title="Next Episode" disabled>
+                <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none" />
+                  <line x1="19" y1="5" x2="19" y2="19" />
+                </svg>
+              </button>
+
+              <button type="button" id="back5Btn" class="dsp-icon-btn" title="Back 5s (←)">
+                <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+              </button>
+
+              <button type="button" id="fwd5Btn" class="dsp-icon-btn" title="Forward 5s (→)">
+                <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+              </button>
+
+              <!-- Volume (0–200% VLC Boost) -->
+              <div class="dsp-vol-group" title="Volume (up to 200% audio boost)">
+                <button type="button" id="muteBtn" class="dsp-icon-btn dsp-vol-icon" aria-label="Mute">
+                  <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                    <path d="M19 5.5a9.5 9.5 0 0 1 0 13" />
+                  </svg>
+                </button>
+                <input type="range" id="volumeSlider" min="0" max="2" step="0.05" value="1" class="dsp-vol-slider" aria-label="Volume" />
+                <span id="volumeReadout" class="dsp-vol-pct">100%</span>
+              </div>
+
+              <div class="dsp-timecode">
+                <span id="currentTimeLabel">0:00</span>
+                <span class="dsp-time-sep">/</span>
+                <span id="durationLabel">0:00</span>
+              </div>
+            </div>
+
+            <div class="dsp-osc-right">
+              <button type="button" id="tracksToggleBtn" class="dsp-icon-btn" title="Audio &amp; Subtitles">
+                <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+                  <path d="M7 10.5h3.5M7 14h6.5M14.5 10.5H17M15.5 14H17" />
+                </svg>
+              </button>
+
+              <button type="button" id="chaptersToggleBtn" class="dsp-icon-btn ds-hidden" title="Chapters (Shift+← / Shift+→)">
+                <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                  <line x1="4" y1="22" x2="4" y2="15" />
+                </svg>
+              </button>
+
+              <button type="button" id="immersionToggleBtn" class="dsp-de-pill" title="German Immersion Settings">
+                <span class="dsp-de-dot" aria-hidden="true"></span>
+                <span id="dePillText">DE 20%</span>
+              </button>
+
+              <button type="button" id="eqToggleBtn" class="dsp-icon-btn" title="Speed, Equalizer, Aspect &amp; Snapshot">
+                <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="21" x2="4" y2="14" />
+                  <line x1="4" y1="10" x2="4" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12" y2="3" />
+                  <line x1="20" y1="21" x2="20" y2="16" />
+                  <line x1="20" y1="12" x2="20" y2="3" />
+                  <line x1="1" y1="14" x2="7" y2="14" />
+                  <line x1="9" y1="8" x2="15" y2="8" />
+                  <line x1="17" y1="16" x2="23" y2="16" />
+                </svg>
+              </button>
+
+              <button type="button" id="fullscreenBtn" class="dsp-icon-btn" title="Fullscreen (F)">
+                <svg class="dsp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 3 21 3 21 9" />
+                  <polyline points="9 21 3 21 3 15" />
+                  <line x1="21" y1="3" x2="14" y2="10" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
+      </footer>
 
-        <div class="dsp-transport-center">
-          <span id="fileTitleLabel" class="dsp-file-title">No video loaded</span>
-          <span id="subStatusLabel" class="dsp-sub-status"></span>
-        </div>
-
-        <div class="dsp-transport-right">
-          <select id="audioTrackSelect" class="dsp-select dsp-track-select ds-hidden" title="Switch MKV/MP4 Audio Track"></select>
-          <select id="subTrackSelect" class="dsp-select dsp-track-select ds-hidden" title="Switch Subtitle Track or AI Look-Ahead"></select>
-          <select id="chapterSelect" class="dsp-select dsp-track-select ds-hidden" title="Jump to MKV Chapter (Shift+← / Shift+→)"></select>
-          <button type="button" id="offsetMinusBtn" class="dsp-btn" title="Subtitles 0.25s earlier">-0.25s</button>
-          <button type="button" id="offsetPlusBtn" class="dsp-btn" title="Subtitles 0.25s later">+0.25s</button>
-          <button type="button" id="fullscreenBtn" class="dsp-btn" title="Fullscreen (F)">⛶</button>
-        </div>
-      </div>
-    </footer>
+      <!-- Shared Modal Slot (QuizModal & VideoSummaryModal) -->
+      <div id="modalSlot" class="ds-modal-slot"></div>
+    </main>
   </div>
 
   <!-- Reuse DeutschStream Core & UI Modules Directly (extension/ untouched!) -->
