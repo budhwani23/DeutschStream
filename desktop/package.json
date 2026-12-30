@@ -5,6 +5,9 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node tests/run-all.js",
+    "test:e2e": "node tests/run-all.js --e2e",
+    "test:all": "node tests/run-all.js --all",
     "native-host": "node native-host/host.js"
   },
   "dependencies": {
