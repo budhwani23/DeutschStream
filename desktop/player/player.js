@@ -4,6 +4,149 @@
   const DS = window.DeutschStream || {};
   const api = window.dsPlayer;
 
+  /**
+   * Authentic Standard German (Hochdeutsch, de-DE) Pronunciation Audio Player.
+   * Replaces Electron's default window.speechSynthesis (which silently falls back to English
+   * Microsoft David/Zira when a Windows German voice pack isn't installed) with real native
+   * German de-DE audio cached permanently on disk (~/.deutschstream/tts-cache/) for 0ms replay.
+   */
+  class GermanAudioPlayer {
+    constructor() {
+      this._memCache = new Map(); // normalizedText -> dataUrl
+      this._activeAudio = null;
+      this._activeFinish = null;
+      this._playToken = 0;
+    }
+
+    stopCurrent() {
+      if (this._activeAudio) {
+        try {
+          this._activeAudio.pause();
+          this._activeAudio.src = "";
+        } catch (_) {}
+        this._activeAudio = null;
+      }
+      if (this._activeFinish) {
+        const done = this._activeFinish;
+        this._activeFinish = null;
+        try {
+          done();
+        } catch (_) {}
+      }
+    }
+
+    async preload(text) {
+      const clean = String(text || "").trim();
+      if (!clean || !api || typeof api.getGermanAudio !== "function") return null;
+      const key = clean.toLowerCase();
+      if (this._memCache.has(key)) return this._memCache.get(key);
+      try {
+        const res = await api.getGermanAudio(clean, "de-DE");
+        if (res && res.ok && res.base64) {
+          const dataUrl = `data:${res.mimeType || "audio/mpeg"};base64,${res.base64}`;
+          this._memCache.set(key, dataUrl);
+          return dataUrl;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    _fallbackStrictGermanSpeech(text, opts) {
+      if (typeof window.speechSynthesis === "undefined") return false;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const germanVoice =
+        voices.find((v) => v.lang && v.lang.toLowerCase() === "de-de" && /google|natural|katja|conrad|anna|hedda/i.test(v.name)) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase() === "de-de") ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("de"));
+      // NEVER let an English OS voice mispronounce German words!
+      if (!germanVoice) return false;
+
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "de-DE";
+        u.voice = germanVoice;
+        u.rate = typeof opts.rate === "number" ? opts.rate : 0.9;
+        if (typeof opts.onStart === "function") u.onstart = opts.onStart;
+        if (typeof opts.onEnd === "function") {
+          u.onend = opts.onEnd;
+          u.onerror = opts.onEnd;
+        }
+        window.speechSynthesis.speak(u);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    speak(text, options) {
+      const clean = String(text || "").trim();
+      const opts = options || {};
+      if (!clean) {
+        if (typeof opts.onEnd === "function") opts.onEnd();
+        return false;
+      }
+
+      this.stopCurrent();
+      const myToken = ++this._playToken;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        if (this._activeFinish === finish) this._activeFinish = null;
+        if (typeof opts.onEnd === "function") opts.onEnd();
+      };
+      this._activeFinish = finish;
+
+      this.preload(clean)
+        .then((dataUrl) => {
+          if (myToken !== this._playToken) return;
+          if (!dataUrl) {
+            const ok = this._fallbackStrictGermanSpeech(clean, {
+              rate: opts.rate,
+              onStart: opts.onStart,
+              onEnd: finish,
+            });
+            if (!ok) finish();
+            return;
+          }
+
+          const audio = new Audio(dataUrl);
+          audio.preload = "auto";
+          // Preserve natural German pitch while keeping learner speed crisp
+          if ("preservesPitch" in audio) audio.preservesPitch = true;
+          audio.playbackRate = typeof opts.rate === "number" ? opts.rate : 0.96;
+          this._activeAudio = audio;
+
+          audio.addEventListener("ended", () => {
+            if (this._activeAudio === audio) this._activeAudio = null;
+            finish();
+          });
+          audio.addEventListener("error", () => {
+            if (this._activeAudio === audio) this._activeAudio = null;
+            finish();
+          });
+
+          if (typeof opts.onStart === "function") opts.onStart();
+          audio.play().catch(() => {
+            if (this._activeAudio === audio) this._activeAudio = null;
+            finish();
+          });
+        })
+        .catch(() => {
+          if (myToken === this._playToken) finish();
+        });
+
+      return true;
+    }
+  }
+
+  const germanAudio = new GermanAudioPlayer();
+  if (DS.Pronunciation) {
+    DS.Pronunciation.speakGerman = (text, opts) => germanAudio.speak(text, opts);
+    DS.Pronunciation.preloadGerman = (text) => germanAudio.preload(text);
+  }
+
   const EQ_FREQS = [60, 230, 910, 3600, 14000];
   const EQ_PRESETS = {
     flat: [0, 0, 0, 0, 0],
@@ -148,7 +291,7 @@
           speakBtn.className = "ds-speak-btn";
           speakBtn.innerHTML =
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
-          speakBtn.title = `Listen to ${speakText}`;
+          speakBtn.title = `Listen to ${speakText} (Hochdeutsch de-DE)`;
           speakBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             if (DS.Pronunciation) {
@@ -158,6 +301,17 @@
               });
             }
           });
+
+          // Pre-warm native German de-DE audio cache on hover so clicking 🔊 plays in 0ms!
+          span.addEventListener(
+            "mouseenter",
+            () => {
+              if (DS.Pronunciation && typeof DS.Pronunciation.preloadGerman === "function") {
+                DS.Pronunciation.preloadGerman(speakText);
+              }
+            },
+            { once: true }
+          );
 
           topRow.appendChild(dePart);
           topRow.appendChild(eqPart);

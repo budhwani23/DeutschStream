@@ -17,6 +17,7 @@ const {
   scanSiblingVideos,
   getRecentFiles,
 } = require("./player/playbackHistory");
+const { getGermanTtsAudio } = require("./player/germanTts");
 
 const EXT_ROOT = path.resolve(__dirname, "..", "extension");
 
@@ -306,6 +307,12 @@ function setupIpc() {
     if (lookahead) {
       lookahead.notifySeek(seconds);
     }
+  });
+
+  ipcMain.handle("ds:speak-german", async (_evt, payload) => {
+    const text = typeof payload === "string" ? payload : payload && payload.text;
+    const locale = typeof payload === "object" && payload && payload.locale ? payload.locale : "de-DE";
+    return getGermanTtsAudio(text, { locale });
   });
 
   ipcMain.handle("ds:toggle-fullscreen", () => {

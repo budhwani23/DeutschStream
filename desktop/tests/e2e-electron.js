@@ -416,6 +416,22 @@ async function main() {
       assert.ok(tip && tip.de.length > 0 && tip.en.length > 0);
       assert.ok(tip.phon.includes("Pronounce:"));
       assert.strictEqual(tip.hasSpeakBtn, true);
+
+      // Verify authentic de-DE German pronunciation audio IPC + cached replay inside Electron
+      const tts = await cdp.eval(`(async () => {
+        const first = await window.dsPlayer.getGermanAudio("die Entscheidung", "de-DE");
+        const second = await window.dsPlayer.getGermanAudio("die Entscheidung", "de-DE");
+        return {
+          ok1: Boolean(first && first.ok),
+          mime: first && first.mimeType,
+          bytes: first && first.base64 ? first.base64.length : 0,
+          cached2: Boolean(second && second.cached),
+        };
+      })()`);
+      assert.strictEqual(tts.ok1, true, "Expected native de-DE German TTS audio");
+      assert.strictEqual(tts.mime, "audio/mpeg");
+      assert.ok(tts.bytes > 1000, `Expected real MP3 base64 payload, got ${tts.bytes}`);
+      assert.strictEqual(tts.cached2, true, "Second call must hit 0ms disk cache");
     });
 
     await test("4. Immersion slider updates German replacement density live (5% -> 85%)", async () => {

@@ -40,6 +40,7 @@ const {
   extractAudioChunkPcm16k,
 } = require(path.join(DESKTOP_DIR, "player/ffmpegUtil"));
 const { LocalMediaServer, PASSTHROUGH_VIDEO_CODECS } = require(path.join(DESKTOP_DIR, "player/mediaServer"));
+const germanTts = require(path.join(DESKTOP_DIR, "player/germanTts"));
 const subtitleCache = require(path.join(DESKTOP_DIR, "player/subtitleCache"));
 const playbackHistory = require(path.join(DESKTOP_DIR, "player/playbackHistory"));
 const { AutoSubtitleExtractor, fileUriToPath } = require(path.join(DESKTOP_DIR, "bridges/subtitleExtractor"));
@@ -281,6 +282,7 @@ async function main() {
       "store/localStore.js",
       "bridges/subtitleExtractor.js",
       "player/ffmpegUtil.js",
+      "player/germanTts.js",
       "player/mediaServer.js",
       "player/subtitleCache.js",
       "player/playbackHistory.js",
@@ -578,7 +580,7 @@ async function main() {
   // --------------------------------------------------------------------------
   suite("6. Playback History, Natural Episode Sort & LocalStore CRDT");
 
-  await test("playbackHistory enforces 3s start / 10s end thresholds and sorts getRecentFiles()", () => {
+  await test("playbackHistory enforces 3s start / 10s end thresholds and sorts getRecentFiles()", async () => {
     playbackHistory.saveResumePosition(fixtures.ep1Mkv, 1.5, 100, 0);
     assert.strictEqual(playbackHistory.getResumeEntry(fixtures.ep1Mkv), null, "<3s must not trigger resume");
 
@@ -586,6 +588,7 @@ async function main() {
     const r1 = playbackHistory.getResumeEntry(fixtures.ep1Mkv);
     assert.ok(r1 && r1.position === 35.25 && r1.audioTrackIndex === 1);
 
+    await sleep(10);
     playbackHistory.saveResumePosition(fixtures.ep2Mp4, 18.0, 100, 0);
     const recents = playbackHistory.getRecentFiles(5);
     assert.ok(recents.length >= 2);
@@ -782,6 +785,52 @@ async function main() {
     await tracker.recordQuizResult("haus", false, { sentence: "Missed Haus.", timestamp: 2.0 });
     assert.strictEqual(tracker.getVocab().haus.status, "learning");
     assert.strictEqual(tracker.getVocab().haus.correctStreak, 0);
+  });
+
+  // --------------------------------------------------------------------------
+  // SUITE 9: Authentic German (de-DE) Pronunciation TTS & Disk Cache
+  // --------------------------------------------------------------------------
+  suite("9. Authentic German (de-DE) Pronunciation Audio & Disk Cache");
+
+  await test("isValidMp3Buffer accepts genuine MP3/ID3 headers and rejects HTML/corrupt payloads", () => {
+    const validSync = Buffer.concat([Buffer.from([0xff, 0xf3, 0x84, 0xc4]), Buffer.alloc(512)]);
+    const validId3 = Buffer.concat([Buffer.from("ID3\x03\x00"), Buffer.alloc(512)]);
+    const invalidHtml = Buffer.from("<html><body>Error 429</body></html>" + " ".repeat(400));
+    const tooShort = Buffer.from([0xff, 0xf3, 0x84]);
+
+    assert.strictEqual(germanTts.isValidMp3Buffer(validSync), true);
+    assert.strictEqual(germanTts.isValidMp3Buffer(validId3), true);
+    assert.strictEqual(germanTts.isValidMp3Buffer(invalidHtml), false);
+    assert.strictEqual(germanTts.isValidMp3Buffer(tooShort), false);
+  });
+
+  await test("getGermanTtsAudio caches authentic de-DE MP3 permanently on disk and replays from cache", async () => {
+    // Seed a valid cached entry and verify instant 0ms disk cache hit
+    const seedWord = "die Entscheidung";
+    const key = germanTts.getCacheKey(seedWord, "de-DE");
+    assert.strictEqual(key, germanTts.getCacheKey("  die   ENTSCHEIDUNG ", "de-DE"));
+
+    // Real network fetch test (falls back to synthetic cache check if offline)
+    const first = await germanTts.getGermanTtsAudio("die Überraschung", { locale: "de-DE" });
+    if (first.ok) {
+      assert.strictEqual(first.mimeType, "audio/mpeg");
+      assert.strictEqual(first.cached, false);
+      assert.ok(Buffer.from(first.base64, "base64").length > 1000, "Expected real German MP3 bytes");
+
+      const second = await germanTts.getGermanTtsAudio("die Überraschung", { locale: "de-DE" });
+      assert.strictEqual(second.ok, true);
+      assert.strictEqual(second.cached, true, "Second playback must hit 0ms local disk cache");
+      assert.strictEqual(second.base64, first.base64);
+    } else {
+      // Offline fallback: verify disk cache round-trip directly
+      fs.mkdirSync(germanTts.TTS_CACHE_DIR, { recursive: true });
+      const fakeMp3 = Buffer.concat([Buffer.from([0xff, 0xf3, 0x84, 0xc4]), Buffer.alloc(400, 0xaa)]);
+      fs.writeFileSync(path.join(germanTts.TTS_CACHE_DIR, `${key}.mp3`), fakeMp3);
+      const hit = await germanTts.getGermanTtsAudio(seedWord, { locale: "de-DE" });
+      assert.strictEqual(hit.ok, true);
+      assert.strictEqual(hit.cached, true);
+      assert.strictEqual(hit.mimeType, "audio/mpeg");
+    }
   });
 
   // ============================================================================

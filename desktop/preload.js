@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld("dsPlayer", {
       startAtSec,
       audioTrackIndex: audioTrackIndex || 0,
     }),
+  getGermanAudio: (text, locale) =>
+    ipcRenderer.invoke("ds:speak-german", { text, locale: locale || "de-DE" }),
   toggleFullscreen: () => ipcRenderer.invoke("ds:toggle-fullscreen"),
   getPathForFile: (file) => {
     try {
