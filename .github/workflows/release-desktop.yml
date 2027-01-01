@@ -101,21 +101,21 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          cat << 'EOF' > release-notes.md
+          cat << EOF > release-notes.md
           ## DeutschStream Desktop Media Player (${TAG})
 
-          Standalone cross-platform cinema media player with **0 ms German immersion subtitles**, VLC-Pro playback features, and authentic Standard German (`de-DE`) pronunciation audio.
+          Standalone cross-platform cinema media player with **0 ms German immersion subtitles**, VLC-Pro playback features, and authentic Standard German (\`de-DE\`) pronunciation audio.
 
           ### Downloads
-          - **Windows (x64):** `DeutschStream-Setup-*.exe` (Installer) or `DeutschStream-Portable-*.exe` (No install required)
-          - **macOS (Apple Silicon & Intel):** `DeutschStream-*-mac-arm64.dmg` (M1/M2/M3/M4) or `DeutschStream-*-mac-x64.dmg` (Intel)
-          - **Linux (x64):** `DeutschStream-*-linux-x64.AppImage` (Universal) or `DeutschStream-*-linux-x64.deb` (Ubuntu/Debian)
+          - **Windows (x64):** \`DeutschStream-Setup-${TAG#v}-win-x64.exe\` (Installer) or \`DeutschStream-Portable-${TAG#v}-win-x64.exe\` (No install required)
+          - **macOS (Apple Silicon & Intel):** \`DeutschStream-${TAG#v}-mac-arm64.dmg\` (M1/M2/M3/M4) or \`DeutschStream-${TAG#v}-mac-x64.dmg\` (Intel)
+          - **Linux (x64):** \`DeutschStream-${TAG#v}-linux-x86_64.AppImage\` (Universal) or \`DeutschStream-${TAG#v}-linux-amd64.deb\` (Ubuntu/Debian)
 
           ### Highlights
           - **Native Cinema UI & Custom App Icon:** Full-bleed edge-to-edge canvas, auto-hiding frosted glass OSC, hover-expanding chapter scrubber, dual-column Audio & Subtitles popover, and right-side Up Next playlist inspector.
-          - **VLC-Pro Playback Engine:** Multi-track MKV audio & subtitle switching, 4K HEVC/VP9/AV1 zero-CPU passthrough, 200% Web Audio boost + 5-band Equalizer, MKV chapters, `21:9`/`16:9`/`4:3` aspect/crop, HLS/RTSP network streams, and PNG frame snapshots.
-          - **True 0 ms Look-Ahead AI Subtitles:** Bundled `ffmpeg-static` + Silero VAD + NVIDIA Parakeet TDT 0.6B v2 (including Blu-ray PGS-only MKVs) with permanent `.srt` caching.
-          - **Authentic Hochdeutsch (`de-DE`) Audio:** Native German pronunciation MP3s cached locally for 0 ms offline replay in hover tooltips and end-of-video Word Summaries.
+          - **VLC-Pro Playback Engine:** Multi-track MKV audio & subtitle switching, 4K HEVC/VP9/AV1 zero-CPU passthrough, 200% Web Audio boost + 5-band Equalizer, MKV chapters, \`21:9\`/\`16:9\`/\`4:3\` aspect/crop, HLS/RTSP network streams, and PNG frame snapshots.
+          - **True 0 ms Look-Ahead AI Subtitles:** Bundled \`ffmpeg-static\` + Silero VAD + NVIDIA Parakeet TDT 0.6B v2 (including Blu-ray PGS-only MKVs) with permanent \`.srt\` caching.
+          - **Authentic Hochdeutsch (\`de-DE\`) Audio:** Native German pronunciation MP3s cached locally for 0 ms offline replay in hover tooltips and end-of-video Word Summaries.
           EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then
