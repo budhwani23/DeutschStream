@@ -1,0 +1,128 @@
+name: Build & Release Desktop Player
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v3.1.0)"
+        required: true
+        default: "v3.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            dist_cmd: npx electron-builder --win --x64 --publish never
+          - name: macOS Apple Silicon (arm64)
+            os: macos-latest
+            dist_cmd: npx electron-builder --mac --arm64 --publish never
+          - name: macOS Intel (x64)
+            os: macos-15-intel
+            dist_cmd: npx electron-builder --mac --x64 --publish never
+          - name: Linux x64
+            os: ubuntu-latest
+            dist_cmd: npx electron-builder --linux --x64 --publish never
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install desktop dependencies (native OS binaries)
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Run automated backend & integration test suite
+        working-directory: desktop
+        run: npm test
+
+      - name: Package installer with electron-builder
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: ${{ matrix.dist_cmd }}
+
+      - name: Upload built installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all platform installers
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -lh release-artifacts/
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create / Update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          cat << 'EOF' > release-notes.md
+          ## DeutschStream Desktop Media Player (${TAG})
+
+          Standalone cross-platform cinema media player with **0 ms German immersion subtitles**, VLC-Pro playback features, and authentic Standard German (`de-DE`) pronunciation audio.
+
+          ### Downloads
+          - **Windows (x64):** `DeutschStream-Setup-*.exe` (Installer) or `DeutschStream-Portable-*.exe` (No install required)
+          - **macOS (Apple Silicon & Intel):** `DeutschStream-*-mac-arm64.dmg` (M1/M2/M3/M4) or `DeutschStream-*-mac-x64.dmg` (Intel)
+          - **Linux (x64):** `DeutschStream-*-linux-x64.AppImage` (Universal) or `DeutschStream-*-linux-x64.deb` (Ubuntu/Debian)
+
+          ### Highlights
+          - **Native Cinema UI & Custom App Icon:** Full-bleed edge-to-edge canvas, auto-hiding frosted glass OSC, hover-expanding chapter scrubber, dual-column Audio & Subtitles popover, and right-side Up Next playlist inspector.
+          - **VLC-Pro Playback Engine:** Multi-track MKV audio & subtitle switching, 4K HEVC/VP9/AV1 zero-CPU passthrough, 200% Web Audio boost + 5-band Equalizer, MKV chapters, `21:9`/`16:9`/`4:3` aspect/crop, HLS/RTSP network streams, and PNG frame snapshots.
+          - **True 0 ms Look-Ahead AI Subtitles:** Bundled `ffmpeg-static` + Silero VAD + NVIDIA Parakeet TDT 0.6B v2 (including Blu-ray PGS-only MKVs) with permanent `.srt` caching.
+          - **Authentic Hochdeutsch (`de-DE`) Audio:** Native German pronunciation MP3s cached locally for 0 ms offline replay in hover tooltips and end-of-video Word Summaries.
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-artifacts/* --clobber
+            gh release edit "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" release-artifacts/* \
+              --title "DeutschStream Media Player $TAG" \
+              --notes-file release-notes.md
+          fi

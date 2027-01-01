@@ -2,7 +2,7 @@
 
 const path = require("path");
 const fs = require("fs");
-const { app, BrowserWindow, ipcMain, dialog, Menu } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, Menu, nativeImage } = require("electron");
 
 const localStore = require("./store/localStore");
 const { LocalSyncServer } = require("./syncServer");
@@ -19,7 +19,19 @@ const {
 } = require("./player/playbackHistory");
 const { getGermanTtsAudio } = require("./player/germanTts");
 
-const EXT_ROOT = path.resolve(__dirname, "..", "extension");
+const EXT_ROOT = app.isPackaged
+  ? path.join(process.resourcesPath, "extension")
+  : path.resolve(__dirname, "..", "extension");
+
+function resolveAppIconPath() {
+  const preferred =
+    process.platform === "win32"
+      ? path.join(__dirname, "build", "icon.ico")
+      : path.join(__dirname, "build", "icon.png");
+  if (fs.existsSync(preferred)) return preferred;
+  const fallback = path.join(__dirname, "build", "icon.png");
+  return fs.existsSync(fallback) ? fallback : undefined;
+}
 
 let mainWindow = null;
 let syncServer = null;
@@ -44,12 +56,14 @@ function getInitialVideoPath() {
 }
 
 function createPlayerWindow() {
+  const iconPath = resolveAppIconPath();
   mainWindow = new BrowserWindow({
     width: 1320,
     height: 820,
     minWidth: 920,
     minHeight: 560,
     title: "DeutschStream",
+    icon: iconPath,
     backgroundColor: "#0a0a0c",
     autoHideMenuBar: true,
     webPreferences: {
@@ -333,6 +347,15 @@ function setupExternalVocabWatcher() {
 }
 
 app.whenReady().then(async () => {
+  if (process.platform === "win32" && typeof app.setAppUserModelId === "function") {
+    app.setAppUserModelId("com.deutschstream.player");
+  }
+  if (process.platform === "darwin" && app.dock && typeof app.dock.setIcon === "function") {
+    const pngIcon = path.join(__dirname, "build", "icon.png");
+    if (fs.existsSync(pngIcon)) {
+      app.dock.setIcon(nativeImage.createFromPath(pngIcon));
+    }
+  }
   Menu.setApplicationMenu(null);
 
   autoExtractor = new AutoSubtitleExtractor();

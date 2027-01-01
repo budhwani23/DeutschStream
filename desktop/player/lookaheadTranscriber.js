@@ -1,5 +1,6 @@
 "use strict";
 
+const fs = require("fs");
 const path = require("path");
 const { Worker } = require("worker_threads");
 const localStore = require("../store/localStore");
@@ -54,7 +55,12 @@ class LookaheadTranscriber {
     if (this._initPromise) return this._initPromise;
 
     this._initPromise = new Promise((resolve) => {
-      const worker = new Worker(path.join(__dirname, "lookaheadWorker.js"), {
+      let workerPath = path.join(__dirname, "lookaheadWorker.js");
+      if (workerPath.includes("app.asar") && !workerPath.includes("app.asar.unpacked")) {
+        const unpacked = workerPath.replace("app.asar", "app.asar.unpacked");
+        if (fs.existsSync(unpacked)) workerPath = unpacked;
+      }
+      const worker = new Worker(workerPath, {
         workerData: { modelsRoot: this.modelsRoot },
       });
       this._worker = worker;

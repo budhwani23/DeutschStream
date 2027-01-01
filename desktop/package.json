@@ -1,13 +1,19 @@
 {
   "name": "deutschstream-player",
-  "version": "3.1.0-vlc-pro",
-  "description": "DeutschStream VLC-Pro Zero-Latency Desktop Media Player — 0ms look-ahead Parakeet subtitles, multi-track audio/subs, 4K HEVC passthrough, 200% boost + EQ, playlist + resume memory, chapters, network streams & 0.7x quizzes",
+  "version": "3.1.0",
+  "description": "DeutschStream VLC-Pro Zero-Latency Desktop Media Player — 0ms look-ahead Parakeet subtitles, multi-track audio/subs, 4K HEVC passthrough, 200% boost + EQ, playlist + resume memory, chapters, network streams & authentic German pronunciation",
+  "author": "DeutschStream <deutschstream@users.noreply.github.com>",
+  "homepage": "https://github.com/budhwani23/DeutschStream",
+  "desktopName": "deutschstream.desktop",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "node tests/run-all.js",
     "test:e2e": "node tests/run-all.js --e2e",
     "test:all": "node tests/run-all.js --all",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
     "native-host": "node native-host/host.js"
   },
   "dependencies": {
@@ -15,6 +21,111 @@
     "sherpa-onnx-node": "^2.0.4"
   },
   "devDependencies": {
-    "electron": "^39.0.0"
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.deutschstream.player",
+    "productName": "DeutschStream",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "asar": true,
+    "asarUnpack": [
+      "player/lookaheadWorker.js",
+      "node_modules/ffmpeg-static/**",
+      "node_modules/sherpa-onnx-node/**",
+      "node_modules/sherpa-onnx-*/**"
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "syncServer.js",
+      "player/**/*",
+      "store/**/*",
+      "bridges/subtitleExtractor.js",
+      "build/icon.png",
+      "build/icon.ico",
+      "build/icon.icns",
+      "!tests/**",
+      "!dist/**",
+      "!renderer/**",
+      "!native-host/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../extension",
+        "to": "extension",
+        "filter": [
+          "adapters/srtVttAdapter.js",
+          "data/de_freq_1000.json",
+          "data/lemma_map.json",
+          "engine/pronunciation.js",
+          "engine/vocabTracker.js",
+          "engine/replacer.js",
+          "engine/quizTimer.js",
+          "ui/overlay.css",
+          "ui/quizModal.js",
+          "ui/summaryModal.js"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "DeutschStream-Setup-${version}-win-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "DeutschStream-Portable-${version}-win-${arch}.${ext}"
+    },
+    "mac": {
+      "icon": "build/icon.icns",
+      "category": "public.app-category.video",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "artifactName": "DeutschStream-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "AudioVideo;Video;Player",
+      "syncDesktopName": true,
+      "maintainer": "DeutschStream <deutschstream@users.noreply.github.com>",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        },
+        {
+          "target": "deb",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "DeutschStream-${version}-linux-${arch}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "budhwani23",
+        "repo": "DeutschStream"
+      }
+    ]
   }
 }
