@@ -81,8 +81,8 @@ class LocalSyncServer {
           res.end(
             JSON.stringify({
               ok: true,
-              app: "DeutschStream Desktop",
-              version: "2.1.0",
+              app: "LinguaStream Desktop",
+              version: "3.2.0",
               wordCount: Object.keys(vocab).length,
               lastSyncedAt: this.lastSyncedAt,
             })

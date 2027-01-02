@@ -2,7 +2,7 @@
   "use strict";
 
   const LANGUAGES = {
-    en: { code: "en", name: "English", nativeName: "English", dir: "ltr", ttsLocale: "en-US" },
+    en: { code: "en", name: "English", nativeName: "English", dir: "ltr", ttsLocale: "en-US", shortTag: "EN" },
     de: { code: "de", name: "German", nativeName: "Deutsch", dir: "ltr", ttsLocale: "de-DE", shortTag: "DE" },
     es: { code: "es", name: "Spanish", nativeName: "Español", dir: "ltr", ttsLocale: "es-ES", shortTag: "ES" },
     it: { code: "it", name: "Italian", nativeName: "Italiano", dir: "ltr", ttsLocale: "it-IT", shortTag: "IT" },
@@ -11,71 +11,51 @@
     ar: { code: "ar", name: "Arabic", nativeName: "العربية", dir: "rtl", ttsLocale: "ar-SA", shortTag: "AR" },
   };
 
-  const LANGUAGE_PAIRS = {
-    "en->de": {
-      id: "en->de",
-      source: "en",
-      target: "de",
-      label: "English → German",
-      shortLabel: "EN → DE",
-      packFile: "en-de-senses.json", // Layered on top of extension/data/de_freq_1000.json
-      usesBaseGermanDict: true,
-    },
-    "en->es": {
-      id: "en->es",
-      source: "en",
-      target: "es",
-      label: "English → Spanish",
-      shortLabel: "EN → ES",
-      packFile: "en-es.json",
-    },
-    "en->it": {
-      id: "en->it",
-      source: "en",
-      target: "it",
-      label: "English → Italian",
-      shortLabel: "EN → IT",
-      packFile: "en-it.json",
-    },
-    "ur->de": {
-      id: "ur->de",
-      source: "ur",
-      target: "de",
-      label: "Urdu → German",
-      shortLabel: "UR → DE",
-      packFile: "ur-de.json",
-    },
-    "hi->de": {
-      id: "hi->de",
-      source: "hi",
-      target: "de",
-      label: "Hindi → German",
-      shortLabel: "HI → DE",
-      packFile: "hi-de.json",
-    },
-    "ar->de": {
-      id: "ar->de",
-      source: "ar",
-      target: "de",
-      label: "Arabic → German",
-      shortLabel: "AR → DE",
-      packFile: "ar-de.json",
-    },
+  // Optional rich bundled overlay packs (all 42 pairs are also compiled dynamically from Concept Hub!)
+  const BUNDLED_PAIR_PACKS = {
+    "en->de": { packFile: "en-de-senses.json", usesBaseGermanDict: true },
+    "en->es": { packFile: "en-es.json" },
+    "en->it": { packFile: "en-it.json" },
+    "ur->de": { packFile: "ur-de.json" },
+    "hi->de": { packFile: "hi-de.json" },
+    "ar->de": { packFile: "ar-de.json" },
   };
+
+  function getAllSupportedPairs() {
+    const codes = Object.keys(LANGUAGES);
+    const pairs = [];
+    for (const src of codes) {
+      for (const tgt of codes) {
+        if (src !== tgt) pairs.push(`${src}->${tgt}`);
+      }
+    }
+    return pairs;
+  }
 
   function getPairId(sourceLang, targetLang) {
     const src = String(sourceLang || "en").toLowerCase();
     const tgt = String(targetLang || "de").toLowerCase();
-    const key = `${src}->${tgt}`;
-    return LANGUAGE_PAIRS[key] ? key : "en->de";
+    if (LANGUAGES[src] && LANGUAGES[tgt] && src !== tgt) {
+      return `${src}->${tgt}`;
+    }
+    return src === "de" ? "de->en" : "en->de";
   }
 
   function getPairMeta(pairId) {
-    const pair = LANGUAGE_PAIRS[pairId] || LANGUAGE_PAIRS["en->de"];
-    const srcMeta = LANGUAGES[pair.source] || LANGUAGES.en;
-    const tgtMeta = LANGUAGES[pair.target] || LANGUAGES.de;
+    const parts = String(pairId || "en->de").toLowerCase().split("->");
+    const validId = getPairId(parts[0], parts[1]);
+    const [src, tgt] = validId.split("->");
+    const srcMeta = LANGUAGES[src] || LANGUAGES.en;
+    const tgtMeta = LANGUAGES[tgt] || LANGUAGES.de;
+    const bundled = BUNDLED_PAIR_PACKS[validId] || {};
     return {
-      ...pair,
+      id: validId,
+      source: src,
+      target: tgt,
+      label: `${srcMeta.name} → ${tgtMeta.name}`,
+      shortLabel: `${srcMeta.shortTag} → ${tgtMeta.shortTag}`,
+      packFile: bundled.packFile || "",
+      usesBaseGermanDict: Boolean(bundled.usesBaseGermanDict),
       sourceMeta: srcMeta,
       targetMeta: tgtMeta,
       srcDir: srcMeta.dir,
@@ -84,6 +64,8 @@
       shortTag: tgtMeta.shortTag || tgtMeta.code.toUpperCase(),
     };
   }
+
+  const LANGUAGE_PAIRS = Object.fromEntries(getAllSupportedPairs().map((id) => [id, getPairMeta(id)]));
 
   /**
    * Normalizes source tokens across Latin, Devanagari, Urdu (Nastaliq), and Arabic scripts:
@@ -176,6 +158,17 @@
           out.push(normalizeSourceToken(eq, "hi"));
         }
       }
+    } else if (lang === "es") {
+      if (norm.endsWith("es") && norm.length > 4) out.push(norm.slice(0, -2));
+      if (norm.endsWith("s") && norm.length > 3) out.push(norm.slice(0, -1));
+    } else if (lang === "it") {
+      if ((norm.endsWith("i") || norm.endsWith("e")) && norm.length > 3) {
+        out.push(norm.slice(0, -1) + "o");
+        out.push(norm.slice(0, -1) + "a");
+      }
+    } else if (lang === "de") {
+      if (norm.endsWith("en") && norm.length > 4) out.push(norm.slice(0, -2));
+      if (norm.endsWith("e") && norm.length > 3) out.push(norm.slice(0, -1));
     } else if (lang === "en") {
       if (norm.endsWith("ies") && norm.length > 4) out.push(norm.slice(0, -3) + "y");
       if (norm.endsWith("es") && norm.length > 4) out.push(norm.slice(0, -2));
@@ -267,6 +260,7 @@
   const exported = {
     LANGUAGES,
     LANGUAGE_PAIRS,
+    getAllSupportedPairs,
     getPairId,
     getPairMeta,
     normalizeSourceToken,

@@ -1,0 +1,4924 @@
+{
+  "version": 2,
+  "languages": [
+    "en",
+    "de",
+    "es",
+    "it",
+    "ur",
+    "hi",
+    "ar"
+  ],
+  "conceptCount": 91,
+  "pairCount": 42,
+  "concepts": [
+    {
+      "id": "c:bank_finance",
+      "pos": "noun",
+      "rank": 65,
+      "gloss": "financial bank",
+      "contextHints": {
+        "en": [
+          "money",
+          "account",
+          "loan",
+          "pay",
+          "cash",
+          "credit",
+          "dollar",
+          "euro",
+          "rob"
+        ],
+        "de": [
+          "geld",
+          "konto",
+          "kredit",
+          "zahlen",
+          "euro"
+        ],
+        "es": [
+          "dinero",
+          "cuenta",
+          "préstamo",
+          "pagar",
+          "efectivo"
+        ],
+        "it": [
+          "soldi",
+          "conto",
+          "prestito",
+          "pagare"
+        ],
+        "ur": [
+          "پیسہ",
+          "پیسے",
+          "اکاؤنٹ",
+          "قرض"
+        ],
+        "hi": [
+          "पैसा",
+          "पैसे",
+          "खाता",
+          "कर्ज़"
+        ],
+        "ar": [
+          "مال",
+          "حساب",
+          "قرض",
+          "نقود"
+        ]
+      },
+      "forms": {
+        "en": {
+          "word": "bank",
+          "article": "",
+          "inflections": [
+            "banks"
+          ]
+        },
+        "de": {
+          "word": "Bank",
+          "article": "die",
+          "inflections": [
+            "Banken"
+          ]
+        },
+        "es": {
+          "word": "banco",
+          "article": "el",
+          "inflections": [
+            "bancos"
+          ]
+        },
+        "it": {
+          "word": "banca",
+          "article": "la",
+          "inflections": [
+            "banche"
+          ]
+        },
+        "ur": {
+          "word": "بینک"
+        },
+        "hi": {
+          "word": "बैंक"
+        },
+        "ar": {
+          "word": "بنك",
+          "article": "",
+          "inflections": [
+            "مصرف"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:bank_river",
+      "pos": "noun",
+      "rank": 75,
+      "gloss": "river bank",
+      "contextHints": {
+        "en": [
+          "river",
+          "water",
+          "lake",
+          "boat",
+          "swim",
+          "shore",
+          "muddy",
+          "bridge",
+          "fish"
+        ],
+        "de": [
+          "fluss",
+          "wasser",
+          "see",
+          "boot",
+          "brücke"
+        ],
+        "es": [
+          "río",
+          "agua",
+          "lago",
+          "barco",
+          "puente"
+        ],
+        "it": [
+          "fiume",
+          "acqua",
+          "lago",
+          "barca",
+          "ponte"
+        ],
+        "ur": [
+          "دریا",
+          "پانی",
+          "کشتی",
+          "پل"
+        ],
+        "hi": [
+          "नदी",
+          "पानी",
+          "नाव",
+          "पुल"
+        ],
+        "ar": [
+          "نهر",
+          "ماء",
+          "قارب",
+          "جسر"
+        ]
+      },
+      "forms": {
+        "en": {
+          "word": "bank",
+          "article": "",
+          "inflections": [
+            "riverbank"
+          ]
+        },
+        "de": {
+          "word": "Ufer",
+          "article": "das",
+          "inflections": [
+            "Ufern"
+          ]
+        },
+        "es": {
+          "word": "orilla",
+          "article": "la",
+          "inflections": [
+            "orillas"
+          ]
+        },
+        "it": {
+          "word": "riva",
+          "article": "la",
+          "inflections": [
+            "rive"
+          ]
+        },
+        "ur": {
+          "word": "کنارہ"
+        },
+        "hi": {
+          "word": "किनारा"
+        },
+        "ar": {
+          "word": "ضفه",
+          "article": "",
+          "inflections": [
+            "ضفة"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:tomorrow",
+      "pos": "adv",
+      "rank": 14,
+      "gloss": "tomorrow (future)",
+      "contextHints": {
+        "ur": [
+          "گا",
+          "گی",
+          "گے",
+          "ہوگا",
+          "ہوگی",
+          "آؤں",
+          "جائیں",
+          "کریں",
+          "hoga"
+        ],
+        "hi": [
+          "होगा",
+          "होगी",
+          "करेंगे",
+          "जाएंगे",
+          "आएगा",
+          "मिलेगा"
+        ],
+        "en": [
+          "will",
+          "going",
+          "meet",
+          "morning",
+          "next"
+        ],
+        "de": [
+          "werde",
+          "wird",
+          "werden"
+        ],
+        "es": [
+          "mañana",
+          "será",
+          "vamos"
+        ],
+        "it": [
+          "sarà",
+          "andremo"
+        ],
+        "ar": [
+          "سوف",
+          "سيكون"
+        ]
+      },
+      "forms": {
+        "en": {
+          "word": "tomorrow"
+        },
+        "de": {
+          "word": "morgen"
+        },
+        "es": {
+          "word": "mañana"
+        },
+        "it": {
+          "word": "domani"
+        },
+        "ur": {
+          "word": "کل",
+          "article": "",
+          "inflections": [
+            "kal"
+          ]
+        },
+        "hi": {
+          "word": "कल"
+        },
+        "ar": {
+          "word": "غدا"
+        }
+      }
+    },
+    {
+      "id": "c:yesterday",
+      "pos": "adv",
+      "rank": 16,
+      "gloss": "yesterday (past)",
+      "contextHints": {
+        "ur": [
+          "تھا",
+          "تھی",
+          "تھے",
+          "گیا",
+          "آیا",
+          "ہوا",
+          "ہوئی",
+          "کیا",
+          "tha",
+          "gaya",
+          "hui"
+        ],
+        "hi": [
+          "था",
+          "थी",
+          "थे",
+          "हुआ",
+          "हुई",
+          "गया",
+          "आया",
+          "किया"
+        ],
+        "en": [
+          "was",
+          "were",
+          "did",
+          "went",
+          "had",
+          "saw"
+        ],
+        "de": [
+          "war",
+          "waren",
+          "hatte"
+        ],
+        "es": [
+          "fue",
+          "estaba",
+          "hizo"
+        ],
+        "it": [
+          "era",
+          "stato",
+          "fatto"
+        ],
+        "ar": [
+          "كان",
+          "كانت"
+        ]
+      },
+      "forms": {
+        "en": {
+          "word": "yesterday"
+        },
+        "de": {
+          "word": "gestern"
+        },
+        "es": {
+          "word": "ayer"
+        },
+        "it": {
+          "word": "ieri"
+        },
+        "ur": {
+          "word": "کل",
+          "article": "",
+          "inflections": [
+            "kal"
+          ]
+        },
+        "hi": {
+          "word": "कल"
+        },
+        "ar": {
+          "word": "امس"
+        }
+      }
+    },
+    {
+      "id": "c:right_correct",
+      "pos": "adj",
+      "rank": 42,
+      "gloss": "correct",
+      "contextHints": {
+        "en": [
+          "answer",
+          "wrong",
+          "decision",
+          "choice",
+          "true",
+          "correct",
+          "you're",
+          "is",
+          "are"
+        ],
+        "de": [
+          "antwort",
+          "falsch",
+          "entscheidung"
+        ],
+        "es": [
+          "respuesta",
+          "decisión",
+          "verdad"
+        ],
+        "it": [
+          "risposta",
+          "decisione",
+          "verità"
+        ],
+        "ur": [
+          "جواب",
+          "فیصلہ",
+          "سچ"
+        ],
+        "hi": [
+          "जवाब",
+          "फैसला",
+          "सच"
+        ],
+        "ar": [
+          "جواب",
+          "قرار",
+          "حقيقه"
+        ]
+      },
+      "forms": {
+        "en": {
+          "word": "right",
+          "article": "",
+          "inflections": [
+            "correct"
+          ]
+        },
+        "de": {
+          "word": "richtig"
+        },
+        "es": {
+          "word": "correcto",
+          "article": "",
+          "inflections": [
+            "correcta"
+          ]
+        },
+        "it": {
+          "word": "giusto",
+          "article": "",
+          "inflections": [
+            "giusta"
+          ]
+        },
+        "ur": {
+          "word": "صحیح",
+          "article": "",
+          "inflections": [
+            "sahi"
+          ]
+        },
+        "hi": {
+          "word": "सही"
+        },
+        "ar": {
+          "word": "صحيح",
+          "article": "",
+          "inflections": [
+            "صحيحه"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:right_direction",
+      "pos": "adv",
+      "rank": 48,
+      "gloss": "direction (right)",
+      "contextHints": {
+        "en": [
+          "turn",
+          "left",
+          "hand",
+          "side",
+          "corner",
+          "street",
+          "road"
+        ],
+        "de": [
+          "links",
+          "hand",
+          "seite",
+          "straße"
+        ],
+        "es": [
+          "izquierda",
+          "mano",
+          "lado",
+          "calle"
+        ],
+        "it": [
+          "sinistra",
+          "mano",
+          "lato",
+          "strada"
+        ],
+        "ur": [
+          "بائیں",
+          "ہاتھ",
+          "طرف",
+          "راستہ"
+        ],
+        "hi": [
+          "बाएं",
+          "हाथ",
+          "तरफ़",
+          "रास्ता"
+        ],
+        "ar": [
+          "يسار",
+          "يد",
+          "طريق"
+        ]
+      },
+      "prevHints": {
+        "en": [
+          "turn",
+          "go",
+          "to",
+          "on",
+          "your"
+        ]
+      },
+      "forms": {
+        "en": {
+          "word": "right"
+        },
+        "de": {
+          "word": "rechts"
+        },
+        "es": {
+          "word": "derecha",
+          "article": "la"
+        },
+        "it": {
+          "word": "destra",
+          "article": "la"
+        },
+        "ur": {
+          "word": "دائیں",
+          "article": "",
+          "inflections": [
+            "dayen"
+          ]
+        },
+        "hi": {
+          "word": "दाएं"
+        },
+        "ar": {
+          "word": "يمين"
+        }
+      }
+    },
+    {
+      "id": "c:watch_verb",
+      "pos": "verb",
+      "rank": 52,
+      "gloss": "to watch",
+      "contextHints": {
+        "en": [
+          "movie",
+          "film",
+          "tv",
+          "show",
+          "video",
+          "game",
+          "screen"
+        ]
+      },
+      "forms": {
+        "en": {
+          "word": "watch",
+          "article": "",
+          "inflections": [
+            "watching",
+            "watched",
+            "watches"
+          ]
+        },
+        "de": {
+          "word": "schauen",
+          "article": "",
+          "inflections": [
+            "schaut",
+            "geschaut"
+          ]
+        },
+        "es": {
+          "word": "mirar",
+          "article": "",
+          "inflections": [
+            "mira",
+            "mirando"
+          ]
+        },
+        "it": {
+          "word": "guardare",
+          "article": "",
+          "inflections": [
+            "guarda",
+            "guardando"
+          ]
+        },
+        "ur": {
+          "word": "دیکھنا",
+          "article": "",
+          "inflections": [
+            "dekhna",
+            "دیکھو"
+          ]
+        },
+        "hi": {
+          "word": "देखना",
+          "article": "",
+          "inflections": [
+            "देखो",
+            "देख"
+          ]
+        },
+        "ar": {
+          "word": "شاهد",
+          "article": "",
+          "inflections": [
+            "يشاهد",
+            "مشاهده"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:watch_noun",
+      "pos": "noun",
+      "rank": 68,
+      "gloss": "wristwatch",
+      "contextHints": {
+        "en": [
+          "wrist",
+          "time",
+          "broken",
+          "gold",
+          "silver",
+          "stopped",
+          "battery"
+        ]
+      },
+      "prevHints": {
+        "en": [
+          "my",
+          "your",
+          "his",
+          "her",
+          "a",
+          "the",
+          "gold",
+          "new"
+        ]
+      },
+      "forms": {
+        "en": {
+          "word": "watch",
+          "article": "",
+          "inflections": [
+            "watches",
+            "clock"
+          ]
+        },
+        "de": {
+          "word": "Uhr",
+          "article": "die",
+          "inflections": [
+            "Uhren"
+          ]
+        },
+        "es": {
+          "word": "reloj",
+          "article": "el",
+          "inflections": [
+            "relojes"
+          ]
+        },
+        "it": {
+          "word": "orologio",
+          "article": "l'",
+          "inflections": [
+            "orologi"
+          ]
+        },
+        "ur": {
+          "word": "گھڑی",
+          "article": "",
+          "inflections": [
+            "ghari"
+          ]
+        },
+        "hi": {
+          "word": "घड़ी"
+        },
+        "ar": {
+          "word": "ساعه",
+          "article": "",
+          "inflections": [
+            "ساعة",
+            "ساعات"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:cold_temp",
+      "pos": "adj",
+      "rank": 58,
+      "gloss": "low temperature",
+      "contextHints": {
+        "en": [
+          "water",
+          "weather",
+          "winter",
+          "snow",
+          "wind",
+          "ice",
+          "outside",
+          "night"
+        ]
+      },
+      "forms": {
+        "en": {
+          "word": "cold",
+          "article": "",
+          "inflections": [
+            "colder",
+            "coldest"
+          ]
+        },
+        "de": {
+          "word": "kalt",
+          "article": "",
+          "inflections": [
+            "kalte",
+            "kälter"
+          ]
+        },
+        "es": {
+          "word": "frío",
+          "article": "",
+          "inflections": [
+            "fría"
+          ]
+        },
+        "it": {
+          "word": "freddo",
+          "article": "",
+          "inflections": [
+            "fredda"
+          ]
+        },
+        "ur": {
+          "word": "ٹھنڈا",
+          "article": "",
+          "inflections": [
+            "thanda",
+            "ٹھنڈی",
+            "سرد"
+          ]
+        },
+        "hi": {
+          "word": "ठंडा",
+          "article": "",
+          "inflections": [
+            "ठंडी",
+            "सर्द"
+          ]
+        },
+        "ar": {
+          "word": "بارد",
+          "article": "",
+          "inflections": [
+            "بارده"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:cold_illness",
+      "pos": "noun",
+      "rank": 78,
+      "gloss": "illness (cold)",
+      "contextHints": {
+        "en": [
+          "caught",
+          "sick",
+          "fever",
+          "cough",
+          "doctor",
+          "medicine",
+          "terrible"
+        ]
+      },
+      "prevHints": {
+        "en": [
+          "a",
+          "bad",
+          "terrible"
+        ]
+      },
+      "forms": {
+        "en": {
+          "word": "cold"
+        },
+        "de": {
+          "word": "Erkältung",
+          "article": "die"
+        },
+        "es": {
+          "word": "resfriado",
+          "article": "el"
+        },
+        "it": {
+          "word": "raffreddore",
+          "article": "il"
+        },
+        "ur": {
+          "word": "زکام",
+          "article": "",
+          "inflections": [
+            "zukam"
+          ]
+        },
+        "hi": {
+          "word": "जुकाम",
+          "article": "",
+          "inflections": [
+            "ज़ुकाम"
+          ]
+        },
+        "ar": {
+          "word": "زكام",
+          "article": "",
+          "inflections": [
+            "برد"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:time",
+      "pos": "noun",
+      "rank": 10,
+      "forms": {
+        "en": {
+          "word": "time",
+          "article": "",
+          "inflections": [
+            "times"
+          ]
+        },
+        "de": {
+          "word": "Zeit",
+          "article": "die",
+          "inflections": [
+            "Zeiten"
+          ]
+        },
+        "es": {
+          "word": "tiempo",
+          "article": "el"
+        },
+        "it": {
+          "word": "tempo",
+          "article": "il"
+        },
+        "ur": {
+          "word": "وقت",
+          "article": "",
+          "inflections": [
+            "waqt"
+          ]
+        },
+        "hi": {
+          "word": "समय",
+          "article": "",
+          "inflections": [
+            "वक़्त",
+            "वक्त"
+          ]
+        },
+        "ar": {
+          "word": "وقت",
+          "article": "",
+          "inflections": [
+            "اوقات"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:today",
+      "pos": "adv",
+      "rank": 11,
+      "forms": {
+        "en": {
+          "word": "today"
+        },
+        "de": {
+          "word": "heute"
+        },
+        "es": {
+          "word": "hoy"
+        },
+        "it": {
+          "word": "oggi"
+        },
+        "ur": {
+          "word": "آج",
+          "article": "",
+          "inflections": [
+            "aaj"
+          ]
+        },
+        "hi": {
+          "word": "आज"
+        },
+        "ar": {
+          "word": "اليوم"
+        }
+      }
+    },
+    {
+      "id": "c:day",
+      "pos": "noun",
+      "rank": 12,
+      "forms": {
+        "en": {
+          "word": "day",
+          "article": "",
+          "inflections": [
+            "days"
+          ]
+        },
+        "de": {
+          "word": "Tag",
+          "article": "der",
+          "inflections": [
+            "Tage",
+            "Tagen"
+          ]
+        },
+        "es": {
+          "word": "día",
+          "article": "el",
+          "inflections": [
+            "días"
+          ]
+        },
+        "it": {
+          "word": "giorno",
+          "article": "il",
+          "inflections": [
+            "giorni"
+          ]
+        },
+        "ur": {
+          "word": "دن",
+          "article": "",
+          "inflections": [
+            "din"
+          ]
+        },
+        "hi": {
+          "word": "दिन"
+        },
+        "ar": {
+          "word": "يوم",
+          "article": "",
+          "inflections": [
+            "ايام"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:house",
+      "pos": "noun",
+      "rank": 13,
+      "forms": {
+        "en": {
+          "word": "house",
+          "article": "",
+          "inflections": [
+            "houses",
+            "home"
+          ]
+        },
+        "de": {
+          "word": "Haus",
+          "article": "das",
+          "inflections": [
+            "Häuser",
+            "Hause"
+          ]
+        },
+        "es": {
+          "word": "casa",
+          "article": "la",
+          "inflections": [
+            "casas"
+          ]
+        },
+        "it": {
+          "word": "casa",
+          "article": "la",
+          "inflections": [
+            "case"
+          ]
+        },
+        "ur": {
+          "word": "گھر",
+          "article": "",
+          "inflections": [
+            "ghar"
+          ]
+        },
+        "hi": {
+          "word": "घर"
+        },
+        "ar": {
+          "word": "بيت",
+          "article": "",
+          "inflections": [
+            "منزل",
+            "بيوت"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:book",
+      "pos": "noun",
+      "rank": 15,
+      "forms": {
+        "en": {
+          "word": "book",
+          "article": "",
+          "inflections": [
+            "books"
+          ]
+        },
+        "de": {
+          "word": "Buch",
+          "article": "das",
+          "inflections": [
+            "Bücher"
+          ]
+        },
+        "es": {
+          "word": "libro",
+          "article": "el",
+          "inflections": [
+            "libros"
+          ]
+        },
+        "it": {
+          "word": "libro",
+          "article": "il",
+          "inflections": [
+            "libri"
+          ]
+        },
+        "ur": {
+          "word": "کتاب",
+          "article": "",
+          "inflections": [
+            "kitab",
+            "کتابیں"
+          ]
+        },
+        "hi": {
+          "word": "किताब",
+          "article": "",
+          "inflections": [
+            "पुस्तक",
+            "किताबें"
+          ]
+        },
+        "ar": {
+          "word": "كتاب",
+          "article": "",
+          "inflections": [
+            "كتب"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:decision",
+      "pos": "noun",
+      "rank": 17,
+      "forms": {
+        "en": {
+          "word": "decision",
+          "article": "",
+          "inflections": [
+            "decisions"
+          ]
+        },
+        "de": {
+          "word": "Entscheidung",
+          "article": "die",
+          "inflections": [
+            "Entscheidungen"
+          ]
+        },
+        "es": {
+          "word": "decisión",
+          "article": "la",
+          "inflections": [
+            "decisiones"
+          ]
+        },
+        "it": {
+          "word": "decisione",
+          "article": "la",
+          "inflections": [
+            "decisioni"
+          ]
+        },
+        "ur": {
+          "word": "فیصلہ",
+          "article": "",
+          "inflections": [
+            "faisla"
+          ]
+        },
+        "hi": {
+          "word": "फैसला",
+          "article": "",
+          "inflections": [
+            "निर्णय"
+          ]
+        },
+        "ar": {
+          "word": "قرار",
+          "article": "",
+          "inflections": [
+            "قرارات"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:water",
+      "pos": "noun",
+      "rank": 18,
+      "forms": {
+        "en": {
+          "word": "water"
+        },
+        "de": {
+          "word": "Wasser",
+          "article": "das"
+        },
+        "es": {
+          "word": "agua",
+          "article": "el"
+        },
+        "it": {
+          "word": "acqua",
+          "article": "l'"
+        },
+        "ur": {
+          "word": "پانی",
+          "article": "",
+          "inflections": [
+            "pani"
+          ]
+        },
+        "hi": {
+          "word": "पानी",
+          "article": "",
+          "inflections": [
+            "जल"
+          ]
+        },
+        "ar": {
+          "word": "ماء",
+          "article": "",
+          "inflections": [
+            "مياه"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:important",
+      "pos": "adj",
+      "rank": 19,
+      "forms": {
+        "en": {
+          "word": "important"
+        },
+        "de": {
+          "word": "wichtig",
+          "article": "",
+          "inflections": [
+            "wichtige",
+            "wichtigen"
+          ]
+        },
+        "es": {
+          "word": "importante",
+          "article": "",
+          "inflections": [
+            "importantes"
+          ]
+        },
+        "it": {
+          "word": "importante",
+          "article": "",
+          "inflections": [
+            "importanti"
+          ]
+        },
+        "ur": {
+          "word": "اہم",
+          "article": "",
+          "inflections": [
+            "aham",
+            "ضروری"
+          ]
+        },
+        "hi": {
+          "word": "महत्वपूर्ण",
+          "article": "",
+          "inflections": [
+            "अहम",
+            "ज़रूरी",
+            "जरूरी"
+          ]
+        },
+        "ar": {
+          "word": "مهم",
+          "article": "",
+          "inflections": [
+            "مهمه"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:friend",
+      "pos": "noun",
+      "rank": 20,
+      "forms": {
+        "en": {
+          "word": "friend",
+          "article": "",
+          "inflections": [
+            "friends"
+          ]
+        },
+        "de": {
+          "word": "Freund",
+          "article": "der",
+          "inflections": [
+            "Freunde",
+            "Freundin"
+          ]
+        },
+        "es": {
+          "word": "amigo",
+          "article": "el",
+          "inflections": [
+            "amigos",
+            "amiga"
+          ]
+        },
+        "it": {
+          "word": "amico",
+          "article": "l'",
+          "inflections": [
+            "amici",
+            "amica"
+          ]
+        },
+        "ur": {
+          "word": "دوست",
+          "article": "",
+          "inflections": [
+            "dost",
+            "دوستوں"
+          ]
+        },
+        "hi": {
+          "word": "दोस्त",
+          "article": "",
+          "inflections": [
+            "मित्र",
+            "दोस्तों"
+          ]
+        },
+        "ar": {
+          "word": "صديق",
+          "article": "",
+          "inflections": [
+            "اصدقاء"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:city",
+      "pos": "noun",
+      "rank": 21,
+      "forms": {
+        "en": {
+          "word": "city",
+          "article": "",
+          "inflections": [
+            "cities",
+            "town"
+          ]
+        },
+        "de": {
+          "word": "Stadt",
+          "article": "die",
+          "inflections": [
+            "Städte"
+          ]
+        },
+        "es": {
+          "word": "ciudad",
+          "article": "la",
+          "inflections": [
+            "ciudades"
+          ]
+        },
+        "it": {
+          "word": "città",
+          "article": "la"
+        },
+        "ur": {
+          "word": "شہر",
+          "article": "",
+          "inflections": [
+            "shehar"
+          ]
+        },
+        "hi": {
+          "word": "शहर",
+          "article": "",
+          "inflections": [
+            "नगर"
+          ]
+        },
+        "ar": {
+          "word": "مدينه",
+          "article": "",
+          "inflections": [
+            "مدن"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:life",
+      "pos": "noun",
+      "rank": 22,
+      "forms": {
+        "en": {
+          "word": "life",
+          "article": "",
+          "inflections": [
+            "lives"
+          ]
+        },
+        "de": {
+          "word": "Leben",
+          "article": "das"
+        },
+        "es": {
+          "word": "vida",
+          "article": "la",
+          "inflections": [
+            "vidas"
+          ]
+        },
+        "it": {
+          "word": "vita",
+          "article": "la"
+        },
+        "ur": {
+          "word": "زندگی",
+          "article": "",
+          "inflections": [
+            "zindagi"
+          ]
+        },
+        "hi": {
+          "word": "ज़िंदगी",
+          "article": "",
+          "inflections": [
+            "जीवन",
+            "जिंदगी"
+          ]
+        },
+        "ar": {
+          "word": "حياه"
+        }
+      }
+    },
+    {
+      "id": "c:world",
+      "pos": "noun",
+      "rank": 23,
+      "forms": {
+        "en": {
+          "word": "world"
+        },
+        "de": {
+          "word": "Welt",
+          "article": "die"
+        },
+        "es": {
+          "word": "mundo",
+          "article": "el"
+        },
+        "it": {
+          "word": "mondo",
+          "article": "il"
+        },
+        "ur": {
+          "word": "دنیا",
+          "article": "",
+          "inflections": [
+            "dunya"
+          ]
+        },
+        "hi": {
+          "word": "दुनिया",
+          "article": "",
+          "inflections": [
+            "संसार"
+          ]
+        },
+        "ar": {
+          "word": "عالم",
+          "article": "",
+          "inflections": [
+            "دنيا"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:morning",
+      "pos": "noun",
+      "rank": 24,
+      "forms": {
+        "en": {
+          "word": "morning",
+          "article": "",
+          "inflections": [
+            "mornings"
+          ]
+        },
+        "de": {
+          "word": "Morgen",
+          "article": "der"
+        },
+        "es": {
+          "word": "mañana",
+          "article": "la"
+        },
+        "it": {
+          "word": "mattina",
+          "article": "la"
+        },
+        "ur": {
+          "word": "صبح",
+          "article": "",
+          "inflections": [
+            "subah"
+          ]
+        },
+        "hi": {
+          "word": "सुबह"
+        },
+        "ar": {
+          "word": "صباح"
+        }
+      }
+    },
+    {
+      "id": "c:night",
+      "pos": "noun",
+      "rank": 25,
+      "forms": {
+        "en": {
+          "word": "night",
+          "article": "",
+          "inflections": [
+            "nights"
+          ]
+        },
+        "de": {
+          "word": "Nacht",
+          "article": "die",
+          "inflections": [
+            "Nächte"
+          ]
+        },
+        "es": {
+          "word": "noche",
+          "article": "la",
+          "inflections": [
+            "noches"
+          ]
+        },
+        "it": {
+          "word": "notte",
+          "article": "la",
+          "inflections": [
+            "notti"
+          ]
+        },
+        "ur": {
+          "word": "رات",
+          "article": "",
+          "inflections": [
+            "raat"
+          ]
+        },
+        "hi": {
+          "word": "रात"
+        },
+        "ar": {
+          "word": "ليل",
+          "article": "",
+          "inflections": [
+            "ليله"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:year",
+      "pos": "noun",
+      "rank": 26,
+      "forms": {
+        "en": {
+          "word": "year",
+          "article": "",
+          "inflections": [
+            "years"
+          ]
+        },
+        "de": {
+          "word": "Jahr",
+          "article": "das",
+          "inflections": [
+            "Jahre",
+            "Jahren"
+          ]
+        },
+        "es": {
+          "word": "año",
+          "article": "el",
+          "inflections": [
+            "años"
+          ]
+        },
+        "it": {
+          "word": "anno",
+          "article": "l'",
+          "inflections": [
+            "anni"
+          ]
+        },
+        "ur": {
+          "word": "سال",
+          "article": "",
+          "inflections": [
+            "saal"
+          ]
+        },
+        "hi": {
+          "word": "साल",
+          "article": "",
+          "inflections": [
+            "वर्ष"
+          ]
+        },
+        "ar": {
+          "word": "سنه",
+          "article": "",
+          "inflections": [
+            "عام",
+            "سنوات"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:sun",
+      "pos": "noun",
+      "rank": 27,
+      "forms": {
+        "en": {
+          "word": "sun"
+        },
+        "de": {
+          "word": "Sonne",
+          "article": "die"
+        },
+        "es": {
+          "word": "sol",
+          "article": "el"
+        },
+        "it": {
+          "word": "sole",
+          "article": "il"
+        },
+        "ur": {
+          "word": "سورج",
+          "article": "",
+          "inflections": [
+            "suraj"
+          ]
+        },
+        "hi": {
+          "word": "सूरज",
+          "article": "",
+          "inflections": [
+            "सूर्य"
+          ]
+        },
+        "ar": {
+          "word": "شمس"
+        }
+      }
+    },
+    {
+      "id": "c:moon",
+      "pos": "noun",
+      "rank": 28,
+      "forms": {
+        "en": {
+          "word": "moon"
+        },
+        "de": {
+          "word": "Mond",
+          "article": "der"
+        },
+        "es": {
+          "word": "luna",
+          "article": "la"
+        },
+        "it": {
+          "word": "luna",
+          "article": "la"
+        },
+        "ur": {
+          "word": "چاند",
+          "article": "",
+          "inflections": [
+            "chaand"
+          ]
+        },
+        "hi": {
+          "word": "चाँद",
+          "article": "",
+          "inflections": [
+            "चांद"
+          ]
+        },
+        "ar": {
+          "word": "قمر"
+        }
+      }
+    },
+    {
+      "id": "c:rain",
+      "pos": "noun",
+      "rank": 29,
+      "forms": {
+        "en": {
+          "word": "rain"
+        },
+        "de": {
+          "word": "Regen",
+          "article": "der"
+        },
+        "es": {
+          "word": "lluvia",
+          "article": "la"
+        },
+        "it": {
+          "word": "pioggia",
+          "article": "la"
+        },
+        "ur": {
+          "word": "بارش",
+          "article": "",
+          "inflections": [
+            "barish"
+          ]
+        },
+        "hi": {
+          "word": "बारिश",
+          "article": "",
+          "inflections": [
+            "वर्षा"
+          ]
+        },
+        "ar": {
+          "word": "مطر"
+        }
+      }
+    },
+    {
+      "id": "c:fire",
+      "pos": "noun",
+      "rank": 30,
+      "forms": {
+        "en": {
+          "word": "fire"
+        },
+        "de": {
+          "word": "Feuer",
+          "article": "das"
+        },
+        "es": {
+          "word": "fuego",
+          "article": "el"
+        },
+        "it": {
+          "word": "fuoco",
+          "article": "il"
+        },
+        "ur": {
+          "word": "آگ",
+          "article": "",
+          "inflections": [
+            "aag"
+          ]
+        },
+        "hi": {
+          "word": "आग"
+        },
+        "ar": {
+          "word": "نار"
+        }
+      }
+    },
+    {
+      "id": "c:road",
+      "pos": "noun",
+      "rank": 31,
+      "forms": {
+        "en": {
+          "word": "road",
+          "article": "",
+          "inflections": [
+            "way",
+            "path",
+            "street"
+          ]
+        },
+        "de": {
+          "word": "Weg",
+          "article": "der",
+          "inflections": [
+            "Wege",
+            "Straße"
+          ]
+        },
+        "es": {
+          "word": "camino",
+          "article": "el",
+          "inflections": [
+            "calle"
+          ]
+        },
+        "it": {
+          "word": "strada",
+          "article": "la",
+          "inflections": [
+            "strade"
+          ]
+        },
+        "ur": {
+          "word": "راستہ",
+          "article": "",
+          "inflections": [
+            "rasta"
+          ]
+        },
+        "hi": {
+          "word": "रास्ता"
+        },
+        "ar": {
+          "word": "طريق",
+          "article": "",
+          "inflections": [
+            "شارع"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:door",
+      "pos": "noun",
+      "rank": 32,
+      "forms": {
+        "en": {
+          "word": "door",
+          "article": "",
+          "inflections": [
+            "doors"
+          ]
+        },
+        "de": {
+          "word": "Tür",
+          "article": "die",
+          "inflections": [
+            "Türen"
+          ]
+        },
+        "es": {
+          "word": "puerta",
+          "article": "la",
+          "inflections": [
+            "puertas"
+          ]
+        },
+        "it": {
+          "word": "porta",
+          "article": "la",
+          "inflections": [
+            "porte"
+          ]
+        },
+        "ur": {
+          "word": "دروازہ",
+          "article": "",
+          "inflections": [
+            "darwaza"
+          ]
+        },
+        "hi": {
+          "word": "दरवाज़ा",
+          "article": "",
+          "inflections": [
+            "दरवाजा"
+          ]
+        },
+        "ar": {
+          "word": "باب",
+          "article": "",
+          "inflections": [
+            "ابواب"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:window",
+      "pos": "noun",
+      "rank": 33,
+      "forms": {
+        "en": {
+          "word": "window",
+          "article": "",
+          "inflections": [
+            "windows"
+          ]
+        },
+        "de": {
+          "word": "Fenster",
+          "article": "das"
+        },
+        "es": {
+          "word": "ventana",
+          "article": "la",
+          "inflections": [
+            "ventanas"
+          ]
+        },
+        "it": {
+          "word": "finestra",
+          "article": "la",
+          "inflections": [
+            "finestre"
+          ]
+        },
+        "ur": {
+          "word": "کھڑکی",
+          "article": "",
+          "inflections": [
+            "khirki"
+          ]
+        },
+        "hi": {
+          "word": "खिड़की"
+        },
+        "ar": {
+          "word": "نافذه",
+          "article": "",
+          "inflections": [
+            "شباك"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:family",
+      "pos": "noun",
+      "rank": 34,
+      "forms": {
+        "en": {
+          "word": "family",
+          "article": "",
+          "inflections": [
+            "families"
+          ]
+        },
+        "de": {
+          "word": "Familie",
+          "article": "die",
+          "inflections": [
+            "Familien"
+          ]
+        },
+        "es": {
+          "word": "familia",
+          "article": "la",
+          "inflections": [
+            "familias"
+          ]
+        },
+        "it": {
+          "word": "famiglia",
+          "article": "la"
+        },
+        "ur": {
+          "word": "خاندان",
+          "article": "",
+          "inflections": [
+            "khandan"
+          ]
+        },
+        "hi": {
+          "word": "परिवार"
+        },
+        "ar": {
+          "word": "عائله",
+          "article": "",
+          "inflections": [
+            "اسره"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:mother",
+      "pos": "noun",
+      "rank": 35,
+      "forms": {
+        "en": {
+          "word": "mother",
+          "article": "",
+          "inflections": [
+            "mom"
+          ]
+        },
+        "de": {
+          "word": "Mutter",
+          "article": "die"
+        },
+        "es": {
+          "word": "madre",
+          "article": "la",
+          "inflections": [
+            "mamá"
+          ]
+        },
+        "it": {
+          "word": "madre",
+          "article": "la",
+          "inflections": [
+            "mamma"
+          ]
+        },
+        "ur": {
+          "word": "ماں",
+          "article": "",
+          "inflections": [
+            "maa"
+          ]
+        },
+        "hi": {
+          "word": "माँ",
+          "article": "",
+          "inflections": [
+            "मां"
+          ]
+        },
+        "ar": {
+          "word": "ام"
+        }
+      }
+    },
+    {
+      "id": "c:father",
+      "pos": "noun",
+      "rank": 36,
+      "forms": {
+        "en": {
+          "word": "father",
+          "article": "",
+          "inflections": [
+            "dad"
+          ]
+        },
+        "de": {
+          "word": "Vater",
+          "article": "der"
+        },
+        "es": {
+          "word": "padre",
+          "article": "el",
+          "inflections": [
+            "papá"
+          ]
+        },
+        "it": {
+          "word": "padre",
+          "article": "il",
+          "inflections": [
+            "papà"
+          ]
+        },
+        "ur": {
+          "word": "باپ",
+          "article": "",
+          "inflections": [
+            "baap",
+            "والد"
+          ]
+        },
+        "hi": {
+          "word": "पिता",
+          "article": "",
+          "inflections": [
+            "बाप"
+          ]
+        },
+        "ar": {
+          "word": "اب"
+        }
+      }
+    },
+    {
+      "id": "c:brother",
+      "pos": "noun",
+      "rank": 37,
+      "forms": {
+        "en": {
+          "word": "brother",
+          "article": "",
+          "inflections": [
+            "brothers"
+          ]
+        },
+        "de": {
+          "word": "Bruder",
+          "article": "der",
+          "inflections": [
+            "Brüder"
+          ]
+        },
+        "es": {
+          "word": "hermano",
+          "article": "el",
+          "inflections": [
+            "hermanos"
+          ]
+        },
+        "it": {
+          "word": "fratello",
+          "article": "il",
+          "inflections": [
+            "fratelli"
+          ]
+        },
+        "ur": {
+          "word": "بھائی",
+          "article": "",
+          "inflections": [
+            "bhai"
+          ]
+        },
+        "hi": {
+          "word": "भाई"
+        },
+        "ar": {
+          "word": "اخ"
+        }
+      }
+    },
+    {
+      "id": "c:sister",
+      "pos": "noun",
+      "rank": 38,
+      "forms": {
+        "en": {
+          "word": "sister",
+          "article": "",
+          "inflections": [
+            "sisters"
+          ]
+        },
+        "de": {
+          "word": "Schwester",
+          "article": "die",
+          "inflections": [
+            "Schwestern"
+          ]
+        },
+        "es": {
+          "word": "hermana",
+          "article": "la",
+          "inflections": [
+            "hermanas"
+          ]
+        },
+        "it": {
+          "word": "sorella",
+          "article": "la",
+          "inflections": [
+            "sorelle"
+          ]
+        },
+        "ur": {
+          "word": "بہن",
+          "article": "",
+          "inflections": [
+            "behen"
+          ]
+        },
+        "hi": {
+          "word": "बहन"
+        },
+        "ar": {
+          "word": "اخت"
+        }
+      }
+    },
+    {
+      "id": "c:man",
+      "pos": "noun",
+      "rank": 39,
+      "forms": {
+        "en": {
+          "word": "man",
+          "article": "",
+          "inflections": [
+            "men"
+          ]
+        },
+        "de": {
+          "word": "Mann",
+          "article": "der",
+          "inflections": [
+            "Männer"
+          ]
+        },
+        "es": {
+          "word": "hombre",
+          "article": "el",
+          "inflections": [
+            "hombres"
+          ]
+        },
+        "it": {
+          "word": "uomo",
+          "article": "l'",
+          "inflections": [
+            "uomini"
+          ]
+        },
+        "ur": {
+          "word": "آدمی",
+          "article": "",
+          "inflections": [
+            "aadmi"
+          ]
+        },
+        "hi": {
+          "word": "आदमी"
+        },
+        "ar": {
+          "word": "رجل",
+          "article": "",
+          "inflections": [
+            "رجال"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:woman",
+      "pos": "noun",
+      "rank": 40,
+      "forms": {
+        "en": {
+          "word": "woman",
+          "article": "",
+          "inflections": [
+            "women"
+          ]
+        },
+        "de": {
+          "word": "Frau",
+          "article": "die",
+          "inflections": [
+            "Frauen"
+          ]
+        },
+        "es": {
+          "word": "mujer",
+          "article": "la",
+          "inflections": [
+            "mujeres"
+          ]
+        },
+        "it": {
+          "word": "donna",
+          "article": "la",
+          "inflections": [
+            "donne"
+          ]
+        },
+        "ur": {
+          "word": "عورت",
+          "article": "",
+          "inflections": [
+            "aurat"
+          ]
+        },
+        "hi": {
+          "word": "औरत",
+          "article": "",
+          "inflections": [
+            "महिला"
+          ]
+        },
+        "ar": {
+          "word": "امراه",
+          "article": "",
+          "inflections": [
+            "نساء"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:child",
+      "pos": "noun",
+      "rank": 41,
+      "forms": {
+        "en": {
+          "word": "child",
+          "article": "",
+          "inflections": [
+            "children",
+            "kid",
+            "kids"
+          ]
+        },
+        "de": {
+          "word": "Kind",
+          "article": "das",
+          "inflections": [
+            "Kinder"
+          ]
+        },
+        "es": {
+          "word": "niño",
+          "article": "el",
+          "inflections": [
+            "niños",
+            "niña"
+          ]
+        },
+        "it": {
+          "word": "bambino",
+          "article": "il",
+          "inflections": [
+            "bambini"
+          ]
+        },
+        "ur": {
+          "word": "بچہ",
+          "article": "",
+          "inflections": [
+            "bacha",
+            "بچے"
+          ]
+        },
+        "hi": {
+          "word": "बच्चा",
+          "article": "",
+          "inflections": [
+            "बच्चे"
+          ]
+        },
+        "ar": {
+          "word": "طفل",
+          "article": "",
+          "inflections": [
+            "اطفال"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:language",
+      "pos": "noun",
+      "rank": 43,
+      "forms": {
+        "en": {
+          "word": "language",
+          "article": "",
+          "inflections": [
+            "languages"
+          ]
+        },
+        "de": {
+          "word": "Sprache",
+          "article": "die",
+          "inflections": [
+            "Sprachen"
+          ]
+        },
+        "es": {
+          "word": "idioma",
+          "article": "el",
+          "inflections": [
+            "idiomas",
+            "lengua"
+          ]
+        },
+        "it": {
+          "word": "lingua",
+          "article": "la",
+          "inflections": [
+            "lingue"
+          ]
+        },
+        "ur": {
+          "word": "زبان",
+          "article": "",
+          "inflections": [
+            "zuban"
+          ]
+        },
+        "hi": {
+          "word": "भाषा"
+        },
+        "ar": {
+          "word": "لغه",
+          "article": "",
+          "inflections": [
+            "لغات"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:truth",
+      "pos": "noun",
+      "rank": 44,
+      "forms": {
+        "en": {
+          "word": "truth"
+        },
+        "de": {
+          "word": "Wahrheit",
+          "article": "die"
+        },
+        "es": {
+          "word": "verdad",
+          "article": "la"
+        },
+        "it": {
+          "word": "verità",
+          "article": "la"
+        },
+        "ur": {
+          "word": "سچ",
+          "article": "",
+          "inflections": [
+            "sach"
+          ]
+        },
+        "hi": {
+          "word": "सच",
+          "article": "",
+          "inflections": [
+            "सत्य"
+          ]
+        },
+        "ar": {
+          "word": "حقيقه"
+        }
+      }
+    },
+    {
+      "id": "c:question",
+      "pos": "noun",
+      "rank": 45,
+      "forms": {
+        "en": {
+          "word": "question",
+          "article": "",
+          "inflections": [
+            "questions"
+          ]
+        },
+        "de": {
+          "word": "Frage",
+          "article": "die",
+          "inflections": [
+            "Fragen"
+          ]
+        },
+        "es": {
+          "word": "pregunta",
+          "article": "la",
+          "inflections": [
+            "preguntas"
+          ]
+        },
+        "it": {
+          "word": "domanda",
+          "article": "la",
+          "inflections": [
+            "domande"
+          ]
+        },
+        "ur": {
+          "word": "سوال",
+          "article": "",
+          "inflections": [
+            "sawal"
+          ]
+        },
+        "hi": {
+          "word": "सवाल",
+          "article": "",
+          "inflections": [
+            "प्रश्न"
+          ]
+        },
+        "ar": {
+          "word": "سؤال",
+          "article": "",
+          "inflections": [
+            "اسئله"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:answer",
+      "pos": "noun",
+      "rank": 46,
+      "forms": {
+        "en": {
+          "word": "answer",
+          "article": "",
+          "inflections": [
+            "answers"
+          ]
+        },
+        "de": {
+          "word": "Antwort",
+          "article": "die",
+          "inflections": [
+            "Antworten"
+          ]
+        },
+        "es": {
+          "word": "respuesta",
+          "article": "la",
+          "inflections": [
+            "respuestas"
+          ]
+        },
+        "it": {
+          "word": "risposta",
+          "article": "la",
+          "inflections": [
+            "risposte"
+          ]
+        },
+        "ur": {
+          "word": "جواب",
+          "article": "",
+          "inflections": [
+            "jawab"
+          ]
+        },
+        "hi": {
+          "word": "जवाब",
+          "article": "",
+          "inflections": [
+            "उत्तर"
+          ]
+        },
+        "ar": {
+          "word": "جواب",
+          "article": "",
+          "inflections": [
+            "اجابه"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:work",
+      "pos": "noun",
+      "rank": 47,
+      "forms": {
+        "en": {
+          "word": "work",
+          "article": "",
+          "inflections": [
+            "job"
+          ]
+        },
+        "de": {
+          "word": "Arbeit",
+          "article": "die"
+        },
+        "es": {
+          "word": "trabajo",
+          "article": "el"
+        },
+        "it": {
+          "word": "lavoro",
+          "article": "il"
+        },
+        "ur": {
+          "word": "کام",
+          "article": "",
+          "inflections": [
+            "kaam"
+          ]
+        },
+        "hi": {
+          "word": "काम"
+        },
+        "ar": {
+          "word": "عمل",
+          "article": "",
+          "inflections": [
+            "شغل"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:money",
+      "pos": "noun",
+      "rank": 49,
+      "forms": {
+        "en": {
+          "word": "money",
+          "article": "",
+          "inflections": [
+            "cash"
+          ]
+        },
+        "de": {
+          "word": "Geld",
+          "article": "das"
+        },
+        "es": {
+          "word": "dinero",
+          "article": "el"
+        },
+        "it": {
+          "word": "soldi",
+          "article": "i"
+        },
+        "ur": {
+          "word": "پیسہ",
+          "article": "",
+          "inflections": [
+            "paisa",
+            "پیسے"
+          ]
+        },
+        "hi": {
+          "word": "पैसा",
+          "article": "",
+          "inflections": [
+            "पैसे"
+          ]
+        },
+        "ar": {
+          "word": "مال",
+          "article": "",
+          "inflections": [
+            "نقود",
+            "فلوس"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:food",
+      "pos": "noun",
+      "rank": 50,
+      "forms": {
+        "en": {
+          "word": "food",
+          "article": "",
+          "inflections": [
+            "meal"
+          ]
+        },
+        "de": {
+          "word": "Essen",
+          "article": "das"
+        },
+        "es": {
+          "word": "comida",
+          "article": "la"
+        },
+        "it": {
+          "word": "cibo",
+          "article": "il"
+        },
+        "ur": {
+          "word": "کھانا",
+          "article": "",
+          "inflections": [
+            "khana"
+          ]
+        },
+        "hi": {
+          "word": "खाना",
+          "article": "",
+          "inflections": [
+            "भोजन"
+          ]
+        },
+        "ar": {
+          "word": "طعام",
+          "article": "",
+          "inflections": [
+            "اكل"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:heart",
+      "pos": "noun",
+      "rank": 51,
+      "forms": {
+        "en": {
+          "word": "heart",
+          "article": "",
+          "inflections": [
+            "hearts"
+          ]
+        },
+        "de": {
+          "word": "Herz",
+          "article": "das",
+          "inflections": [
+            "Herzen"
+          ]
+        },
+        "es": {
+          "word": "corazón",
+          "article": "el"
+        },
+        "it": {
+          "word": "cuore",
+          "article": "il"
+        },
+        "ur": {
+          "word": "دل",
+          "article": "",
+          "inflections": [
+            "dil"
+          ]
+        },
+        "hi": {
+          "word": "दिल"
+        },
+        "ar": {
+          "word": "قلب"
+        }
+      }
+    },
+    {
+      "id": "c:voice",
+      "pos": "noun",
+      "rank": 53,
+      "forms": {
+        "en": {
+          "word": "voice",
+          "article": "",
+          "inflections": [
+            "voices"
+          ]
+        },
+        "de": {
+          "word": "Stimme",
+          "article": "die",
+          "inflections": [
+            "Stimmen"
+          ]
+        },
+        "es": {
+          "word": "voz",
+          "article": "la",
+          "inflections": [
+            "voces"
+          ]
+        },
+        "it": {
+          "word": "voce",
+          "article": "la",
+          "inflections": [
+            "voci"
+          ]
+        },
+        "ur": {
+          "word": "آواز",
+          "article": "",
+          "inflections": [
+            "awaz"
+          ]
+        },
+        "hi": {
+          "word": "आवाज़",
+          "article": "",
+          "inflections": [
+            "आवाज"
+          ]
+        },
+        "ar": {
+          "word": "صوت"
+        }
+      }
+    },
+    {
+      "id": "c:dream",
+      "pos": "noun",
+      "rank": 54,
+      "forms": {
+        "en": {
+          "word": "dream",
+          "article": "",
+          "inflections": [
+            "dreams"
+          ]
+        },
+        "de": {
+          "word": "Traum",
+          "article": "der",
+          "inflections": [
+            "Träume"
+          ]
+        },
+        "es": {
+          "word": "sueño",
+          "article": "el",
+          "inflections": [
+            "sueños"
+          ]
+        },
+        "it": {
+          "word": "sogno",
+          "article": "il",
+          "inflections": [
+            "sogni"
+          ]
+        },
+        "ur": {
+          "word": "خواب",
+          "article": "",
+          "inflections": [
+            "khwab"
+          ]
+        },
+        "hi": {
+          "word": "सपना",
+          "article": "",
+          "inflections": [
+            "ख्वाब"
+          ]
+        },
+        "ar": {
+          "word": "حلم",
+          "article": "",
+          "inflections": [
+            "احلام"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:hope",
+      "pos": "noun",
+      "rank": 55,
+      "forms": {
+        "en": {
+          "word": "hope"
+        },
+        "de": {
+          "word": "Hoffnung",
+          "article": "die"
+        },
+        "es": {
+          "word": "esperanza",
+          "article": "la"
+        },
+        "it": {
+          "word": "speranza",
+          "article": "la"
+        },
+        "ur": {
+          "word": "امید",
+          "article": "",
+          "inflections": [
+            "umeed"
+          ]
+        },
+        "hi": {
+          "word": "उम्मीद",
+          "article": "",
+          "inflections": [
+            "आशा"
+          ]
+        },
+        "ar": {
+          "word": "امل"
+        }
+      }
+    },
+    {
+      "id": "c:love",
+      "pos": "noun",
+      "rank": 56,
+      "forms": {
+        "en": {
+          "word": "love"
+        },
+        "de": {
+          "word": "Liebe",
+          "article": "die"
+        },
+        "es": {
+          "word": "amor",
+          "article": "el"
+        },
+        "it": {
+          "word": "amore",
+          "article": "l'"
+        },
+        "ur": {
+          "word": "محبت",
+          "article": "",
+          "inflections": [
+            "mohabbat",
+            "پیار"
+          ]
+        },
+        "hi": {
+          "word": "प्यार",
+          "article": "",
+          "inflections": [
+            "प्रेम",
+            "मोहब्बत"
+          ]
+        },
+        "ar": {
+          "word": "حب"
+        }
+      }
+    },
+    {
+      "id": "c:fear",
+      "pos": "noun",
+      "rank": 57,
+      "forms": {
+        "en": {
+          "word": "fear"
+        },
+        "de": {
+          "word": "Angst",
+          "article": "die"
+        },
+        "es": {
+          "word": "miedo",
+          "article": "el"
+        },
+        "it": {
+          "word": "paura",
+          "article": "la"
+        },
+        "ur": {
+          "word": "خوف",
+          "article": "",
+          "inflections": [
+            "khauf",
+            "ڈر"
+          ]
+        },
+        "hi": {
+          "word": "डर"
+        },
+        "ar": {
+          "word": "خوف"
+        }
+      }
+    },
+    {
+      "id": "c:problem",
+      "pos": "noun",
+      "rank": 59,
+      "forms": {
+        "en": {
+          "word": "problem",
+          "article": "",
+          "inflections": [
+            "problems"
+          ]
+        },
+        "de": {
+          "word": "Problem",
+          "article": "das",
+          "inflections": [
+            "Probleme"
+          ]
+        },
+        "es": {
+          "word": "problema",
+          "article": "el",
+          "inflections": [
+            "problemas"
+          ]
+        },
+        "it": {
+          "word": "problema",
+          "article": "il",
+          "inflections": [
+            "problemi"
+          ]
+        },
+        "ur": {
+          "word": "مسئلہ",
+          "article": "",
+          "inflections": [
+            "masla"
+          ]
+        },
+        "hi": {
+          "word": "समस्या"
+        },
+        "ar": {
+          "word": "مشكله"
+        }
+      }
+    },
+    {
+      "id": "c:story",
+      "pos": "noun",
+      "rank": 60,
+      "forms": {
+        "en": {
+          "word": "story",
+          "article": "",
+          "inflections": [
+            "stories",
+            "history"
+          ]
+        },
+        "de": {
+          "word": "Geschichte",
+          "article": "die",
+          "inflections": [
+            "Geschichten"
+          ]
+        },
+        "es": {
+          "word": "historia",
+          "article": "la",
+          "inflections": [
+            "historias"
+          ]
+        },
+        "it": {
+          "word": "storia",
+          "article": "la",
+          "inflections": [
+            "storie"
+          ]
+        },
+        "ur": {
+          "word": "کہانی",
+          "article": "",
+          "inflections": [
+            "kahani"
+          ]
+        },
+        "hi": {
+          "word": "कहानी"
+        },
+        "ar": {
+          "word": "قصه"
+        }
+      }
+    },
+    {
+      "id": "c:forest",
+      "pos": "noun",
+      "rank": 61,
+      "forms": {
+        "en": {
+          "word": "forest",
+          "article": "",
+          "inflections": [
+            "woods"
+          ]
+        },
+        "de": {
+          "word": "Wald",
+          "article": "der",
+          "inflections": [
+            "Wälder"
+          ]
+        },
+        "es": {
+          "word": "bosque",
+          "article": "el",
+          "inflections": [
+            "bosques"
+          ]
+        },
+        "it": {
+          "word": "foresta",
+          "article": "la"
+        },
+        "ur": {
+          "word": "جنگل",
+          "article": "",
+          "inflections": [
+            "jangal"
+          ]
+        },
+        "hi": {
+          "word": "जंगल"
+        },
+        "ar": {
+          "word": "غابه"
+        }
+      }
+    },
+    {
+      "id": "c:river",
+      "pos": "noun",
+      "rank": 62,
+      "forms": {
+        "en": {
+          "word": "river",
+          "article": "",
+          "inflections": [
+            "rivers"
+          ]
+        },
+        "de": {
+          "word": "Fluss",
+          "article": "der",
+          "inflections": [
+            "Flüsse"
+          ]
+        },
+        "es": {
+          "word": "río",
+          "article": "el",
+          "inflections": [
+            "ríos"
+          ]
+        },
+        "it": {
+          "word": "fiume",
+          "article": "il",
+          "inflections": [
+            "fiumi"
+          ]
+        },
+        "ur": {
+          "word": "دریا",
+          "article": "",
+          "inflections": [
+            "darya"
+          ]
+        },
+        "hi": {
+          "word": "नदी"
+        },
+        "ar": {
+          "word": "نهر"
+        }
+      }
+    },
+    {
+      "id": "c:secret",
+      "pos": "noun",
+      "rank": 63,
+      "forms": {
+        "en": {
+          "word": "secret",
+          "article": "",
+          "inflections": [
+            "secrets"
+          ]
+        },
+        "de": {
+          "word": "Geheimnis",
+          "article": "das",
+          "inflections": [
+            "Geheimnisse"
+          ]
+        },
+        "es": {
+          "word": "secreto",
+          "article": "el",
+          "inflections": [
+            "secretos"
+          ]
+        },
+        "it": {
+          "word": "segreto",
+          "article": "il",
+          "inflections": [
+            "segreti"
+          ]
+        },
+        "ur": {
+          "word": "راز",
+          "article": "",
+          "inflections": [
+            "raaz"
+          ]
+        },
+        "hi": {
+          "word": "राज़",
+          "article": "",
+          "inflections": [
+            "रहस्य"
+          ]
+        },
+        "ar": {
+          "word": "سر",
+          "article": "",
+          "inflections": [
+            "اسرار"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:light",
+      "pos": "noun",
+      "rank": 64,
+      "forms": {
+        "en": {
+          "word": "light",
+          "article": "",
+          "inflections": [
+            "lights"
+          ]
+        },
+        "de": {
+          "word": "Licht",
+          "article": "das",
+          "inflections": [
+            "Lichter"
+          ]
+        },
+        "es": {
+          "word": "luz",
+          "article": "la",
+          "inflections": [
+            "luces"
+          ]
+        },
+        "it": {
+          "word": "luce",
+          "article": "la",
+          "inflections": [
+            "luci"
+          ]
+        },
+        "ur": {
+          "word": "روشنی",
+          "article": "",
+          "inflections": [
+            "roshni"
+          ]
+        },
+        "hi": {
+          "word": "रोशनी",
+          "article": "",
+          "inflections": [
+            "प्रकाश"
+          ]
+        },
+        "ar": {
+          "word": "نور",
+          "article": "",
+          "inflections": [
+            "ضوء"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:school",
+      "pos": "noun",
+      "rank": 66,
+      "forms": {
+        "en": {
+          "word": "school",
+          "article": "",
+          "inflections": [
+            "schools"
+          ]
+        },
+        "de": {
+          "word": "Schule",
+          "article": "die",
+          "inflections": [
+            "Schulen"
+          ]
+        },
+        "es": {
+          "word": "escuela",
+          "article": "la",
+          "inflections": [
+            "escuelas"
+          ]
+        },
+        "it": {
+          "word": "scuola",
+          "article": "la",
+          "inflections": [
+            "scuole"
+          ]
+        },
+        "ur": {
+          "word": "سکول",
+          "article": "",
+          "inflections": [
+            "school",
+            "مدرسہ"
+          ]
+        },
+        "hi": {
+          "word": "स्कूल",
+          "article": "",
+          "inflections": [
+            "विद्यालय"
+          ]
+        },
+        "ar": {
+          "word": "مدرسه"
+        }
+      }
+    },
+    {
+      "id": "c:music",
+      "pos": "noun",
+      "rank": 67,
+      "forms": {
+        "en": {
+          "word": "music"
+        },
+        "de": {
+          "word": "Musik",
+          "article": "die"
+        },
+        "es": {
+          "word": "música",
+          "article": "la"
+        },
+        "it": {
+          "word": "musica",
+          "article": "la"
+        },
+        "ur": {
+          "word": "موسیقی",
+          "article": "",
+          "inflections": [
+            "mausiqi"
+          ]
+        },
+        "hi": {
+          "word": "संगीत"
+        },
+        "ar": {
+          "word": "موسيقي"
+        }
+      }
+    },
+    {
+      "id": "c:car",
+      "pos": "noun",
+      "rank": 69,
+      "forms": {
+        "en": {
+          "word": "car",
+          "article": "",
+          "inflections": [
+            "cars"
+          ]
+        },
+        "de": {
+          "word": "Auto",
+          "article": "das",
+          "inflections": [
+            "Autos"
+          ]
+        },
+        "es": {
+          "word": "coche",
+          "article": "el",
+          "inflections": [
+            "coches",
+            "auto"
+          ]
+        },
+        "it": {
+          "word": "macchina",
+          "article": "la",
+          "inflections": [
+            "auto"
+          ]
+        },
+        "ur": {
+          "word": "گاڑی",
+          "article": "",
+          "inflections": [
+            "gari"
+          ]
+        },
+        "hi": {
+          "word": "गाड़ी",
+          "article": "",
+          "inflections": [
+            "कार"
+          ]
+        },
+        "ar": {
+          "word": "سياره"
+        }
+      }
+    },
+    {
+      "id": "c:train",
+      "pos": "noun",
+      "rank": 70,
+      "forms": {
+        "en": {
+          "word": "train",
+          "article": "",
+          "inflections": [
+            "trains"
+          ]
+        },
+        "de": {
+          "word": "Zug",
+          "article": "der",
+          "inflections": [
+            "Züge"
+          ]
+        },
+        "es": {
+          "word": "tren",
+          "article": "el",
+          "inflections": [
+            "trenes"
+          ]
+        },
+        "it": {
+          "word": "treno",
+          "article": "il",
+          "inflections": [
+            "treni"
+          ]
+        },
+        "ur": {
+          "word": "ٹرین",
+          "article": "",
+          "inflections": [
+            "ریل"
+          ]
+        },
+        "hi": {
+          "word": "ट्रेन",
+          "article": "",
+          "inflections": [
+            "रेल"
+          ]
+        },
+        "ar": {
+          "word": "قطار"
+        }
+      }
+    },
+    {
+      "id": "c:hand",
+      "pos": "noun",
+      "rank": 71,
+      "forms": {
+        "en": {
+          "word": "hand",
+          "article": "",
+          "inflections": [
+            "hands"
+          ]
+        },
+        "de": {
+          "word": "Hand",
+          "article": "die",
+          "inflections": [
+            "Hände"
+          ]
+        },
+        "es": {
+          "word": "mano",
+          "article": "la",
+          "inflections": [
+            "manos"
+          ]
+        },
+        "it": {
+          "word": "mano",
+          "article": "la",
+          "inflections": [
+            "mani"
+          ]
+        },
+        "ur": {
+          "word": "ہاتھ",
+          "article": "",
+          "inflections": [
+            "hath"
+          ]
+        },
+        "hi": {
+          "word": "हाथ"
+        },
+        "ar": {
+          "word": "يد",
+          "article": "",
+          "inflections": [
+            "ايدي"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:eye",
+      "pos": "noun",
+      "rank": 72,
+      "forms": {
+        "en": {
+          "word": "eye",
+          "article": "",
+          "inflections": [
+            "eyes"
+          ]
+        },
+        "de": {
+          "word": "Auge",
+          "article": "das",
+          "inflections": [
+            "Augen"
+          ]
+        },
+        "es": {
+          "word": "ojo",
+          "article": "el",
+          "inflections": [
+            "ojos"
+          ]
+        },
+        "it": {
+          "word": "occhio",
+          "article": "l'",
+          "inflections": [
+            "occhi"
+          ]
+        },
+        "ur": {
+          "word": "آنکھ",
+          "article": "",
+          "inflections": [
+            "aankh",
+            "آنکھیں"
+          ]
+        },
+        "hi": {
+          "word": "आँख",
+          "article": "",
+          "inflections": [
+            "आंख",
+            "आँखें"
+          ]
+        },
+        "ar": {
+          "word": "عين",
+          "article": "",
+          "inflections": [
+            "عيون"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:coffee",
+      "pos": "noun",
+      "rank": 73,
+      "forms": {
+        "en": {
+          "word": "coffee"
+        },
+        "de": {
+          "word": "Kaffee",
+          "article": "der"
+        },
+        "es": {
+          "word": "café",
+          "article": "el"
+        },
+        "it": {
+          "word": "caffè",
+          "article": "il"
+        },
+        "ur": {
+          "word": "کافی",
+          "article": "",
+          "inflections": [
+            "coffee"
+          ]
+        },
+        "hi": {
+          "word": "कॉफ़ी",
+          "article": "",
+          "inflections": [
+            "कॉफी"
+          ]
+        },
+        "ar": {
+          "word": "قهوه"
+        }
+      }
+    },
+    {
+      "id": "c:bread",
+      "pos": "noun",
+      "rank": 74,
+      "forms": {
+        "en": {
+          "word": "bread"
+        },
+        "de": {
+          "word": "Brot",
+          "article": "das"
+        },
+        "es": {
+          "word": "pan",
+          "article": "el"
+        },
+        "it": {
+          "word": "pane",
+          "article": "il"
+        },
+        "ur": {
+          "word": "روٹی",
+          "article": "",
+          "inflections": [
+            "roti"
+          ]
+        },
+        "hi": {
+          "word": "रोटी"
+        },
+        "ar": {
+          "word": "خبز"
+        }
+      }
+    },
+    {
+      "id": "c:new",
+      "pos": "adj",
+      "rank": 25,
+      "forms": {
+        "en": {
+          "word": "new"
+        },
+        "de": {
+          "word": "neu",
+          "article": "",
+          "inflections": [
+            "neue",
+            "neuen"
+          ]
+        },
+        "es": {
+          "word": "nuevo",
+          "article": "",
+          "inflections": [
+            "nueva",
+            "nuevos"
+          ]
+        },
+        "it": {
+          "word": "nuovo",
+          "article": "",
+          "inflections": [
+            "nuova",
+            "nuovi"
+          ]
+        },
+        "ur": {
+          "word": "نیا",
+          "article": "",
+          "inflections": [
+            "naya",
+            "نئی",
+            "نئے"
+          ]
+        },
+        "hi": {
+          "word": "नया",
+          "article": "",
+          "inflections": [
+            "नई",
+            "नए"
+          ]
+        },
+        "ar": {
+          "word": "جديد",
+          "article": "",
+          "inflections": [
+            "جديده"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:old",
+      "pos": "adj",
+      "rank": 27,
+      "forms": {
+        "en": {
+          "word": "old"
+        },
+        "de": {
+          "word": "alt",
+          "article": "",
+          "inflections": [
+            "alte",
+            "alten"
+          ]
+        },
+        "es": {
+          "word": "viejo",
+          "article": "",
+          "inflections": [
+            "vieja",
+            "viejos"
+          ]
+        },
+        "it": {
+          "word": "vecchio",
+          "article": "",
+          "inflections": [
+            "vecchia"
+          ]
+        },
+        "ur": {
+          "word": "پرانا",
+          "article": "",
+          "inflections": [
+            "purana",
+            "پرانی"
+          ]
+        },
+        "hi": {
+          "word": "पुराना",
+          "article": "",
+          "inflections": [
+            "पुरानी"
+          ]
+        },
+        "ar": {
+          "word": "قديم",
+          "article": "",
+          "inflections": [
+            "قديمه"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:good",
+      "pos": "adj",
+      "rank": 28,
+      "forms": {
+        "en": {
+          "word": "good"
+        },
+        "de": {
+          "word": "gut",
+          "article": "",
+          "inflections": [
+            "gute",
+            "guten"
+          ]
+        },
+        "es": {
+          "word": "bueno",
+          "article": "",
+          "inflections": [
+            "buena",
+            "buen"
+          ]
+        },
+        "it": {
+          "word": "buono",
+          "article": "",
+          "inflections": [
+            "buona"
+          ]
+        },
+        "ur": {
+          "word": "اچھا",
+          "article": "",
+          "inflections": [
+            "acha",
+            "اچھی"
+          ]
+        },
+        "hi": {
+          "word": "अच्छा",
+          "article": "",
+          "inflections": [
+            "अच्छी"
+          ]
+        },
+        "ar": {
+          "word": "جيد",
+          "article": "",
+          "inflections": [
+            "جيده"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:bad",
+      "pos": "adj",
+      "rank": 30,
+      "forms": {
+        "en": {
+          "word": "bad"
+        },
+        "de": {
+          "word": "schlecht",
+          "article": "",
+          "inflections": [
+            "schlechte"
+          ]
+        },
+        "es": {
+          "word": "malo",
+          "article": "",
+          "inflections": [
+            "mala"
+          ]
+        },
+        "it": {
+          "word": "cattivo",
+          "article": "",
+          "inflections": [
+            "cattiva"
+          ]
+        },
+        "ur": {
+          "word": "برا",
+          "article": "",
+          "inflections": [
+            "bura",
+            "بری"
+          ]
+        },
+        "hi": {
+          "word": "बुरा",
+          "article": "",
+          "inflections": [
+            "बुरी"
+          ]
+        },
+        "ar": {
+          "word": "سيء"
+        }
+      }
+    },
+    {
+      "id": "c:big",
+      "pos": "adj",
+      "rank": 32,
+      "forms": {
+        "en": {
+          "word": "big",
+          "article": "",
+          "inflections": [
+            "large"
+          ]
+        },
+        "de": {
+          "word": "groß",
+          "article": "",
+          "inflections": [
+            "große",
+            "großen"
+          ]
+        },
+        "es": {
+          "word": "grande",
+          "article": "",
+          "inflections": [
+            "grandes"
+          ]
+        },
+        "it": {
+          "word": "grande",
+          "article": "",
+          "inflections": [
+            "grandi"
+          ]
+        },
+        "ur": {
+          "word": "بڑا",
+          "article": "",
+          "inflections": [
+            "bara",
+            "بڑی"
+          ]
+        },
+        "hi": {
+          "word": "बड़ा",
+          "article": "",
+          "inflections": [
+            "बड़ी"
+          ]
+        },
+        "ar": {
+          "word": "كبير",
+          "article": "",
+          "inflections": [
+            "كبيره"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:small",
+      "pos": "adj",
+      "rank": 34,
+      "forms": {
+        "en": {
+          "word": "small",
+          "article": "",
+          "inflections": [
+            "little"
+          ]
+        },
+        "de": {
+          "word": "klein",
+          "article": "",
+          "inflections": [
+            "kleine",
+            "kleinen"
+          ]
+        },
+        "es": {
+          "word": "pequeño",
+          "article": "",
+          "inflections": [
+            "pequeña"
+          ]
+        },
+        "it": {
+          "word": "piccolo",
+          "article": "",
+          "inflections": [
+            "piccola"
+          ]
+        },
+        "ur": {
+          "word": "چھوٹا",
+          "article": "",
+          "inflections": [
+            "chota",
+            "چھوٹی"
+          ]
+        },
+        "hi": {
+          "word": "छोटा",
+          "article": "",
+          "inflections": [
+            "छोटी"
+          ]
+        },
+        "ar": {
+          "word": "صغير",
+          "article": "",
+          "inflections": [
+            "صغيره"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:difficult",
+      "pos": "adj",
+      "rank": 36,
+      "forms": {
+        "en": {
+          "word": "difficult",
+          "article": "",
+          "inflections": [
+            "hard"
+          ]
+        },
+        "de": {
+          "word": "schwierig",
+          "article": "",
+          "inflections": [
+            "schwer"
+          ]
+        },
+        "es": {
+          "word": "difícil",
+          "article": "",
+          "inflections": [
+            "difíciles"
+          ]
+        },
+        "it": {
+          "word": "difficile",
+          "article": "",
+          "inflections": [
+            "difficili"
+          ]
+        },
+        "ur": {
+          "word": "مشکل",
+          "article": "",
+          "inflections": [
+            "mushkil"
+          ]
+        },
+        "hi": {
+          "word": "मुश्किल",
+          "article": "",
+          "inflections": [
+            "कठिन"
+          ]
+        },
+        "ar": {
+          "word": "صعب",
+          "article": "",
+          "inflections": [
+            "صعبه"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:easy",
+      "pos": "adj",
+      "rank": 38,
+      "forms": {
+        "en": {
+          "word": "easy",
+          "article": "",
+          "inflections": [
+            "simple"
+          ]
+        },
+        "de": {
+          "word": "einfach",
+          "article": "",
+          "inflections": [
+            "leicht"
+          ]
+        },
+        "es": {
+          "word": "fácil",
+          "article": "",
+          "inflections": [
+            "fáciles"
+          ]
+        },
+        "it": {
+          "word": "facile",
+          "article": "",
+          "inflections": [
+            "facili"
+          ]
+        },
+        "ur": {
+          "word": "آسان",
+          "article": "",
+          "inflections": [
+            "aasan"
+          ]
+        },
+        "hi": {
+          "word": "आसान",
+          "article": "",
+          "inflections": [
+            "सरल"
+          ]
+        },
+        "ar": {
+          "word": "سهل",
+          "article": "",
+          "inflections": [
+            "سهله"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:quiet",
+      "pos": "adj",
+      "rank": 40,
+      "forms": {
+        "en": {
+          "word": "quiet",
+          "article": "",
+          "inflections": [
+            "calm",
+            "silent"
+          ]
+        },
+        "de": {
+          "word": "ruhig",
+          "article": "",
+          "inflections": [
+            "leise"
+          ]
+        },
+        "es": {
+          "word": "tranquilo",
+          "article": "",
+          "inflections": [
+            "tranquila"
+          ]
+        },
+        "it": {
+          "word": "tranquillo",
+          "article": "",
+          "inflections": [
+            "calmo"
+          ]
+        },
+        "ur": {
+          "word": "خاموش",
+          "article": "",
+          "inflections": [
+            "khamosh"
+          ]
+        },
+        "hi": {
+          "word": "शांत",
+          "article": "",
+          "inflections": [
+            "खामोश"
+          ]
+        },
+        "ar": {
+          "word": "هادئ",
+          "article": "",
+          "inflections": [
+            "هادئه"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:happy",
+      "pos": "adj",
+      "rank": 42,
+      "forms": {
+        "en": {
+          "word": "happy",
+          "article": "",
+          "inflections": [
+            "glad"
+          ]
+        },
+        "de": {
+          "word": "glücklich",
+          "article": "",
+          "inflections": [
+            "froh"
+          ]
+        },
+        "es": {
+          "word": "feliz",
+          "article": "",
+          "inflections": [
+            "felices"
+          ]
+        },
+        "it": {
+          "word": "felice",
+          "article": "",
+          "inflections": [
+            "felici"
+          ]
+        },
+        "ur": {
+          "word": "خوش",
+          "article": "",
+          "inflections": [
+            "khush"
+          ]
+        },
+        "hi": {
+          "word": "खुश"
+        },
+        "ar": {
+          "word": "سعيد",
+          "article": "",
+          "inflections": [
+            "سعيده"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:fast",
+      "pos": "adj",
+      "rank": 44,
+      "forms": {
+        "en": {
+          "word": "fast",
+          "article": "",
+          "inflections": [
+            "quick"
+          ]
+        },
+        "de": {
+          "word": "schnell"
+        },
+        "es": {
+          "word": "rápido",
+          "article": "",
+          "inflections": [
+            "rápida"
+          ]
+        },
+        "it": {
+          "word": "veloce"
+        },
+        "ur": {
+          "word": "تیز",
+          "article": "",
+          "inflections": [
+            "tez"
+          ]
+        },
+        "hi": {
+          "word": "तेज़",
+          "article": "",
+          "inflections": [
+            "तेज"
+          ]
+        },
+        "ar": {
+          "word": "سريع",
+          "article": "",
+          "inflections": [
+            "سريعه"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:beautiful",
+      "pos": "adj",
+      "rank": 46,
+      "forms": {
+        "en": {
+          "word": "beautiful",
+          "article": "",
+          "inflections": [
+            "pretty"
+          ]
+        },
+        "de": {
+          "word": "schön",
+          "article": "",
+          "inflections": [
+            "schöne"
+          ]
+        },
+        "es": {
+          "word": "hermoso",
+          "article": "",
+          "inflections": [
+            "hermosa",
+            "bonito"
+          ]
+        },
+        "it": {
+          "word": "bello",
+          "article": "",
+          "inflections": [
+            "bella"
+          ]
+        },
+        "ur": {
+          "word": "خوبصورت",
+          "article": "",
+          "inflections": [
+            "khoobsurat"
+          ]
+        },
+        "hi": {
+          "word": "सुंदर",
+          "article": "",
+          "inflections": [
+            "खूबसूरत"
+          ]
+        },
+        "ar": {
+          "word": "جميل",
+          "article": "",
+          "inflections": [
+            "جميله"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:always",
+      "pos": "adv",
+      "rank": 21,
+      "forms": {
+        "en": {
+          "word": "always"
+        },
+        "de": {
+          "word": "immer"
+        },
+        "es": {
+          "word": "siempre"
+        },
+        "it": {
+          "word": "sempre"
+        },
+        "ur": {
+          "word": "ہمیشہ",
+          "article": "",
+          "inflections": [
+            "hamesha"
+          ]
+        },
+        "hi": {
+          "word": "हमेशा"
+        },
+        "ar": {
+          "word": "دائما"
+        }
+      }
+    },
+    {
+      "id": "c:together",
+      "pos": "adv",
+      "rank": 33,
+      "forms": {
+        "en": {
+          "word": "together"
+        },
+        "de": {
+          "word": "zusammen"
+        },
+        "es": {
+          "word": "juntos",
+          "article": "",
+          "inflections": [
+            "juntas"
+          ]
+        },
+        "it": {
+          "word": "insieme"
+        },
+        "ur": {
+          "word": "ساتھ",
+          "article": "",
+          "inflections": [
+            "saath"
+          ]
+        },
+        "hi": {
+          "word": "साथ"
+        },
+        "ar": {
+          "word": "معا"
+        }
+      }
+    },
+    {
+      "id": "c:learn",
+      "pos": "verb",
+      "rank": 35,
+      "forms": {
+        "en": {
+          "word": "learn",
+          "article": "",
+          "inflections": [
+            "learning",
+            "learned"
+          ]
+        },
+        "de": {
+          "word": "lernen",
+          "article": "",
+          "inflections": [
+            "lernt",
+            "gelernt"
+          ]
+        },
+        "es": {
+          "word": "aprender",
+          "article": "",
+          "inflections": [
+            "aprende",
+            "aprendiendo"
+          ]
+        },
+        "it": {
+          "word": "imparare",
+          "article": "",
+          "inflections": [
+            "impara"
+          ]
+        },
+        "ur": {
+          "word": "سیکھنا",
+          "article": "",
+          "inflections": [
+            "seekhna",
+            "سیکھ"
+          ]
+        },
+        "hi": {
+          "word": "सीखना",
+          "article": "",
+          "inflections": [
+            "सीख"
+          ]
+        },
+        "ar": {
+          "word": "تعلم",
+          "article": "",
+          "inflections": [
+            "نتعلم",
+            "يتعلم"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:understand",
+      "pos": "verb",
+      "rank": 37,
+      "forms": {
+        "en": {
+          "word": "understand",
+          "article": "",
+          "inflections": [
+            "understood"
+          ]
+        },
+        "de": {
+          "word": "verstehen",
+          "article": "",
+          "inflections": [
+            "versteht",
+            "verstanden"
+          ]
+        },
+        "es": {
+          "word": "entender",
+          "article": "",
+          "inflections": [
+            "entiendo",
+            "comprender"
+          ]
+        },
+        "it": {
+          "word": "capire",
+          "article": "",
+          "inflections": [
+            "capisco"
+          ]
+        },
+        "ur": {
+          "word": "سمجھنا",
+          "article": "",
+          "inflections": [
+            "samajhna"
+          ]
+        },
+        "hi": {
+          "word": "समझना"
+        },
+        "ar": {
+          "word": "فهم",
+          "article": "",
+          "inflections": [
+            "افهم",
+            "نفهم"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:speak",
+      "pos": "verb",
+      "rank": 39,
+      "forms": {
+        "en": {
+          "word": "speak",
+          "article": "",
+          "inflections": [
+            "talk",
+            "speaking",
+            "spoke"
+          ]
+        },
+        "de": {
+          "word": "sprechen",
+          "article": "",
+          "inflections": [
+            "spricht",
+            "gesprochen"
+          ]
+        },
+        "es": {
+          "word": "hablar",
+          "article": "",
+          "inflections": [
+            "habla",
+            "hablando"
+          ]
+        },
+        "it": {
+          "word": "parlare",
+          "article": "",
+          "inflections": [
+            "parla",
+            "parlando"
+          ]
+        },
+        "ur": {
+          "word": "بولنا",
+          "article": "",
+          "inflections": [
+            "bolna"
+          ]
+        },
+        "hi": {
+          "word": "बोलना"
+        },
+        "ar": {
+          "word": "تكلم",
+          "article": "",
+          "inflections": [
+            "يتكلم"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:know",
+      "pos": "verb",
+      "rank": 41,
+      "forms": {
+        "en": {
+          "word": "know",
+          "article": "",
+          "inflections": [
+            "knew",
+            "known"
+          ]
+        },
+        "de": {
+          "word": "wissen",
+          "article": "",
+          "inflections": [
+            "weiß",
+            "gewusst"
+          ]
+        },
+        "es": {
+          "word": "saber",
+          "article": "",
+          "inflections": [
+            "sabe",
+            "conocer"
+          ]
+        },
+        "it": {
+          "word": "sapere",
+          "article": "",
+          "inflections": [
+            "so",
+            "conoscere"
+          ]
+        },
+        "ur": {
+          "word": "جاننا",
+          "article": "",
+          "inflections": [
+            "janna"
+          ]
+        },
+        "hi": {
+          "word": "जानना"
+        },
+        "ar": {
+          "word": "عرف",
+          "article": "",
+          "inflections": [
+            "اعرف",
+            "يعرف"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:think",
+      "pos": "verb",
+      "rank": 43,
+      "forms": {
+        "en": {
+          "word": "think",
+          "article": "",
+          "inflections": [
+            "thinking",
+            "thought"
+          ]
+        },
+        "de": {
+          "word": "denken",
+          "article": "",
+          "inflections": [
+            "denkt",
+            "gedacht"
+          ]
+        },
+        "es": {
+          "word": "pensar",
+          "article": "",
+          "inflections": [
+            "pienso",
+            "pensando"
+          ]
+        },
+        "it": {
+          "word": "pensare",
+          "article": "",
+          "inflections": [
+            "penso"
+          ]
+        },
+        "ur": {
+          "word": "سوچنا",
+          "article": "",
+          "inflections": [
+            "sochna"
+          ]
+        },
+        "hi": {
+          "word": "सोचना"
+        },
+        "ar": {
+          "word": "فكر",
+          "article": "",
+          "inflections": [
+            "افكر",
+            "يفكر"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:make",
+      "pos": "verb",
+      "rank": 45,
+      "forms": {
+        "en": {
+          "word": "make",
+          "article": "",
+          "inflections": [
+            "making",
+            "made",
+            "do"
+          ]
+        },
+        "de": {
+          "word": "machen",
+          "article": "",
+          "inflections": [
+            "macht",
+            "gemacht"
+          ]
+        },
+        "es": {
+          "word": "hacer",
+          "article": "",
+          "inflections": [
+            "hace",
+            "haciendo"
+          ]
+        },
+        "it": {
+          "word": "fare",
+          "article": "",
+          "inflections": [
+            "fa",
+            "facendo"
+          ]
+        },
+        "ur": {
+          "word": "بنانا",
+          "article": "",
+          "inflections": [
+            "banana",
+            "کرنا"
+          ]
+        },
+        "hi": {
+          "word": "बनाना",
+          "article": "",
+          "inflections": [
+            "करना"
+          ]
+        },
+        "ar": {
+          "word": "صنع",
+          "article": "",
+          "inflections": [
+            "يفعل"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:see",
+      "pos": "verb",
+      "rank": 47,
+      "forms": {
+        "en": {
+          "word": "see",
+          "article": "",
+          "inflections": [
+            "seeing",
+            "saw",
+            "seen"
+          ]
+        },
+        "de": {
+          "word": "sehen",
+          "article": "",
+          "inflections": [
+            "sieht",
+            "gesehen"
+          ]
+        },
+        "es": {
+          "word": "ver",
+          "article": "",
+          "inflections": [
+            "veo",
+            "viendo"
+          ]
+        },
+        "it": {
+          "word": "vedere",
+          "article": "",
+          "inflections": [
+            "vedo"
+          ]
+        },
+        "ur": {
+          "word": "دیکھنا",
+          "article": "",
+          "inflections": [
+            "dekhna"
+          ]
+        },
+        "hi": {
+          "word": "देखना"
+        },
+        "ar": {
+          "word": "راى",
+          "article": "",
+          "inflections": [
+            "ارى",
+            "يرى"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:read",
+      "pos": "verb",
+      "rank": 50,
+      "forms": {
+        "en": {
+          "word": "read",
+          "article": "",
+          "inflections": [
+            "reading"
+          ]
+        },
+        "de": {
+          "word": "lesen",
+          "article": "",
+          "inflections": [
+            "liest",
+            "gelesen"
+          ]
+        },
+        "es": {
+          "word": "leer",
+          "article": "",
+          "inflections": [
+            "lee",
+            "leyendo"
+          ]
+        },
+        "it": {
+          "word": "leggere",
+          "article": "",
+          "inflections": [
+            "legge"
+          ]
+        },
+        "ur": {
+          "word": "پڑھنا",
+          "article": "",
+          "inflections": [
+            "parhna"
+          ]
+        },
+        "hi": {
+          "word": "पढ़ना"
+        },
+        "ar": {
+          "word": "قرا",
+          "article": "",
+          "inflections": [
+            "يقرا",
+            "اقرا"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:write",
+      "pos": "verb",
+      "rank": 52,
+      "forms": {
+        "en": {
+          "word": "write",
+          "article": "",
+          "inflections": [
+            "writing",
+            "wrote"
+          ]
+        },
+        "de": {
+          "word": "schreiben",
+          "article": "",
+          "inflections": [
+            "schreibt",
+            "geschrieben"
+          ]
+        },
+        "es": {
+          "word": "escribir",
+          "article": "",
+          "inflections": [
+            "escribe"
+          ]
+        },
+        "it": {
+          "word": "scrivere",
+          "article": "",
+          "inflections": [
+            "scrive"
+          ]
+        },
+        "ur": {
+          "word": "لکھنا",
+          "article": "",
+          "inflections": [
+            "likhna"
+          ]
+        },
+        "hi": {
+          "word": "लिखना"
+        },
+        "ar": {
+          "word": "كتب",
+          "article": "",
+          "inflections": [
+            "يكتب",
+            "اكتب"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c:help",
+      "pos": "verb",
+      "rank": 54,
+      "forms": {
+        "en": {
+          "word": "help",
+          "article": "",
+          "inflections": [
+            "helping",
+            "helped"
+          ]
+        },
+        "de": {
+          "word": "helfen",
+          "article": "",
+          "inflections": [
+            "hilft",
+            "geholfen"
+          ]
+        },
+        "es": {
+          "word": "ayudar",
+          "article": "",
+          "inflections": [
+            "ayuda"
+          ]
+        },
+        "it": {
+          "word": "aiutare",
+          "article": "",
+          "inflections": [
+            "aiuta"
+          ]
+        },
+        "ur": {
+          "word": "مدد",
+          "article": "",
+          "inflections": [
+            "madad"
+          ]
+        },
+        "hi": {
+          "word": "मदद",
+          "article": "",
+          "inflections": [
+            "सहायता"
+          ]
+        },
+        "ar": {
+          "word": "ساعد",
+          "article": "",
+          "inflections": [
+            "مساعده",
+            "يساعد"
+          ]
+        }
+      }
+    }
+  ]
+}

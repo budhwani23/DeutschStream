@@ -343,12 +343,16 @@ async function main() {
       await sleep(200);
     }
 
-    await test("1. Empty Studio view renders cleanly with seeded Continue Watching item", async () => {
+    await test("1. Empty Studio view renders cleanly with LinguaStream branding & Continue Watching", async () => {
       const info = await cdp.eval(`(() => ({
+        title: document.title,
+        heading: document.querySelector(".dsp-empty-title")?.textContent || "",
         isEmptyBody: document.body.classList.contains("dsp-empty"),
         dropVisible: !document.getElementById("dropZone").classList.contains("ds-hidden"),
         recentCount: document.querySelectorAll("#recentList .dsp-recent-item").length,
       }))()`);
+      assert.strictEqual(info.title, "LinguaStream");
+      assert.strictEqual(info.heading, "LinguaStream");
       assert.strictEqual(info.isEmptyBody, true);
       assert.strictEqual(info.dropVisible, true);
       assert.ok(info.recentCount >= 1, "Expected seeded Continue Watching item");
@@ -656,6 +660,19 @@ async function main() {
         const romanText = document.getElementById("subtitleBox").innerText;
         await window.__dsPlayerDebug.setHindustaniScript("native");
 
+        // Test LTR -> RTL (EN -> AR) target span BiDi dir="rtl" + Swap button (AR -> EN)!
+        window.__dsPlayerDebug.srtAdapter.cues = [
+          { startTime: 0, endTime: 10, text: "Today we make an important decision about the house and the book." },
+        ];
+        await window.__dsPlayerDebug.setLanguagePair("en", "ar");
+        const arTargetPill = document.getElementById("dePillText").textContent;
+        const arWordDir = document.querySelector("#subtitleBox .ds-de-word")?.getAttribute("dir") || "";
+
+        // Click Swap button -> should become AR -> EN!
+        document.getElementById("swapLangBtn").click();
+        await new Promise((r) => setTimeout(r, 250));
+        const swappedPair = window.__dsPlayerDebug.getLanguagePair();
+
         await window.__dsPlayerDebug.setLanguagePair("en", "de");
         const deDir = document.getElementById("subtitleBox").getAttribute("dir");
         return {
@@ -670,6 +687,9 @@ async function main() {
           urBridgedText,
           romanDir,
           romanText,
+          arTargetPill,
+          arWordDir,
+          swappedPair,
           deDir,
         };
       })()`);
@@ -685,6 +705,9 @@ async function main() {
       assert.ok(multi.urBridgedText.includes("Entscheidung") || multi.urBridgedText.includes("wichtig"), `Expected German tokens in bridged Urdu cue: ${multi.urBridgedText}`);
       assert.strictEqual(multi.romanDir, "ltr", "Roman Urdu display script must use dir=ltr");
       assert.ok(/bahut|hai|ka/i.test(multi.romanText), `Expected Roman Urdu words in: ${multi.romanText}`);
+      assert.strictEqual(multi.arTargetPill, "AR 55%");
+      assert.strictEqual(multi.arWordDir, "rtl", "EN->AR replaced Arabic word span must have dir=rtl");
+      assert.strictEqual(multi.swappedPair, "ar->en", "Swap button must invert en->ar to ar->en");
       assert.strictEqual(multi.deDir, "ltr", "English source must restore dir=ltr");
     });
 

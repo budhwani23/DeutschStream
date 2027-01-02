@@ -65,7 +65,7 @@ function createPlayerWindow() {
     height: 820,
     minWidth: 920,
     minHeight: 560,
-    title: "DeutschStream",
+    title: "LinguaStream",
     icon: iconPath,
     backgroundColor: "#0a0a0c",
     autoHideMenuBar: true,
@@ -398,7 +398,7 @@ function setupExternalVocabWatcher() {
 
 app.whenReady().then(async () => {
   if (process.platform === "win32" && typeof app.setAppUserModelId === "function") {
-    app.setAppUserModelId("com.deutschstream.player");
+    app.setAppUserModelId("com.linguastream.player");
   }
   if (process.platform === "darwin" && app.dock && typeof app.dock.setIcon === "function") {
     const pngIcon = path.join(__dirname, "build", "icon.png");

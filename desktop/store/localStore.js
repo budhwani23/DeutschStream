@@ -4,7 +4,17 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const STORE_DIR = process.env.DEUTSCHSTREAM_DATA_DIR || path.join(os.homedir(), ".deutschstream");
+function resolveStoreDir() {
+  if (process.env.LINGUASTREAM_DATA_DIR) return process.env.LINGUASTREAM_DATA_DIR;
+  if (process.env.DEUTSCHSTREAM_DATA_DIR) return process.env.DEUTSCHSTREAM_DATA_DIR;
+  const legacyDir = path.join(os.homedir(), ".deutschstream");
+  const nextDir = path.join(os.homedir(), ".linguastream");
+  // Preserve existing users' ~/.deutschstream vocab, models & history seamlessly!
+  if (fs.existsSync(legacyDir) && !fs.existsSync(nextDir)) return legacyDir;
+  return nextDir;
+}
+
+const STORE_DIR = resolveStoreDir();
 const VOCAB_FILE = path.join(STORE_DIR, "vocab.json");
 const SETTINGS_FILE = path.join(STORE_DIR, "settings.json");
 

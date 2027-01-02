@@ -44,6 +44,7 @@ const germanTts = require(path.join(DESKTOP_DIR, "player/germanTts"));
 const ttsEngine = require(path.join(DESKTOP_DIR, "engine/ttsEngine"));
 const scriptBridge = require(path.join(DESKTOP_DIR, "engine/scriptBridge"));
 const langRegistry = require(path.join(DESKTOP_DIR, "engine/languageRegistry"));
+const conceptHub = require(path.join(DESKTOP_DIR, "engine/conceptHub"));
 const { MultiReplacerEngine } = require(path.join(DESKTOP_DIR, "engine/multiReplacer"));
 const { loadLanguagePack } = require(path.join(DESKTOP_DIR, "engine/packLoader"));
 const contextAligner = require(path.join(DESKTOP_DIR, "engine/contextAligner"));
@@ -293,11 +294,13 @@ async function main() {
       "player/germanTts.js",
       "engine/scriptBridge.js",
       "engine/languageRegistry.js",
+      "engine/conceptHub.js",
       "engine/ttsEngine.js",
       "engine/multiReplacer.js",
       "engine/packLoader.js",
       "engine/contextAligner.js",
       "tools/build-lang-pack.js",
+      "tools/build-concepts.js",
       "player/mediaServer.js",
       "player/subtitleCache.js",
       "player/playbackHistory.js",
@@ -1138,6 +1141,79 @@ async function main() {
     assert.ok(arMorph.swapped.some((s) => s.lemma === "buch"), `Expected Buch from كتابي: ${arMorph.hybridText}`);
     assert.ok(arMorph.swapped.some((s) => s.lemma === "entscheidung"), `Expected Entscheidung from والقرارات: ${arMorph.hybridText}`);
     assert.ok(arMorph.swapped.some((s) => s.lemma === "stadt"), `Expected Stadt from المدينة: ${arMorph.hybridText}`);
+  });
+
+  // --------------------------------------------------------------------------
+  // SUITE 15: Universal Any-to-Any 42-Pair Concept Hub Matrix & LinguaStream
+  // --------------------------------------------------------------------------
+  suite("15. Universal Any-to-Any 42-Pair Matrix (EN/DE/ES/IT/UR/HI/AR)");
+
+  await test("All 42 ordered language pairs compile, tokenize, replace & route ASR/TTS cleanly", () => {
+    const allPairs = langRegistry.getAllSupportedPairs();
+    assert.strictEqual(allPairs.length, 42, `Expected 7*6=42 pairs, got ${allPairs.length}`);
+
+    const sampleByLang = {
+      en: "Today we make an important decision about the house and the book.",
+      de: "Heute treffen wir eine wichtige Entscheidung über das Haus und das Buch.",
+      es: "Hoy tomamos una decisión importante sobre la casa y el libro.",
+      it: "Oggi prendiamo una decisione importante sulla casa e sul libro.",
+      ur: "آج کا فیصلہ گھر اور کتاب کے لیے بہت اہم ہے۔",
+      hi: "आज का फैसला घर और किताब के लिए बहुत महत्वपूर्ण है।",
+      ar: "اليوم نتخذ قرار مهم حول البيت والكتاب.",
+    };
+
+    for (const pairId of allPairs) {
+      const meta = langRegistry.getPairMeta(pairId);
+      const pack = loadLanguagePack(pairId, EXT_DIR);
+      const entryCount = Object.keys(pack.entries || {}).length;
+      assert.ok(entryCount >= 70, `Pair ${pairId} has too few entries (${entryCount})`);
+
+      const rep = new MultiReplacerEngine(pack, { pairId });
+      const res = rep.processCue(sampleByLang[meta.source], { immersionPercent: 75 });
+      assert.ok(res.swapped.length >= 2, `Pair ${pairId} swapped too few words: "${res.hybridText}"`);
+
+      // Verify BiDi direction metadata matches target script
+      const expectedTgtDir = meta.target === "ur" || meta.target === "ar" ? "rtl" : "ltr";
+      assert.strictEqual(meta.tgtDir, expectedTgtDir, `Wrong tgtDir on ${pairId}`);
+      assert.strictEqual(res.swapped[0].tgtDir, expectedTgtDir, `Token missing tgtDir on ${pairId}`);
+
+      // Verify ASR routing for source language
+      const asr = lookaheadWorker.selectAsrEngine(meta.source);
+      assert.strictEqual(asr.engine, meta.source === "en" ? "parakeet" : "whisper-turbo");
+    }
+  });
+
+  await test("User-requested bidirectional pairs (HI->EN, UR->EN WSD, AR->EN, ES->EN, EN->AR BiDi) work accurately", () => {
+    // HI -> EN (including कल yesterday vs tomorrow WSD!)
+    const hiEn = new MultiReplacerEngine(loadLanguagePack("hi->en", EXT_DIR), { pairId: "hi->en" });
+    const hiPast = hiEn.processCue("कल बहुत बारिश हुई थी", { immersionPercent: 100 });
+    const hiFuture = hiEn.processCue("कल बारिश होगी", { immersionPercent: 100 });
+    assert.strictEqual(hiPast.swapped.find((s) => s.sourceWord === "कल").lemma, "yesterday");
+    assert.strictEqual(hiFuture.swapped.find((s) => s.sourceWord === "कल").lemma, "tomorrow");
+
+    // UR -> EN (کل yesterday vs tomorrow WSD!)
+    const urEn = new MultiReplacerEngine(loadLanguagePack("ur->en", EXT_DIR), { pairId: "ur->en" });
+    const urPast = urEn.processCue("کل بارش ہوئی تھی", { immersionPercent: 100 });
+    const urFuture = urEn.processCue("کل بارش ہوگی", { immersionPercent: 100 });
+    assert.strictEqual(urPast.swapped.find((s) => s.sourceWord === "کل").lemma, "yesterday");
+    assert.strictEqual(urFuture.swapped.find((s) => s.sourceWord === "کل").lemma, "tomorrow");
+
+    // AR -> EN (with الـ prefix & possessive suffix)
+    const arEn = new MultiReplacerEngine(loadLanguagePack("ar->en", EXT_DIR), { pairId: "ar->en" });
+    const arOut = arEn.processCue("كتابي الجديد في المدينة", { immersionPercent: 100 });
+    assert.ok(arOut.swapped.some((s) => s.lemma === "book"), `AR->EN missing book: ${arOut.hybridText}`);
+    assert.ok(arOut.swapped.some((s) => s.lemma === "city"), `AR->EN missing city: ${arOut.hybridText}`);
+
+    // ES -> EN
+    const esEn = new MultiReplacerEngine(loadLanguagePack("es->en", EXT_DIR), { pairId: "es->en" });
+    const esOut = esEn.processCue("La casa nueva tiene un libro importante.", { immersionPercent: 100 });
+    assert.ok(esOut.swapped.some((s) => s.lemma === "house") && esOut.swapped.some((s) => s.lemma === "book"));
+
+    // EN -> AR (LTR source -> RTL target token isolation!)
+    const enAr = new MultiReplacerEngine(loadLanguagePack("en->ar", EXT_DIR), { pairId: "en->ar" });
+    const enArOut = enAr.processCue("The house has a new book.", { immersionPercent: 100 });
+    const bookTok = enArOut.swapped.find((s) => s.sourceWord.toLowerCase() === "book");
+    assert.ok(bookTok && bookTok.target === "كتاب" && bookTok.tgtDir === "rtl");
   });
 
   // ============================================================================

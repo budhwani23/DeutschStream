@@ -102,20 +102,20 @@ jobs:
           TAG: ${{ steps.meta.outputs.tag }}
         run: |
           cat << EOF > release-notes.md
-          ## DeutschStream Desktop Media Player (${TAG})
+          ## LinguaStream Desktop Media Player (${TAG})
 
-          Standalone cross-platform cinema media player with **0 ms German immersion subtitles**, VLC-Pro playback features, and authentic Standard German (\`de-DE\`) pronunciation audio.
+          Universal cross-platform cinema media player with **0 ms multi-language immersion subtitles across 42 language pairs** (English, German, Spanish, Italian, Urdu, Hindi, Arabic), VLC-Pro playback features, and authentic native pronunciation audio.
 
           ### Downloads
-          - **Windows (x64):** \`DeutschStream-Setup-${TAG#v}-win-x64.exe\` (Installer) or \`DeutschStream-Portable-${TAG#v}-win-x64.exe\` (No install required)
-          - **macOS (Apple Silicon & Intel):** \`DeutschStream-${TAG#v}-mac-arm64.dmg\` (M1/M2/M3/M4) or \`DeutschStream-${TAG#v}-mac-x64.dmg\` (Intel)
-          - **Linux (x64):** \`DeutschStream-${TAG#v}-linux-x86_64.AppImage\` (Universal) or \`DeutschStream-${TAG#v}-linux-amd64.deb\` (Ubuntu/Debian)
+          - **Windows (x64):** \`LinguaStream-Setup-${TAG#v}-win-x64.exe\` (Installer) or \`LinguaStream-Portable-${TAG#v}-win-x64.exe\` (No install required)
+          - **macOS (Apple Silicon & Intel):** \`LinguaStream-${TAG#v}-mac-arm64.dmg\` (M1/M2/M3/M4) or \`LinguaStream-${TAG#v}-mac-x64.dmg\` (Intel)
+          - **Linux (x64):** \`LinguaStream-${TAG#v}-linux-x86_64.AppImage\` (Universal) or \`LinguaStream-${TAG#v}-linux-amd64.deb\` (Ubuntu/Debian)
 
           ### Highlights
-          - **Native Cinema UI & Custom App Icon:** Full-bleed edge-to-edge canvas, auto-hiding frosted glass OSC, hover-expanding chapter scrubber, dual-column Audio & Subtitles popover, and right-side Up Next playlist inspector.
-          - **VLC-Pro Playback Engine:** Multi-track MKV audio & subtitle switching, 4K HEVC/VP9/AV1 zero-CPU passthrough, 200% Web Audio boost + 5-band Equalizer, MKV chapters, \`21:9\`/\`16:9\`/\`4:3\` aspect/crop, HLS/RTSP network streams, and PNG frame snapshots.
-          - **True 0 ms Look-Ahead AI Subtitles:** Bundled \`ffmpeg-static\` + Silero VAD + NVIDIA Parakeet TDT 0.6B v2 (including Blu-ray PGS-only MKVs) with permanent \`.srt\` caching.
-          - **Authentic Hochdeutsch (\`de-DE\`) Audio:** Native German pronunciation MP3s cached locally for 0 ms offline replay in hover tooltips and end-of-video Word Summaries.
+          - **Any-to-Any (42 Language Pairs):** Learn any language from any video language (\`EN/DE/ES/IT/UR/HI/AR\`) via the Universal Concept Hub, full RTL/LTR BiDi isolation, and context-aware Word-Sense Disambiguation.
+          - **Urdu ↔ Hindi ↔ Roman Script Bridge:** Watch Hindi videos in Urdu Nastaliq, Urdu videos in Hindi Devanagari, or either in Roman script seamlessly.
+          - **0 ms Multilingual Look-Ahead AI Subtitles:** Bundled \`ffmpeg-static\` + Silero VAD + NVIDIA Parakeet TDT (English) & OpenAI Whisper Large-v3-Turbo (Urdu, Hindi, Arabic, Spanish, Italian, German).
+          - **VLC-Pro Cinema Player:** Multi-track MKV audio & subtitle switching, 4K HEVC/VP9/AV1 passthrough, 200% audio boost + 5-band Equalizer, MKV chapters, \`21:9\`/\`16:9\`/\`4:3\` crop, HLS/RTSP network streams, and PNG snapshots.
           EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -123,6 +123,6 @@ jobs:
             gh release edit "$TAG" --notes-file release-notes.md
           else
             gh release create "$TAG" release-artifacts/* \
-              --title "DeutschStream Media Player $TAG" \
+              --title "LinguaStream Media Player $TAG" \
               --notes-file release-notes.md
           fi

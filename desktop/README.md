@@ -1,20 +1,18 @@
-# DeutschStream VLC-Pro Zero-Latency Desktop Media Player
+# LinguaStream — Universal Zero-Latency Desktop Media Player
 
-A standalone, cross-platform cinema media player combining **VLC-grade playback controls** with **true `0 ms` latency German immersion subtitles** — powered by bundled **`ffmpeg-static`**, **Silero VAD**, **NVIDIA Parakeet TDT 0.6B v2** look-ahead pre-transcription, and authentic **Hochdeutsch (`de-DE`)** pronunciation audio.
+A standalone, cross-platform cinema media player combining **VLC-grade playback controls** with **true `0 ms` latency multi-language immersion subtitles across 42 language pairs** (`EN`, `DE`, `ES`, `IT`, `UR`, `HI`, `AR`) — powered by bundled **`ffmpeg-static`**, **Silero VAD**, **Parakeet TDT 0.6B v2** (English) + **Whisper Large-v3-Turbo** (multilingual), a **Universal Concept Hub**, **Context-Aware WSD**, and **Urdu ↔ Hindi ↔ Roman** script bridging.
 
 ## Download Pre-Built Installers (Windows, macOS & Linux)
 
-Download ready-to-run installers directly from **[GitHub Releases](https://github.com/budhwani23/DeutschStream/releases/latest)**:
+Download ready-to-run installers from **[GitHub Releases](https://github.com/budhwani23/DeutschStream/releases/latest)**:
 
-- **Windows (x64):** `DeutschStream-Setup-*.exe` (NSIS Installer) or `DeutschStream-Portable-*.exe`
-- **macOS (Apple Silicon & Intel):** `DeutschStream-*-mac-arm64.dmg` (M1–M4) / `DeutschStream-*-mac-x64.dmg` (Intel)
-- **Linux (x64):** `DeutschStream-*-linux-*.AppImage` or `DeutschStream-*-linux-*.deb`
-
-*(All releases: [github.com/budhwani23/DeutschStream/releases](https://github.com/budhwani23/DeutschStream/releases))*
+- **Windows (x64):** `LinguaStream-Setup-*.exe` (NSIS Installer) or `LinguaStream-Portable-*.exe`
+- **macOS (Apple Silicon & Intel):** `LinguaStream-*-mac-arm64.dmg` (M1–M4) / `LinguaStream-*-mac-x64.dmg` (Intel)
+- **Linux (x64):** `LinguaStream-*-linux-*.AppImage` or `LinguaStream-*-linux-*.deb`
 
 ---
 
-## Run or Build From Source
+## Run, Test & Build From Source
 
 ```bash
 cd desktop
@@ -22,30 +20,24 @@ npm install
 npm start
 ```
 
-### Run Tests
+### Run Full Automated Test Suite (Includes 42-Pair Matrix & Live Electron E2E)
 ```bash
-npm test          # 28-test backend, FFmpeg, media server, TTS & engine suite (~3s)
-npm run test:e2e  # 14-test live Electron E2E suite
-npm run test:all  # Full 42-test suite
+npm test          # Fast backend, 42-pair matrix, WSD, TTS & FFmpeg suite (~3s)
+npm run test:e2e  # Live Electron E2E suite
+npm run test:all  # Complete test suite
 ```
 
 ### Build Local Platform Installer
 ```bash
 npm run dist:win    # Windows Setup .exe + Portable .exe
-npm run dist:mac    # macOS .dmg + .zip (arm64 + x64)
+npm run dist:mac    # macOS .dmg + .zip
 npm run dist:linux  # Linux .AppImage + .deb
 ```
 
----
-
-## Features
-- **Native Cinema UI:** Full-bleed edge-to-edge canvas, auto-hiding frosted-obsidian OSC, hover-expanding chapter scrubber, dual-column Audio & Subtitles popover, and right-side Up Next playlist inspector.
-- **Multi-Track Audio & Subtitle Switcher:** Pick between embedded MKV/MP4 audio tracks (e.g., English vs. German dub / 5.1) and subtitle tracks (including automatic 0 ms AI fallback for Blu-ray PGS / DVD VobSub bitmap tracks).
-- **4K HEVC (H.265) / VP9 / AV1 MKV Passthrough:** Remuxes H.264, HEVC (`hvc1`), VP9, and AV1 MKVs with `-c:v copy` (~0% CPU) + NVIDIA NVENC fallback for legacy codecs.
-- **200% VLC Audio Boost + 5-Band Equalizer:** Web Audio `GainNode` boost up to `200%` + 5-band EQ (`60Hz–14kHz`) with **Dialogue**, **Cinema**, and **Night** presets.
-- **Season Playlist, Auto-Next & Resume Memory:** Auto-discovers natural-sorted sibling episodes (`Ep1 → Ep2 → Ep10`), saves resume positions (`~/.deutschstream/playback-history.json`), and lists Continue Watching on launch.
-- **MKV Chapters, Aspect / Crop, Network Streams & Snapshots:** Chapter ticks + chapter menu (`Shift+←`/`Shift+→`), `16:9` / `21:9` / `4:3` / `Fill` crop, HTTP / HLS (`.m3u8`) / RTSP streams, and PNG frame snapshots.
-- **Authentic German (`de-DE`) Audio & Learning Loop:** Native German TTS cached locally for 0 ms offline replay, immersion slider (`1%–100%`), hover tooltips (`der/die/das`, phonetics, audio), caption history (`◀`/`▶`), native `0.7x` slow-replay quizzes, Word Summary, and 2-way Chrome SM-2 sync.
+### Compile Custom 5,000-Word Kaikki/Wiktionary Packs
+```bash
+node tools/build-lang-pack.js --kaikki ./kaikki-English.jsonl --source en --target es --out ~/.linguastream/packs/en-es.json
+```
 
 ## Keyboard Shortcuts
 - **`Ctrl+O`** — Open Video(s)

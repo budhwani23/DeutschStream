@@ -60,13 +60,13 @@
       />
     </g>
 
-    <!-- Refined German Tricolor Subtitle Ribbon along lower cinema edge -->
+    <!-- Refined Universal Multilingual Subtitle Ribbon along lower cinema edge -->
     <g transform="translate(262, 754)">
       <!-- Subtle caption track bar -->
       <rect x="0" y="0" width="500" height="44" rx="22" fill="#06070a" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.10" stroke-width="3" />
-      <!-- Minimal German tricolor immersion indicator bar -->
-      <rect x="28" y="15" width="136" height="14" rx="7" fill="#2a2d38" />
-      <rect x="182" y="15" width="136" height="14" rx="7" fill="#e11d48" />
+      <!-- Minimal universal spectrum immersion bars (sky · coral · amber) -->
+      <rect x="28" y="15" width="136" height="14" rx="7" fill="#38bdf8" />
+      <rect x="182" y="15" width="136" height="14" rx="7" fill="#fb7185" />
       <rect x="336" y="15" width="136" height="14" rx="7" fill="#f5a623" />
     </g>
   </g>

@@ -1,10 +1,10 @@
 {
-  "name": "deutschstream-player",
-  "version": "3.1.0",
-  "description": "DeutschStream VLC-Pro Zero-Latency Desktop Media Player — 0ms look-ahead Parakeet subtitles, multi-track audio/subs, 4K HEVC passthrough, 200% boost + EQ, playlist + resume memory, chapters, network streams & authentic German pronunciation",
-  "author": "DeutschStream <deutschstream@users.noreply.github.com>",
+  "name": "linguastream-player",
+  "version": "3.2.0",
+  "description": "LinguaStream — Universal Zero-Latency Multi-Language Cinema Media Player (42 language pairs: EN/DE/ES/IT/UR/HI/AR, Parakeet + Whisper Turbo 0ms subtitles, Urdu-Hindi script bridge, context-aware WSD & VLC-Pro playback)",
+  "author": "LinguaStream <linguastream@users.noreply.github.com>",
   "homepage": "https://github.com/budhwani23/DeutschStream",
-  "desktopName": "deutschstream.desktop",
+  "desktopName": "linguastream.desktop",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -25,8 +25,8 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "com.deutschstream.player",
-    "productName": "DeutschStream",
+    "appId": "com.linguastream.player",
+    "productName": "LinguaStream",
     "directories": {
       "buildResources": "build",
       "output": "dist"
@@ -44,7 +44,7 @@
       "syncServer.js",
       "player/**/*",
       "engine/**/*",
-      "data/packs/**/*",
+      "data/**/*",
       "store/**/*",
       "bridges/subtitleExtractor.js",
       "build/icon.png",
@@ -91,10 +91,10 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "artifactName": "DeutschStream-Setup-${version}-win-${arch}.${ext}"
+      "artifactName": "LinguaStream-Setup-${version}-win-${arch}.${ext}"
     },
     "portable": {
-      "artifactName": "DeutschStream-Portable-${version}-win-${arch}.${ext}"
+      "artifactName": "LinguaStream-Portable-${version}-win-${arch}.${ext}"
     },
     "mac": {
       "icon": "build/icon.icns",
@@ -103,13 +103,13 @@
         "dmg",
         "zip"
       ],
-      "artifactName": "DeutschStream-${version}-mac-${arch}.${ext}"
+      "artifactName": "LinguaStream-${version}-mac-${arch}.${ext}"
     },
     "linux": {
       "icon": "build/icon.png",
       "category": "AudioVideo;Video;Player",
       "syncDesktopName": true,
-      "maintainer": "DeutschStream <deutschstream@users.noreply.github.com>",
+      "maintainer": "LinguaStream <linguastream@users.noreply.github.com>",
       "target": [
         {
           "target": "AppImage",
@@ -120,7 +120,7 @@
           "arch": ["x64"]
         }
       ],
-      "artifactName": "DeutschStream-${version}-linux-${arch}.${ext}"
+      "artifactName": "LinguaStream-${version}-linux-${arch}.${ext}"
     },
     "publish": [
       {

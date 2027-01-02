@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeutschStream</title>
+  <title>LinguaStream</title>
   <link rel="stylesheet" href="../../extension/ui/overlay.css" />
   <link rel="stylesheet" href="player.css" />
 </head>
@@ -24,7 +24,7 @@
               <polygon points="11.5,9.5 18.5,14 11.5,18.5" fill="currentColor" stroke="none" />
             </svg>
           </div>
-          <h1 class="dsp-empty-title">DeutschStream</h1>
+          <h1 class="dsp-empty-title">LinguaStream</h1>
           <p class="dsp-empty-sub">Drop a video file here to start playing</p>
 
           <div class="dsp-empty-actions">
@@ -175,14 +175,34 @@
         <input type="range" id="immersionSlider" min="1" max="100" value="20" class="dsp-flat-slider" />
 
         <div class="dsp-pop-section">
-          <div class="dsp-field-label">Language Pair (Source → Target)</div>
-          <div id="langPairPills" class="dsp-pair-grid">
-            <button type="button" class="dsp-seg-btn" data-pair="en->de">EN → DE</button>
-            <button type="button" class="dsp-seg-btn" data-pair="en->es">EN → ES</button>
-            <button type="button" class="dsp-seg-btn" data-pair="en->it">EN → IT</button>
-            <button type="button" class="dsp-seg-btn" data-pair="ur->de">UR → DE</button>
-            <button type="button" class="dsp-seg-btn" data-pair="hi->de">HI → DE</button>
-            <button type="button" class="dsp-seg-btn" data-pair="ar->de">AR → DE</button>
+          <div class="dsp-field-label">Video Language → Learn Language (42 Pairs)</div>
+          <div class="dsp-lang-pickers">
+            <select id="sourceLangSelect" class="dsp-lang-select" aria-label="Video Source Language">
+              <option value="en">English</option>
+              <option value="de">German (Deutsch)</option>
+              <option value="es">Spanish (Español)</option>
+              <option value="it">Italian (Italiano)</option>
+              <option value="ur">Urdu (اردو)</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="ar">Arabic (العربية)</option>
+            </select>
+            <button type="button" id="swapLangBtn" class="dsp-icon-btn dsp-swap-btn" title="Swap Source &amp; Target Languages">
+              <svg class="dsp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9" />
+                <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                <polyline points="7 23 3 19 7 15" />
+                <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+              </svg>
+            </button>
+            <select id="targetLangSelect" class="dsp-lang-select" aria-label="Target Learning Language">
+              <option value="de">German (Deutsch)</option>
+              <option value="en">English</option>
+              <option value="es">Spanish (Español)</option>
+              <option value="it">Italian (Italiano)</option>
+              <option value="ur">Urdu (اردو)</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="ar">Arabic (العربية)</option>
+            </select>
           </div>
         </div>
 
@@ -440,7 +460,7 @@
                 </svg>
               </button>
 
-              <button type="button" id="immersionToggleBtn" class="dsp-de-pill" title="German Immersion Settings">
+              <button type="button" id="immersionToggleBtn" class="dsp-de-pill" title="Language Immersion Settings">
                 <span class="dsp-de-dot" aria-hidden="true"></span>
                 <span id="dePillText">DE 20%</span>
               </button>

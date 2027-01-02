@@ -276,6 +276,7 @@
         if (tok.replaced) {
           const span = document.createElement("span");
           span.className = `ds-de-word ds-status-${tok.status || "new"}`;
+          span.setAttribute("dir", tok.tgtDir || "ltr");
           span.textContent = tok.text;
 
           const tooltip = document.createElement("span");
@@ -584,7 +585,9 @@
     const dePillText = document.getElementById("dePillText");
     const immersionSlider = document.getElementById("immersionSlider");
     const sliderReadout = document.getElementById("sliderReadout");
-    const langPairBtns = Array.from(document.querySelectorAll("[data-pair]"));
+    const sourceLangSelect = document.getElementById("sourceLangSelect");
+    const targetLangSelect = document.getElementById("targetLangSelect");
+    const swapLangBtn = document.getElementById("swapLangBtn");
     const scriptBridgeSection = document.getElementById("scriptBridgeSection");
     const scriptBtns = Array.from(document.querySelectorAll("[data-script]"));
     const asrEngineLabel = document.getElementById("asrEngineLabel");
@@ -853,10 +856,15 @@
       }
     }
 
+    function updateLangPickerUi() {
+      if (sourceLangSelect) sourceLangSelect.value = (activePairMeta && activePairMeta.source) || "en";
+      if (targetLangSelect) targetLangSelect.value = (activePairMeta && activePairMeta.target) || "de";
+    }
+
     function hydrateControls() {
       const pct = Math.min(100, Math.max(1, Number(settings.immersionPercent) || 20));
       updateImmersionUi(pct);
-      updateSegmented(langPairBtns, "pair", activePairId);
+      updateLangPickerUi();
       updateScriptAndAsrUi();
       updateAlignerUi(settings.contextAlignerMode || "heuristic");
       ollamaModelInput.value = settings.ollamaModel || "qwen2.5:3b";
@@ -1279,7 +1287,7 @@
         replacer.setLanguagePack(res.languagePack, { pairId: activePairId });
       }
       vocabTracker.setVocab(res.vocab || {});
-      updateSegmented(langPairBtns, "pair", activePairId);
+      updateLangPickerUi();
       updateScriptAndAsrUi();
       updateImmersionUi(settings.immersionPercent || 20);
       lastCueKey = "";
@@ -1408,7 +1416,7 @@
       document.body.classList.remove("dsp-empty");
       dropZone.classList.add("ds-hidden");
       fileTitleLabel.textContent = media.fileName;
-      document.title = `${media.fileName} — DeutschStream`;
+      document.title = `${media.fileName} — LinguaStream`;
 
       renderPlaylistUi();
       renderTracksMenu();
@@ -1733,22 +1741,35 @@
       togglePopover(eqPanel, eqToggleBtn);
     });
 
-    // Language Immersion, Pair Switcher & Context Aligner Actions
-    langPairBtns.forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const pairStr = String(btn.dataset.pair || "en->de");
-        const [src, tgt] = pairStr.split("->");
-        await switchLanguagePair(src, tgt);
-      });
+    // Language Immersion, 2-Picker Any-to-Any Switcher & Context Aligner Actions
+    sourceLangSelect.addEventListener("change", async () => {
+      const nextSrc = sourceLangSelect.value;
+      let nextTgt = targetLangSelect.value;
+      if (nextSrc === nextTgt) {
+        nextTgt = nextSrc === "en" ? "de" : "en";
+      }
+      await switchLanguagePair(nextSrc, nextTgt);
+    });
+    targetLangSelect.addEventListener("change", async () => {
+      let nextSrc = sourceLangSelect.value;
+      const nextTgt = targetLangSelect.value;
+      if (nextSrc === nextTgt) {
+        nextSrc = nextTgt === "en" ? "de" : "en";
+      }
+      await switchLanguagePair(nextSrc, nextTgt);
+    });
+    swapLangBtn.addEventListener("click", async () => {
+      await switchLanguagePair(targetLangSelect.value, sourceLangSelect.value);
     });
 
     async function applyHindustaniScript(sc) {
       const next = sc || "native";
+      const keepPct = Number(settings.immersionPercent) || 20;
       settings.hindustaniScript = next;
       updateScriptAndAsrUi();
       lastCueKey = "";
       renderCurrentCue(true);
-      settings = await api.saveSettings({ hindustaniScript: next });
+      settings = { ...(await api.saveSettings({ hindustaniScript: next })), immersionPercent: keepPct };
     }
 
     scriptBtns.forEach((btn) => {
