@@ -585,6 +585,9 @@
     const immersionSlider = document.getElementById("immersionSlider");
     const sliderReadout = document.getElementById("sliderReadout");
     const langPairBtns = Array.from(document.querySelectorAll("[data-pair]"));
+    const scriptBridgeSection = document.getElementById("scriptBridgeSection");
+    const scriptBtns = Array.from(document.querySelectorAll("[data-script]"));
+    const asrEngineLabel = document.getElementById("asrEngineLabel");
     const alignerBtns = Array.from(document.querySelectorAll("[data-aligner]"));
     const ollamaConfigBox = document.getElementById("ollamaConfigBox");
     const ollamaModelInput = document.getElementById("ollamaModelInput");
@@ -827,10 +830,34 @@
       offsetReadout.textContent = `${v > 0 ? "+" : ""}${v.toFixed(v % 1 === 0 ? 1 : 2)}s`;
     }
 
+    function updateScriptAndAsrUi() {
+      const src = (activePairMeta && activePairMeta.source) || "en";
+      const isHindustani = src === "ur" || src === "hi";
+      scriptBridgeSection.classList.toggle("ds-hidden", !isHindustani);
+      const curScript = settings.hindustaniScript || "native";
+      updateSegmented(scriptBtns, "script", curScript);
+
+      // Update subtitle direction dynamically based on chosen Hindustani display script or source language!
+      let dir = (activePairMeta && activePairMeta.srcDir) || "ltr";
+      if (isHindustani) {
+        if (curScript === "urdu") dir = "rtl";
+        else if (curScript === "hindi" || curScript === "roman") dir = "ltr";
+      }
+      overlay.subtitleBox.setAttribute("dir", dir);
+
+      if (asrEngineLabel) {
+        asrEngineLabel.textContent =
+          src === "en"
+            ? "Look-Ahead AI Engine (Parakeet EN)"
+            : `Look-Ahead AI Engine (Whisper Turbo ${src.toUpperCase()})`;
+      }
+    }
+
     function hydrateControls() {
       const pct = Math.min(100, Math.max(1, Number(settings.immersionPercent) || 20));
       updateImmersionUi(pct);
       updateSegmented(langPairBtns, "pair", activePairId);
+      updateScriptAndAsrUi();
       updateAlignerUi(settings.contextAlignerMode || "heuristic");
       ollamaModelInput.value = settings.ollamaModel || "qwen2.5:3b";
       llmApiKeyInput.value = settings.llmApiKey || "";
@@ -970,7 +997,19 @@
     function renderCueObject(cue, record) {
       if (!cue || !cue.text) return;
       const cueKey = `${Math.round((Number(cue.startTime) || 0) * 10)}|${String(cue.text).trim()}`;
-      const result = replacer.processCue(cue.text, {
+      let displaySourceText = cue.text;
+      const src = (activePairMeta && activePairMeta.source) || "en";
+      if (
+        (src === "ur" || src === "hi") &&
+        DS.ScriptBridge &&
+        typeof DS.ScriptBridge.convertHindustaniScript === "function"
+      ) {
+        const prefScript = settings.hindustaniScript || "native";
+        const effectiveScript = prefScript === "native" ? (src === "ur" ? "urdu" : "hindi") : prefScript;
+        displaySourceText = DS.ScriptBridge.convertHindustaniScript(cue.text, effectiveScript);
+      }
+
+      const result = replacer.processCue(displaySourceText, {
         immersionPercent: settings.immersionPercent,
         vocab: vocabTracker.getVocab(),
         cue,
@@ -1241,6 +1280,7 @@
       }
       vocabTracker.setVocab(res.vocab || {});
       updateSegmented(langPairBtns, "pair", activePairId);
+      updateScriptAndAsrUi();
       updateImmersionUi(settings.immersionPercent || 20);
       lastCueKey = "";
       renderCurrentCue(true);
@@ -1281,9 +1321,11 @@
     async function engageLookahead(media, startAtSec) {
       if (!media || media.isNetwork) return;
       setBadge("AI Look-Ahead…", "working");
+      const srcLang = (activePairMeta && activePairMeta.source) || "en";
+      const engineName = srcLang === "en" ? "Parakeet" : `Whisper Turbo (${srcLang.toUpperCase()})`;
       const bitmapNote = media.bitmapOnlySubtitles
-        ? "Blu-ray PGS detected — pre-transcribing with Parakeet AI…"
-        : "Pre-transcribing first 25s ahead of playback…";
+        ? `Blu-ray PGS detected — pre-transcribing with ${engineName}…`
+        : `Pre-transcribing first 25s ahead (${engineName})…`;
       subStatusLabel.textContent = bitmapNote;
       overlay.showReplayBanner(bitmapNote);
 
@@ -1292,7 +1334,8 @@
         media.filePath,
         dur,
         startAtSec || 0,
-        timeline.audioTrackIndex
+        timeline.audioTrackIndex,
+        srcLang
       );
       overlay.hideReplayBanner();
 
@@ -1699,6 +1742,22 @@
       });
     });
 
+    async function applyHindustaniScript(sc) {
+      const next = sc || "native";
+      settings.hindustaniScript = next;
+      updateScriptAndAsrUi();
+      lastCueKey = "";
+      renderCurrentCue(true);
+      settings = await api.saveSettings({ hindustaniScript: next });
+    }
+
+    scriptBtns.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        await applyHindustaniScript(btn.dataset.script || "native");
+        showOsd(`Script: ${btn.textContent}`);
+      });
+    });
+
     alignerBtns.forEach((btn) => {
       btn.addEventListener("click", async () => {
         const mode = btn.dataset.aligner || "heuristic";
@@ -2074,6 +2133,7 @@
       },
       setLanguagePair: (src, tgt) => switchLanguagePair(src, tgt),
       getLanguagePair: () => activePairId,
+      setHindustaniScript: (sc) => applyHindustaniScript(sc),
       getState: () => ({
         currentTime: timeline.currentTime,
         duration: timeline.duration,

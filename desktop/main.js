@@ -101,10 +101,13 @@ async function openVideoFile(filePath) {
   // Note: If embedded tracks are ONLY Blu-ray PGS / DVD VobSub bitmaps, skip bitmap extraction and use AI Look-Ahead!
   let subtitle = null;
   let bitmapOnlySubtitles = false;
+  const curSettings = localStore.getSettings();
+  const activeSourceLang = curSettings.sourceLang || "en";
   try {
-    subtitle = (await autoExtractor.resolveForMedia(filePath)) || loadCachedSrt(filePath);
+    subtitle =
+      (await autoExtractor.resolveForMedia(filePath)) || loadCachedSrt(filePath, activeSourceLang);
   } catch (_) {
-    subtitle = loadCachedSrt(filePath);
+    subtitle = loadCachedSrt(filePath, activeSourceLang);
   }
   if (!subtitle && info.hasSubtitles && !info.hasTextSubtitles) {
     bitmapOnlySubtitles = true;
@@ -355,10 +358,12 @@ function setupIpc() {
       return { ok: false, error: "No active video file" };
     }
     const settings = localStore.getSettings();
+    const sourceLang = (payload && payload.sourceLang) || settings.sourceLang || "en";
     return lookahead.startForFile(payload.filePath, payload.duration, {
       startAtSec: payload.startAtSec || 0,
       audioTrackIndex: payload.audioTrackIndex || 0,
       device: settings.asrDevice || "cpu",
+      sourceLang,
     });
   });
 

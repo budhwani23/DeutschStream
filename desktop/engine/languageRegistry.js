@@ -123,10 +123,17 @@
     return s.toLowerCase();
   }
 
+  const ScriptBridge =
+    (typeof module !== "undefined" && module.exports
+      ? require("./scriptBridge")
+      : global.DeutschStream && global.DeutschStream.ScriptBridge) || null;
+
   /**
-   * Generates fallback candidate lookup stems for morphologically rich languages
-   * (e.g. Arabic attached definite article 'ال' and conjunctions 'و','ب','ل','ف',
-   * or English plural/verb suffixes when not explicitly in lemmaMap).
+   * Generates fallback candidate lookup stems for morphologically rich languages:
+   * - Arabic: strips compound proclitics (وبالـ / والـ / بالـ / الـ / و / ب / ل / ف / س)
+   *   AND possessive/plural enclitics (هم / هن / كم / نا / ها / ون / ين / ات / ان / ه / ي / ك)
+   * - Urdu & Hindi: oblique plural endings + cross-script Urdu<->Hindi<->Roman bridge!
+   * - English: regular plural / -ed / -ing stems.
    */
   function getSourceLookupCandidates(rawToken, sourceLang) {
     const norm = normalizeSourceToken(rawToken, sourceLang);
@@ -135,11 +142,38 @@
     const lang = String(sourceLang || "en").toLowerCase();
 
     if (lang === "ar") {
-      // Strip attached prefixes: والـ / بالـ / كالـ / فالـ / الـ / و / ب / ل / ف
-      const prefixes = ["وال", "بال", "كال", "فال", "ال", "لل", "و", "ب", "ف", "ل"];
+      const prefixes = ["وبال", "وكال", "وفال", "وال", "بال", "كال", "فال", "ال", "لل", "و", "ب", "ف", "ل", "س"];
+      const suffixes = ["هم", "هن", "كم", "نا", "ها", "ون", "ين", "ات", "ان", "ه", "ي", "ك"];
+      const baseStems = [norm];
+
       for (const p of prefixes) {
         if (norm.startsWith(p) && norm.length - p.length >= 2) {
-          out.push(norm.slice(p.length));
+          const stem = norm.slice(p.length);
+          out.push(stem);
+          baseStems.push(stem);
+        }
+      }
+      for (const st of baseStems) {
+        for (const suf of suffixes) {
+          if (st.endsWith(suf) && st.length - suf.length >= 2) {
+            out.push(st.slice(0, -suf.length));
+          }
+        }
+      }
+    } else if (lang === "ur") {
+      if (norm.endsWith("وں") && norm.length > 3) out.push(norm.slice(0, -2));
+      if (norm.endsWith("یں") && norm.length > 3) out.push(norm.slice(0, -2));
+      if (ScriptBridge && typeof ScriptBridge.getCrossScriptEquivalents === "function") {
+        for (const eq of ScriptBridge.getCrossScriptEquivalents(norm, "ur")) {
+          out.push(normalizeSourceToken(eq, "ur"));
+        }
+      }
+    } else if (lang === "hi") {
+      if (norm.endsWith("ों") && norm.length > 2) out.push(norm.slice(0, -2));
+      if (norm.endsWith("ें") && norm.length > 2) out.push(norm.slice(0, -2));
+      if (ScriptBridge && typeof ScriptBridge.getCrossScriptEquivalents === "function") {
+        for (const eq of ScriptBridge.getCrossScriptEquivalents(norm, "hi")) {
+          out.push(normalizeSourceToken(eq, "hi"));
         }
       }
     } else if (lang === "en") {

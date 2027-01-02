@@ -26,12 +26,13 @@ contextBridge.exposeInMainWorld("dsPlayer", {
   saveResume: (filePath, position, duration, audioTrackIndex) =>
     ipcRenderer.send("ds:save-resume", { filePath, position, duration, audioTrackIndex }),
   notifySeek: (seconds) => ipcRenderer.send("ds:lookahead-seek", Number(seconds) || 0),
-  startLookahead: (filePath, duration, startAtSec, audioTrackIndex) =>
+  startLookahead: (filePath, duration, startAtSec, audioTrackIndex, sourceLang) =>
     ipcRenderer.invoke("ds:start-lookahead", {
       filePath,
       duration,
       startAtSec,
       audioTrackIndex: audioTrackIndex || 0,
+      sourceLang: sourceLang || "en",
     }),
   getGermanAudio: (text, locale) =>
     ipcRenderer.invoke("ds:speak-german", { text, locale: locale || "de-DE" }),

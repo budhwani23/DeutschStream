@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS = {
   enabled: true,
   sourceLang: "en",
   targetLang: "de",
+  hindustaniScript: "native", // "native" | "urdu" | "hindi" | "roman"
   immersionPercent: 20,
   quizIntervalMinutes: 5,
   asrDevice: "cpu", // "cpu" | "gpu"

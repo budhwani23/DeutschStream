@@ -73,15 +73,17 @@ function computeMediaFingerprint(filePath) {
   return hash.digest("hex").slice(0, 24);
 }
 
-function getCachePathForMedia(filePath) {
+function getCachePathForMedia(filePath, sourceLang) {
   const fp = computeMediaFingerprint(filePath);
-  return path.join(SUB_CACHE_DIR, `${fp}.srt`);
+  const lang = String(sourceLang || "en").toLowerCase().replace(/[^a-z]/g, "");
+  const suffix = !lang || lang === "en" ? "" : `_${lang}`;
+  return path.join(SUB_CACHE_DIR, `${fp}${suffix}.srt`);
 }
 
-function loadCachedSrt(filePath) {
+function loadCachedSrt(filePath, sourceLang) {
   try {
     if (!filePath || !fs.existsSync(filePath)) return null;
-    const cachePath = getCachePathForMedia(filePath);
+    const cachePath = getCachePathForMedia(filePath, sourceLang);
     if (!fs.existsSync(cachePath)) return null;
     const content = fs.readFileSync(cachePath, "utf8");
     if (!content.includes("-->")) return null;
@@ -96,7 +98,7 @@ function loadCachedSrt(filePath) {
   }
 }
 
-function saveCachedSrt(filePath, cues) {
+function saveCachedSrt(filePath, cues, sourceLang) {
   try {
     if (!filePath || !fs.existsSync(filePath) || !Array.isArray(cues) || cues.length === 0) {
       return null;
@@ -104,7 +106,7 @@ function saveCachedSrt(filePath, cues) {
     if (!fs.existsSync(SUB_CACHE_DIR)) {
       fs.mkdirSync(SUB_CACHE_DIR, { recursive: true });
     }
-    const cachePath = getCachePathForMedia(filePath);
+    const cachePath = getCachePathForMedia(filePath, sourceLang);
     const srt = cuesToSrt(cues);
     fs.writeFileSync(cachePath, srt, "utf8");
     return cachePath;

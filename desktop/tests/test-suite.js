@@ -42,11 +42,13 @@ const {
 const { LocalMediaServer, PASSTHROUGH_VIDEO_CODECS } = require(path.join(DESKTOP_DIR, "player/mediaServer"));
 const germanTts = require(path.join(DESKTOP_DIR, "player/germanTts"));
 const ttsEngine = require(path.join(DESKTOP_DIR, "engine/ttsEngine"));
+const scriptBridge = require(path.join(DESKTOP_DIR, "engine/scriptBridge"));
 const langRegistry = require(path.join(DESKTOP_DIR, "engine/languageRegistry"));
 const { MultiReplacerEngine } = require(path.join(DESKTOP_DIR, "engine/multiReplacer"));
 const { loadLanguagePack } = require(path.join(DESKTOP_DIR, "engine/packLoader"));
 const contextAligner = require(path.join(DESKTOP_DIR, "engine/contextAligner"));
 const packBuilder = require(path.join(DESKTOP_DIR, "tools/build-lang-pack"));
+const lookaheadWorker = require(path.join(DESKTOP_DIR, "player/lookaheadWorker"));
 const subtitleCache = require(path.join(DESKTOP_DIR, "player/subtitleCache"));
 const playbackHistory = require(path.join(DESKTOP_DIR, "player/playbackHistory"));
 const { AutoSubtitleExtractor, fileUriToPath } = require(path.join(DESKTOP_DIR, "bridges/subtitleExtractor"));
@@ -289,6 +291,7 @@ async function main() {
       "bridges/subtitleExtractor.js",
       "player/ffmpegUtil.js",
       "player/germanTts.js",
+      "engine/scriptBridge.js",
       "engine/languageRegistry.js",
       "engine/ttsEngine.js",
       "engine/multiReplacer.js",
@@ -1061,6 +1064,80 @@ async function main() {
     } finally {
       mockOllama.close();
     }
+  });
+
+  // --------------------------------------------------------------------------
+  // SUITE 13: Phase 4 — Multilingual Whisper Turbo Routing & Lang-Tagged Cache
+  // --------------------------------------------------------------------------
+  suite("13. Phase 4: Multilingual ASR Routing (Parakeet vs Whisper Turbo) & Lang Cache");
+
+  await test("selectAsrEngine routes EN to Parakeet and UR/HI/AR/ES/IT to Whisper Large-v3-Turbo", () => {
+    const en = lookaheadWorker.selectAsrEngine("en");
+    assert.strictEqual(en.engine, "parakeet");
+    assert.strictEqual(en.language, "en");
+
+    for (const lang of ["ur", "hi", "ar", "es", "it"]) {
+      const w = lookaheadWorker.selectAsrEngine(lang);
+      assert.strictEqual(w.engine, "whisper-turbo");
+      assert.strictEqual(w.language, lang);
+      assert.strictEqual(w.files.length, 3);
+    }
+
+    // Sentence splitting on Urdu (۔) and Hindi (।) terminators
+    const urSplit = lookaheadWorker.splitSegmentIntoReadableCues(
+      "آج کا فیصلہ بہت اہم ہے اور ہم سب گھر جا رہے ہیں ۔ کل بارش ہوگی اور ہم کتاب پڑھیں گے ۔",
+      0,
+      8,
+      10
+    );
+    assert.ok(urSplit.length >= 2, `Expected Urdu segment split into >=2 cues, got ${urSplit.length}`);
+  });
+
+  await test("subtitleCache isolates per-source-language transcripts for the same video file", () => {
+    const pEn = subtitleCache.saveCachedSrt(fixtures.ep1Mkv, [{ startTime: 0, endTime: 2, text: "English line" }], "en");
+    const pUr = subtitleCache.saveCachedSrt(fixtures.ep1Mkv, [{ startTime: 0, endTime: 2, text: "اردو سطر" }], "ur");
+    const pAr = subtitleCache.saveCachedSrt(fixtures.ep1Mkv, [{ startTime: 0, endTime: 2, text: "سطر عربي" }], "ar");
+    assert.notStrictEqual(pEn, pUr);
+    assert.notStrictEqual(pUr, pAr);
+    assert.ok(subtitleCache.loadCachedSrt(fixtures.ep1Mkv, "en").content.includes("English line"));
+    assert.ok(subtitleCache.loadCachedSrt(fixtures.ep1Mkv, "ur").content.includes("اردو سطر"));
+    assert.ok(subtitleCache.loadCachedSrt(fixtures.ep1Mkv, "ar").content.includes("سطر عربي"));
+  });
+
+  // --------------------------------------------------------------------------
+  // SUITE 14: Phase 5 — Urdu<->Hindi<->Roman Script Bridge & Deep Arabic Morphology
+  // --------------------------------------------------------------------------
+  suite("14. Phase 5: Urdu/Hindi Script Bridge & Deep Arabic Morphology");
+
+  await test("scriptBridge converts cleanly between Hindi Devanagari, Urdu Nastaliq & Roman", () => {
+    assert.strictEqual(scriptBridge.detectScript("آج کا فیصلہ"), "urdu");
+    assert.strictEqual(scriptBridge.detectScript("आज का फैसला"), "hindi");
+    assert.strictEqual(scriptBridge.detectScript("الكتاب مهم"), "arabic");
+    assert.strictEqual(scriptBridge.detectScript("aaj ka faisla"), "latin");
+
+    const hiToUr = scriptBridge.convertHindustaniScript("आज का फैसला बहुत अहम है।", "urdu");
+    assert.ok(hiToUr.includes("آج") && hiToUr.includes("فیصلہ") && hiToUr.includes("۔"), `Unexpected HI->UR: ${hiToUr}`);
+
+    const urToHi = scriptBridge.convertHindustaniScript("آج کا فیصلہ بہت اہم ہے؟", "hindi");
+    assert.ok(urToHi.includes("आज") && urToHi.includes("फैसला") && urToHi.includes("?"), `Unexpected UR->HI: ${urToHi}`);
+
+    const urToRom = scriptBridge.convertHindustaniScript("آج کا فیصلہ بہت اہم ہے", "roman");
+    assert.ok(urToRom.includes("aaj") && urToRom.includes("faisla") && urToRom.includes("hai"), `Unexpected UR->Roman: ${urToRom}`);
+  });
+
+  await test("Cross-script Urdu<->Hindi lookup & deep Arabic proclitic+enclitic stemming resolve cleanly", () => {
+    // Hindi Devanagari cue works directly on UR->DE pack!
+    const urRep = new MultiReplacerEngine(loadLanguagePack("ur->de", EXT_DIR), { pairId: "ur->de" });
+    const crossUr = urRep.processCue("आज का फैसला बहुत बड़ा घर है", { immersionPercent: 100 });
+    assert.ok(crossUr.swapped.some((s) => s.lemma === "entscheidung"), `Expected cross-script Entscheidung: ${crossUr.hybridText}`);
+    assert.ok(crossUr.swapped.some((s) => s.lemma === "haus"), `Expected cross-script Haus: ${crossUr.hybridText}`);
+
+    // Deep Arabic morphology: possessive -ي (كتابي -> كتاب -> Buch), compound والـ + plural ات (والقرارات -> قرار -> Entscheidung)
+    const arRep = new MultiReplacerEngine(loadLanguagePack("ar->de", EXT_DIR), { pairId: "ar->de" });
+    const arMorph = arRep.processCue("كتابي الجديد والقرارات مهمة في المدينة", { immersionPercent: 100 });
+    assert.ok(arMorph.swapped.some((s) => s.lemma === "buch"), `Expected Buch from كتابي: ${arMorph.hybridText}`);
+    assert.ok(arMorph.swapped.some((s) => s.lemma === "entscheidung"), `Expected Entscheidung from والقرارات: ${arMorph.hybridText}`);
+    assert.ok(arMorph.swapped.some((s) => s.lemma === "stadt"), `Expected Stadt from المدينة: ${arMorph.hybridText}`);
   });
 
   // ============================================================================

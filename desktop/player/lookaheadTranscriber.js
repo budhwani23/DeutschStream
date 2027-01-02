@@ -31,6 +31,8 @@ class LookaheadTranscriber {
     this._ready = false;
     this._initPromise = null;
     this._activeDevice = "cpu";
+    this._activeSourceLang = "en";
+    this._activeModelName = "Parakeet TDT 0.6B v2";
 
     this._jobId = 0;
     this._running = false;
@@ -44,12 +46,18 @@ class LookaheadTranscriber {
     this._pendingResolve = null;
   }
 
-  async ensureWorker(device) {
+  async ensureWorker(device, sourceLang) {
     const targetDevice = device || "cpu";
-    if (this._ready && this._worker && this._activeDevice === targetDevice) {
-      return { ok: true, provider: this._activeDevice };
+    const targetLang = String(sourceLang || "en").toLowerCase();
+    if (
+      this._ready &&
+      this._worker &&
+      this._activeDevice === targetDevice &&
+      this._activeSourceLang === targetLang
+    ) {
+      return { ok: true, provider: this._activeDevice, modelName: this._activeModelName, sourceLang: targetLang };
     }
-    if (this._worker && this._activeDevice !== targetDevice) {
+    if (this._worker && (this._activeDevice !== targetDevice || this._activeSourceLang !== targetLang)) {
       this._terminateWorker();
     }
     if (this._initPromise) return this._initPromise;
@@ -81,7 +89,14 @@ class LookaheadTranscriber {
         } else if (msg.type === "ready") {
           this._ready = true;
           this._activeDevice = msg.provider || "cpu";
-          finish({ ok: true, provider: this._activeDevice });
+          this._activeSourceLang = msg.sourceLang || targetLang;
+          this._activeModelName = msg.modelName || "Parakeet TDT 0.6B v2";
+          finish({
+            ok: true,
+            provider: this._activeDevice,
+            modelName: this._activeModelName,
+            sourceLang: this._activeSourceLang,
+          });
         } else if (msg.type === "chunk-result") {
           if (this._pendingResolve) {
             const fn = this._pendingResolve;
@@ -127,7 +142,7 @@ class LookaheadTranscriber {
         }
       });
 
-      worker.postMessage({ type: "init", config: { device: targetDevice } });
+      worker.postMessage({ type: "init", config: { device: targetDevice, sourceLang: targetLang } });
     });
 
     return this._initPromise;
@@ -168,6 +183,7 @@ class LookaheadTranscriber {
     const jobId = ++this._jobId;
     this._filePath = filePath;
     this._audioTrackIndex = Math.max(0, Number(opts.audioTrackIndex) || 0);
+    this._sourceLang = String(opts.sourceLang || "en").toLowerCase();
     this._duration = Math.max(1, Number(durationSec) || this.chunkSeconds);
     this._totalChunks = Math.max(1, Math.ceil(this._duration / this.chunkSeconds));
     this._priorityChunk = Math.min(
@@ -178,7 +194,7 @@ class LookaheadTranscriber {
     this._cuesByChunk.clear();
     this._running = true;
 
-    const init = await this.ensureWorker(opts.device || "cpu");
+    const init = await this.ensureWorker(opts.device || "cpu", this._sourceLang);
     if (!init || !init.ok || jobId !== this._jobId) {
       this._running = false;
       return { ok: false, error: (init && init.error) || "Worker init failed" };
@@ -196,6 +212,8 @@ class LookaheadTranscriber {
     return {
       ok: true,
       provider: this._activeDevice,
+      modelName: this._activeModelName,
+      sourceLang: this._activeSourceLang,
       cues: this._mergeAllCues(),
       completedChunks: this._completedChunks.size,
       totalChunks: this._totalChunks,
@@ -287,7 +305,7 @@ class LookaheadTranscriber {
     const merged = this._mergeAllCues();
     const isComplete = this._completedChunks.size >= this._totalChunks;
     if (isComplete && merged.length > 0) {
-      saveCachedSrt(this._filePath, merged);
+      saveCachedSrt(this._filePath, merged, this._sourceLang);
     }
 
     this.onCues({

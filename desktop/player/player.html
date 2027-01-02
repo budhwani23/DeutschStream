@@ -186,6 +186,16 @@
           </div>
         </div>
 
+        <div id="scriptBridgeSection" class="dsp-pop-section ds-hidden">
+          <div class="dsp-field-label">Urdu / Hindi Display Script</div>
+          <div id="scriptPills" class="dsp-seg-group">
+            <button type="button" class="dsp-seg-btn" data-script="native">Original</button>
+            <button type="button" class="dsp-seg-btn" data-script="urdu">اردو</button>
+            <button type="button" class="dsp-seg-btn" data-script="hindi">हिन्दी</button>
+            <button type="button" class="dsp-seg-btn" data-script="roman">Roman</button>
+          </div>
+        </div>
+
         <div class="dsp-pop-section">
           <div class="dsp-field-label">Context Meaning (WSD)</div>
           <div id="alignerPills" class="dsp-seg-group">
@@ -214,7 +224,7 @@
         </div>
 
         <div class="dsp-pop-section">
-          <div class="dsp-field-label">Look-Ahead AI Engine (Parakeet)</div>
+          <div id="asrEngineLabel" class="dsp-field-label">Look-Ahead AI Engine (Parakeet)</div>
           <div id="devicePills" class="dsp-seg-group">
             <button type="button" class="dsp-seg-btn" data-device="cpu">CPU</button>
             <button type="button" class="dsp-seg-btn" data-device="gpu">GPU (CUDA)</button>
@@ -475,6 +485,7 @@
   <script src="../../extension/engine/quizTimer.js"></script>
   <script src="../../extension/ui/quizModal.js"></script>
   <script src="../../extension/ui/summaryModal.js"></script>
+  <script src="../engine/scriptBridge.js"></script>
   <script src="../engine/languageRegistry.js"></script>
   <script src="../engine/multiReplacer.js"></script>
   <script src="player.js"></script>

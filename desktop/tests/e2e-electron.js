@@ -640,6 +640,21 @@ async function main() {
 
         await window.__dsPlayerDebug.setLanguagePair("ur", "de");
         const urDir = document.getElementById("subtitleBox").getAttribute("dir");
+        const scriptSectionVisible = !document.getElementById("scriptBridgeSection").classList.contains("ds-hidden");
+        const asrLabelUr = document.getElementById("asrEngineLabel").textContent;
+
+        // Feed a Hindi Devanagari cue into UR->DE -> verify script bridge renders Urdu Nastaliq (RTL) + German,
+        // then switches cleanly to Hindi (LTR) and Roman Urdu (LTR)!
+        window.__dsPlayerDebug.srtAdapter.cues = [
+          { startTime: 0, endTime: 10, text: "आज का फैसला बहुत अहम है।" },
+        ];
+        window.__dsPlayerDebug.renderCurrentCue(true);
+        const urBridgedText = document.getElementById("subtitleBox").innerText;
+
+        await window.__dsPlayerDebug.setHindustaniScript("roman");
+        const romanDir = document.getElementById("subtitleBox").getAttribute("dir");
+        const romanText = document.getElementById("subtitleBox").innerText;
+        await window.__dsPlayerDebug.setHindustaniScript("native");
 
         await window.__dsPlayerDebug.setLanguagePair("en", "de");
         const deDir = document.getElementById("subtitleBox").getAttribute("dir");
@@ -650,6 +665,11 @@ async function main() {
           itPill,
           itSub,
           urDir,
+          scriptSectionVisible,
+          asrLabelUr,
+          urBridgedText,
+          romanDir,
+          romanText,
           deDir,
         };
       })()`);
@@ -660,6 +680,11 @@ async function main() {
       assert.strictEqual(multi.itPill, "IT 55%");
       assert.ok(/decisione|casa|libro|oggi|importante/i.test(multi.itSub), `Expected Italian tokens in: ${multi.itSub}`);
       assert.strictEqual(multi.urDir, "rtl", "Urdu source must flip subtitleBox to dir=rtl");
+      assert.strictEqual(multi.scriptSectionVisible, true, "Urdu/Hindi script toggle must be visible for UR->DE");
+      assert.ok(multi.asrLabelUr.includes("Whisper Turbo UR"), `Expected Whisper Turbo UR label, got: ${multi.asrLabelUr}`);
+      assert.ok(multi.urBridgedText.includes("Entscheidung") || multi.urBridgedText.includes("wichtig"), `Expected German tokens in bridged Urdu cue: ${multi.urBridgedText}`);
+      assert.strictEqual(multi.romanDir, "ltr", "Roman Urdu display script must use dir=ltr");
+      assert.ok(/bahut|hai|ka/i.test(multi.romanText), `Expected Roman Urdu words in: ${multi.romanText}`);
       assert.strictEqual(multi.deDir, "ltr", "English source must restore dir=ltr");
     });
 
