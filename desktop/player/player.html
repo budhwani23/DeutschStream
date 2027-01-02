@@ -166,13 +166,42 @@
         <div id="chapterList" class="dsp-menu-list dsp-scroll-list"></div>
       </div>
 
-      <!-- 3. German Immersion Popover (DE) -->
-      <div id="immersionPanel" class="dsp-popover dsp-immersion-popover ds-hidden" role="dialog" aria-label="German Immersion">
+      <!-- 3. Language Immersion & Context Meaning Popover -->
+      <div id="immersionPanel" class="dsp-popover dsp-immersion-popover ds-hidden" role="dialog" aria-label="Language Immersion">
         <div class="dsp-pop-heading-row">
-          <span class="dsp-pop-heading">German Immersion</span>
+          <span id="immersionTitle" class="dsp-pop-heading">Language Immersion</span>
           <span id="sliderReadout" class="dsp-accent-val">20%</span>
         </div>
         <input type="range" id="immersionSlider" min="1" max="100" value="20" class="dsp-flat-slider" />
+
+        <div class="dsp-pop-section">
+          <div class="dsp-field-label">Language Pair (Source → Target)</div>
+          <div id="langPairPills" class="dsp-pair-grid">
+            <button type="button" class="dsp-seg-btn" data-pair="en->de">EN → DE</button>
+            <button type="button" class="dsp-seg-btn" data-pair="en->es">EN → ES</button>
+            <button type="button" class="dsp-seg-btn" data-pair="en->it">EN → IT</button>
+            <button type="button" class="dsp-seg-btn" data-pair="ur->de">UR → DE</button>
+            <button type="button" class="dsp-seg-btn" data-pair="hi->de">HI → DE</button>
+            <button type="button" class="dsp-seg-btn" data-pair="ar->de">AR → DE</button>
+          </div>
+        </div>
+
+        <div class="dsp-pop-section">
+          <div class="dsp-field-label">Context Meaning (WSD)</div>
+          <div id="alignerPills" class="dsp-seg-group">
+            <button type="button" class="dsp-seg-btn" data-aligner="heuristic">Offline Smart</button>
+            <button type="button" class="dsp-seg-btn" data-aligner="ollama">Ollama Local</button>
+            <button type="button" class="dsp-seg-btn" data-aligner="openai">Cloud LLM</button>
+          </div>
+          <div id="ollamaConfigBox" class="dsp-align-cfg ds-hidden">
+            <input type="text" id="ollamaModelInput" class="dsp-input dsp-input-sm" placeholder="qwen2.5:3b" title="Local Ollama model" />
+            <button type="button" id="runAlignBtn" class="dsp-subtle-btn">Align Cues</button>
+          </div>
+          <div id="openaiConfigBox" class="dsp-align-cfg ds-hidden">
+            <input type="password" id="llmApiKeyInput" class="dsp-input dsp-input-sm" placeholder="OpenAI / Groq API Key" />
+            <button type="button" id="runAlignCloudBtn" class="dsp-subtle-btn">Align</button>
+          </div>
+        </div>
 
         <div class="dsp-pop-section">
           <div class="dsp-field-label">In-Video Quiz Interval</div>
@@ -446,6 +475,8 @@
   <script src="../../extension/engine/quizTimer.js"></script>
   <script src="../../extension/ui/quizModal.js"></script>
   <script src="../../extension/ui/summaryModal.js"></script>
+  <script src="../engine/languageRegistry.js"></script>
+  <script src="../engine/multiReplacer.js"></script>
   <script src="player.js"></script>
 </body>
 </html>

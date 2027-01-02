@@ -1,0 +1,503 @@
+{
+  "version": 1,
+  "pairId": "ar->de",
+  "source": "ar",
+  "target": "de",
+  "entries": {
+    "قرار": {
+      "target": "Entscheidung",
+      "article": "die",
+      "lemma": "entscheidung",
+      "pos": "noun",
+      "rank": 15
+    },
+    "بيت": {
+      "target": "Haus",
+      "article": "das",
+      "lemma": "haus",
+      "pos": "noun",
+      "rank": 12
+    },
+    "كتاب": {
+      "target": "Buch",
+      "article": "das",
+      "lemma": "buch",
+      "pos": "noun",
+      "rank": 14
+    },
+    "وقت": {
+      "target": "Zeit",
+      "article": "die",
+      "lemma": "zeit",
+      "pos": "noun",
+      "rank": 10
+    },
+    "ماء": {
+      "target": "Wasser",
+      "article": "das",
+      "lemma": "wasser",
+      "pos": "noun",
+      "rank": 16
+    },
+    "صديق": {
+      "target": "Freund",
+      "article": "der",
+      "lemma": "freund",
+      "pos": "noun",
+      "rank": 18
+    },
+    "مدينه": {
+      "target": "Stadt",
+      "article": "die",
+      "lemma": "stadt",
+      "pos": "noun",
+      "rank": 20
+    },
+    "حياه": {
+      "target": "Leben",
+      "article": "das",
+      "lemma": "leben",
+      "pos": "noun",
+      "rank": 22
+    },
+    "عالم": {
+      "target": "Welt",
+      "article": "die",
+      "lemma": "welt",
+      "pos": "noun",
+      "rank": 24
+    },
+    "صباح": {
+      "target": "Morgen",
+      "article": "der",
+      "lemma": "morgen",
+      "pos": "noun",
+      "rank": 26
+    },
+    "ليل": {
+      "target": "Nacht",
+      "article": "die",
+      "lemma": "nacht",
+      "pos": "noun",
+      "rank": 28
+    },
+    "يوم": {
+      "target": "Tag",
+      "article": "der",
+      "lemma": "tag",
+      "pos": "noun",
+      "rank": 30
+    },
+    "سنه": {
+      "target": "Jahr",
+      "article": "das",
+      "lemma": "jahr",
+      "pos": "noun",
+      "rank": 32
+    },
+    "شمس": {
+      "target": "Sonne",
+      "article": "die",
+      "lemma": "sonne",
+      "pos": "noun",
+      "rank": 34
+    },
+    "قمر": {
+      "target": "Mond",
+      "article": "der",
+      "lemma": "mond",
+      "pos": "noun",
+      "rank": 35
+    },
+    "مطر": {
+      "target": "Regen",
+      "article": "der",
+      "lemma": "regen",
+      "pos": "noun",
+      "rank": 36
+    },
+    "طريق": {
+      "target": "Weg",
+      "article": "der",
+      "lemma": "weg",
+      "pos": "noun",
+      "rank": 38
+    },
+    "باب": {
+      "target": "Tür",
+      "article": "die",
+      "lemma": "tür",
+      "pos": "noun",
+      "rank": 40
+    },
+    "نافذه": {
+      "target": "Fenster",
+      "article": "das",
+      "lemma": "fenster",
+      "pos": "noun",
+      "rank": 42
+    },
+    "عائله": {
+      "target": "Familie",
+      "article": "die",
+      "lemma": "familie",
+      "pos": "noun",
+      "rank": 44
+    },
+    "ام": {
+      "target": "Mutter",
+      "article": "die",
+      "lemma": "mutter",
+      "pos": "noun",
+      "rank": 46
+    },
+    "اب": {
+      "target": "Vater",
+      "article": "der",
+      "lemma": "vater",
+      "pos": "noun",
+      "rank": 47
+    },
+    "اخ": {
+      "target": "Bruder",
+      "article": "der",
+      "lemma": "bruder",
+      "pos": "noun",
+      "rank": 48
+    },
+    "اخت": {
+      "target": "Schwester",
+      "article": "die",
+      "lemma": "schwester",
+      "pos": "noun",
+      "rank": 49
+    },
+    "رجل": {
+      "target": "Mann",
+      "article": "der",
+      "lemma": "mann",
+      "pos": "noun",
+      "rank": 50
+    },
+    "امراه": {
+      "target": "Frau",
+      "article": "die",
+      "lemma": "frau",
+      "pos": "noun",
+      "rank": 51
+    },
+    "طفل": {
+      "target": "Kind",
+      "article": "das",
+      "lemma": "kind",
+      "pos": "noun",
+      "rank": 52
+    },
+    "لغه": {
+      "target": "Sprache",
+      "article": "die",
+      "lemma": "sprache",
+      "pos": "noun",
+      "rank": 54
+    },
+    "حقيقه": {
+      "target": "Wahrheit",
+      "article": "die",
+      "lemma": "wahrheit",
+      "pos": "noun",
+      "rank": 56
+    },
+    "سؤال": {
+      "target": "Frage",
+      "article": "die",
+      "lemma": "frage",
+      "pos": "noun",
+      "rank": 58
+    },
+    "جواب": {
+      "target": "Antwort",
+      "article": "die",
+      "lemma": "antwort",
+      "pos": "noun",
+      "rank": 60
+    },
+    "عمل": {
+      "target": "Arbeit",
+      "article": "die",
+      "lemma": "arbeit",
+      "pos": "noun",
+      "rank": 62
+    },
+    "مال": {
+      "target": "Geld",
+      "article": "das",
+      "lemma": "geld",
+      "pos": "noun",
+      "rank": 64
+    },
+    "طعام": {
+      "target": "Essen",
+      "article": "das",
+      "lemma": "essen",
+      "pos": "noun",
+      "rank": 66
+    },
+    "قلب": {
+      "target": "Herz",
+      "article": "das",
+      "lemma": "herz",
+      "pos": "noun",
+      "rank": 68
+    },
+    "صوت": {
+      "target": "Stimme",
+      "article": "die",
+      "lemma": "stimme",
+      "pos": "noun",
+      "rank": 70
+    },
+    "حلم": {
+      "target": "Traum",
+      "article": "der",
+      "lemma": "traum",
+      "pos": "noun",
+      "rank": 72
+    },
+    "امل": {
+      "target": "Hoffnung",
+      "article": "die",
+      "lemma": "hoffnung",
+      "pos": "noun",
+      "rank": 74
+    },
+    "حب": {
+      "target": "Liebe",
+      "article": "die",
+      "lemma": "liebe",
+      "pos": "noun",
+      "rank": 76
+    },
+    "خوف": {
+      "target": "Angst",
+      "article": "die",
+      "lemma": "angst",
+      "pos": "noun",
+      "rank": 78
+    },
+    "مشكله": {
+      "target": "Problem",
+      "article": "das",
+      "lemma": "problem",
+      "pos": "noun",
+      "rank": 80
+    },
+    "قصه": {
+      "target": "Geschichte",
+      "article": "die",
+      "lemma": "geschichte",
+      "pos": "noun",
+      "rank": 82
+    },
+    "غابه": {
+      "target": "Wald",
+      "article": "der",
+      "lemma": "wald",
+      "pos": "noun",
+      "rank": 84
+    },
+    "نهر": {
+      "target": "Fluss",
+      "article": "der",
+      "lemma": "fluss",
+      "pos": "noun",
+      "rank": 86
+    },
+    "مهم": {
+      "target": "wichtig",
+      "article": "",
+      "lemma": "wichtig",
+      "pos": "adj",
+      "rank": 19
+    },
+    "جديد": {
+      "target": "neu",
+      "article": "",
+      "lemma": "neu",
+      "pos": "adj",
+      "rank": 25
+    },
+    "قديم": {
+      "target": "alt",
+      "article": "",
+      "lemma": "alt",
+      "pos": "adj",
+      "rank": 27
+    },
+    "جيد": {
+      "target": "gut",
+      "article": "",
+      "lemma": "gut",
+      "pos": "adj",
+      "rank": 29
+    },
+    "سيء": {
+      "target": "schlecht",
+      "article": "",
+      "lemma": "schlecht",
+      "pos": "adj",
+      "rank": 31
+    },
+    "كبير": {
+      "target": "groß",
+      "article": "",
+      "lemma": "groß",
+      "pos": "adj",
+      "rank": 33
+    },
+    "صغير": {
+      "target": "klein",
+      "article": "",
+      "lemma": "klein",
+      "pos": "adj",
+      "rank": 35
+    },
+    "صعب": {
+      "target": "schwierig",
+      "article": "",
+      "lemma": "schwierig",
+      "pos": "adj",
+      "rank": 37
+    },
+    "سهل": {
+      "target": "einfach",
+      "article": "",
+      "lemma": "einfach",
+      "pos": "adj",
+      "rank": 39
+    },
+    "هادئ": {
+      "target": "ruhig",
+      "article": "",
+      "lemma": "ruhig",
+      "pos": "adj",
+      "rank": 41
+    },
+    "سعيد": {
+      "target": "glücklich",
+      "article": "",
+      "lemma": "glücklich",
+      "pos": "adj",
+      "rank": 43
+    },
+    "اليوم": {
+      "target": "heute",
+      "article": "",
+      "lemma": "heute",
+      "pos": "adv",
+      "rank": 11
+    },
+    "غدا": {
+      "target": "morgen",
+      "article": "",
+      "lemma": "morgen",
+      "pos": "adv",
+      "rank": 13
+    },
+    "امس": {
+      "target": "gestern",
+      "article": "",
+      "lemma": "gestern",
+      "pos": "adv",
+      "rank": 14
+    },
+    "دائما": {
+      "target": "immer",
+      "article": "",
+      "lemma": "immer",
+      "pos": "adv",
+      "rank": 21
+    },
+    "معا": {
+      "target": "zusammen",
+      "article": "",
+      "lemma": "zusammen",
+      "pos": "adv",
+      "rank": 36
+    },
+    "تعلم": {
+      "target": "lernen",
+      "article": "",
+      "lemma": "lernen",
+      "pos": "verb",
+      "rank": 45
+    },
+    "فهم": {
+      "target": "verstehen",
+      "article": "",
+      "lemma": "verstehen",
+      "pos": "verb",
+      "rank": 55
+    },
+    "تكلم": {
+      "target": "sprechen",
+      "article": "",
+      "lemma": "sprechen",
+      "pos": "verb",
+      "rank": 57
+    },
+    "فكر": {
+      "target": "denken",
+      "article": "",
+      "lemma": "denken",
+      "pos": "verb",
+      "rank": 63
+    }
+  },
+  "phrases": {},
+  "lemmaMap": {
+    "قرارات": "قرار",
+    "منزل": "بيت",
+    "بيوت": "بيت",
+    "كتب": "كتاب",
+    "اوقات": "وقت",
+    "مياه": "ماء",
+    "اصدقاء": "صديق",
+    "مدن": "مدينه",
+    "دنيا": "عالم",
+    "ليله": "ليل",
+    "ايام": "يوم",
+    "عام": "سنه",
+    "سنوات": "سنه",
+    "شارع": "طريق",
+    "ابواب": "باب",
+    "شباك": "نافذه",
+    "اسره": "عائله",
+    "رجال": "رجل",
+    "نساء": "امراه",
+    "اطفال": "طفل",
+    "لغات": "لغه",
+    "اسئله": "سؤال",
+    "اجابه": "جواب",
+    "شغل": "عمل",
+    "نقود": "مال",
+    "فلوس": "مال",
+    "اكل": "طعام",
+    "احلام": "حلم",
+    "مهمه": "مهم",
+    "جديده": "جديد",
+    "قديمه": "قديم",
+    "جيده": "جيد",
+    "كبيره": "كبير",
+    "صغيره": "صغير",
+    "صعبه": "صعب",
+    "سهله": "سهل",
+    "هادئه": "هادئ",
+    "سعيده": "سعيد",
+    "نتعلم": "تعلم",
+    "يتعلم": "تعلم",
+    "افهم": "فهم",
+    "نفهم": "فهم",
+    "يتكلم": "تكلم",
+    "افكر": "فكر"
+  }
+}

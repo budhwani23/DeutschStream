@@ -682,7 +682,26 @@ body.dsp-hud-hidden .dsp-bottom-hud {
 
 .dsp-tracks-popover { width: 430px; max-width: calc(100vw - 40px); }
 .dsp-chapters-popover { width: 290px; }
-.dsp-immersion-popover { width: 310px; }
+.dsp-immersion-popover { width: 332px; }
+
+.dsp-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dsp-align-cfg {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.dsp-input-sm {
+  padding: 5px 8px;
+  font-size: 11.5px;
+}
 .dsp-settings-popover { width: 340px; }
 .dsp-url-popover {
   top: 72px;
@@ -1178,9 +1197,29 @@ body.dsp-hud-hidden .dsp-sub-region {
   border-radius: 10px;
   padding: 9px 18px;
   font-size: clamp(19px, 2.3vw, 27px);
-  line-height: 1.42;
+  line-height: 1.48;
   letter-spacing: -0.005em;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+
+/* BiDi-safe RTL/LTR mixing (Urdu / Arabic source + German / European target tokens!) */
+.dsp-sub-region .ds-subtitle-box[dir="rtl"] {
+  direction: rtl;
+  unicode-bidi: plaintext;
+  text-align: center;
+}
+.dsp-sub-region .ds-de-word {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+.dsp-sub-region .ds-tooltip {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.ds-tooltip-gloss {
+  font-size: 11px;
+  color: #a1a1aa;
+  margin-left: 4px;
 }
 
 .dsp-sub-nav-wrap {

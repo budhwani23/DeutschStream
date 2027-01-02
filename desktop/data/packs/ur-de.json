@@ -1,0 +1,588 @@
+{
+  "version": 1,
+  "pairId": "ur->de",
+  "source": "ur",
+  "target": "de",
+  "entries": {
+    "فیصلہ": {
+      "target": "Entscheidung",
+      "article": "die",
+      "lemma": "entscheidung",
+      "pos": "noun",
+      "rank": 15
+    },
+    "گھر": {
+      "target": "Haus",
+      "article": "das",
+      "lemma": "haus",
+      "pos": "noun",
+      "rank": 12
+    },
+    "کتاب": {
+      "target": "Buch",
+      "article": "das",
+      "lemma": "buch",
+      "pos": "noun",
+      "rank": 14
+    },
+    "وقت": {
+      "target": "Zeit",
+      "article": "die",
+      "lemma": "zeit",
+      "pos": "noun",
+      "rank": 10
+    },
+    "پانی": {
+      "target": "Wasser",
+      "article": "das",
+      "lemma": "wasser",
+      "pos": "noun",
+      "rank": 16
+    },
+    "دوست": {
+      "target": "Freund",
+      "article": "der",
+      "lemma": "freund",
+      "pos": "noun",
+      "rank": 18
+    },
+    "شہر": {
+      "target": "Stadt",
+      "article": "die",
+      "lemma": "stadt",
+      "pos": "noun",
+      "rank": 20
+    },
+    "زندگی": {
+      "target": "Leben",
+      "article": "das",
+      "lemma": "leben",
+      "pos": "noun",
+      "rank": 22
+    },
+    "دنیا": {
+      "target": "Welt",
+      "article": "die",
+      "lemma": "welt",
+      "pos": "noun",
+      "rank": 24
+    },
+    "صبح": {
+      "target": "Morgen",
+      "article": "der",
+      "lemma": "morgen",
+      "pos": "noun",
+      "rank": 26
+    },
+    "رات": {
+      "target": "Nacht",
+      "article": "die",
+      "lemma": "nacht",
+      "pos": "noun",
+      "rank": 28
+    },
+    "دن": {
+      "target": "Tag",
+      "article": "der",
+      "lemma": "tag",
+      "pos": "noun",
+      "rank": 30
+    },
+    "سال": {
+      "target": "Jahr",
+      "article": "das",
+      "lemma": "jahr",
+      "pos": "noun",
+      "rank": 32
+    },
+    "سورج": {
+      "target": "Sonne",
+      "article": "die",
+      "lemma": "sonne",
+      "pos": "noun",
+      "rank": 34
+    },
+    "چاند": {
+      "target": "Mond",
+      "article": "der",
+      "lemma": "mond",
+      "pos": "noun",
+      "rank": 35
+    },
+    "بارش": {
+      "target": "Regen",
+      "article": "der",
+      "lemma": "regen",
+      "pos": "noun",
+      "rank": 36
+    },
+    "راستہ": {
+      "target": "Weg",
+      "article": "der",
+      "lemma": "weg",
+      "pos": "noun",
+      "rank": 38
+    },
+    "دروازہ": {
+      "target": "Tür",
+      "article": "die",
+      "lemma": "tür",
+      "pos": "noun",
+      "rank": 40
+    },
+    "کھڑکی": {
+      "target": "Fenster",
+      "article": "das",
+      "lemma": "fenster",
+      "pos": "noun",
+      "rank": 42
+    },
+    "خاندان": {
+      "target": "Familie",
+      "article": "die",
+      "lemma": "familie",
+      "pos": "noun",
+      "rank": 44
+    },
+    "ماں": {
+      "target": "Mutter",
+      "article": "die",
+      "lemma": "mutter",
+      "pos": "noun",
+      "rank": 46
+    },
+    "باپ": {
+      "target": "Vater",
+      "article": "der",
+      "lemma": "vater",
+      "pos": "noun",
+      "rank": 47
+    },
+    "بھائی": {
+      "target": "Bruder",
+      "article": "der",
+      "lemma": "bruder",
+      "pos": "noun",
+      "rank": 48
+    },
+    "بہن": {
+      "target": "Schwester",
+      "article": "die",
+      "lemma": "schwester",
+      "pos": "noun",
+      "rank": 49
+    },
+    "آدمی": {
+      "target": "Mann",
+      "article": "der",
+      "lemma": "mann",
+      "pos": "noun",
+      "rank": 50
+    },
+    "عورت": {
+      "target": "Frau",
+      "article": "die",
+      "lemma": "frau",
+      "pos": "noun",
+      "rank": 51
+    },
+    "بچہ": {
+      "target": "Kind",
+      "article": "das",
+      "lemma": "kind",
+      "pos": "noun",
+      "rank": 52
+    },
+    "زبان": {
+      "target": "Sprache",
+      "article": "die",
+      "lemma": "sprache",
+      "pos": "noun",
+      "rank": 54
+    },
+    "سچ": {
+      "target": "Wahrheit",
+      "article": "die",
+      "lemma": "wahrheit",
+      "pos": "noun",
+      "rank": 56
+    },
+    "سوال": {
+      "target": "Frage",
+      "article": "die",
+      "lemma": "frage",
+      "pos": "noun",
+      "rank": 58
+    },
+    "جواب": {
+      "target": "Antwort",
+      "article": "die",
+      "lemma": "antwort",
+      "pos": "noun",
+      "rank": 60
+    },
+    "کام": {
+      "target": "Arbeit",
+      "article": "die",
+      "lemma": "arbeit",
+      "pos": "noun",
+      "rank": 62
+    },
+    "پیسہ": {
+      "target": "Geld",
+      "article": "das",
+      "lemma": "geld",
+      "pos": "noun",
+      "rank": 64
+    },
+    "کھانا": {
+      "target": "Essen",
+      "article": "das",
+      "lemma": "essen",
+      "pos": "noun",
+      "rank": 66
+    },
+    "دل": {
+      "target": "Herz",
+      "article": "das",
+      "lemma": "herz",
+      "pos": "noun",
+      "rank": 68
+    },
+    "آواز": {
+      "target": "Stimme",
+      "article": "die",
+      "lemma": "stimme",
+      "pos": "noun",
+      "rank": 70
+    },
+    "خواب": {
+      "target": "Traum",
+      "article": "der",
+      "lemma": "traum",
+      "pos": "noun",
+      "rank": 72
+    },
+    "امید": {
+      "target": "Hoffnung",
+      "article": "die",
+      "lemma": "hoffnung",
+      "pos": "noun",
+      "rank": 74
+    },
+    "محبت": {
+      "target": "Liebe",
+      "article": "die",
+      "lemma": "liebe",
+      "pos": "noun",
+      "rank": 76
+    },
+    "خوف": {
+      "target": "Angst",
+      "article": "die",
+      "lemma": "angst",
+      "pos": "noun",
+      "rank": 78
+    },
+    "مسئلہ": {
+      "target": "Problem",
+      "article": "das",
+      "lemma": "problem",
+      "pos": "noun",
+      "rank": 80
+    },
+    "کہانی": {
+      "target": "Geschichte",
+      "article": "die",
+      "lemma": "geschichte",
+      "pos": "noun",
+      "rank": 82
+    },
+    "جنگل": {
+      "target": "Wald",
+      "article": "der",
+      "lemma": "wald",
+      "pos": "noun",
+      "rank": 84
+    },
+    "دریا": {
+      "target": "Fluss",
+      "article": "der",
+      "lemma": "fluss",
+      "pos": "noun",
+      "rank": 86
+    },
+    "اہم": {
+      "target": "wichtig",
+      "article": "",
+      "lemma": "wichtig",
+      "pos": "adj",
+      "rank": 19
+    },
+    "نیا": {
+      "target": "neu",
+      "article": "",
+      "lemma": "neu",
+      "pos": "adj",
+      "rank": 25
+    },
+    "پرانا": {
+      "target": "alt",
+      "article": "",
+      "lemma": "alt",
+      "pos": "adj",
+      "rank": 27
+    },
+    "اچھا": {
+      "target": "gut",
+      "article": "",
+      "lemma": "gut",
+      "pos": "adj",
+      "rank": 29
+    },
+    "برا": {
+      "target": "schlecht",
+      "article": "",
+      "lemma": "schlecht",
+      "pos": "adj",
+      "rank": 31
+    },
+    "بڑا": {
+      "target": "groß",
+      "article": "",
+      "lemma": "groß",
+      "pos": "adj",
+      "rank": 33
+    },
+    "چھوٹا": {
+      "target": "klein",
+      "article": "",
+      "lemma": "klein",
+      "pos": "adj",
+      "rank": 35
+    },
+    "مشکل": {
+      "target": "schwierig",
+      "article": "",
+      "lemma": "schwierig",
+      "pos": "adj",
+      "rank": 37
+    },
+    "آسان": {
+      "target": "einfach",
+      "article": "",
+      "lemma": "einfach",
+      "pos": "adj",
+      "rank": 39
+    },
+    "خاموش": {
+      "target": "ruhig",
+      "article": "",
+      "lemma": "ruhig",
+      "pos": "adj",
+      "rank": 41
+    },
+    "خوش": {
+      "target": "glücklich",
+      "article": "",
+      "lemma": "glücklich",
+      "pos": "adj",
+      "rank": 43
+    },
+    "آج": {
+      "target": "heute",
+      "article": "",
+      "lemma": "heute",
+      "pos": "adv",
+      "rank": 11
+    },
+    "کل": {
+      "target": "morgen",
+      "article": "",
+      "lemma": "morgen",
+      "pos": "adv",
+      "rank": 13,
+      "senses": [
+        {
+          "target": "morgen",
+          "article": "",
+          "lemma": "morgen",
+          "pos": "adv",
+          "gloss": "tomorrow (future)",
+          "hints": [
+            "گا",
+            "گی",
+            "گے",
+            "آؤں",
+            "جائیں",
+            "ہوگا",
+            "کریں",
+            "hoga",
+            "jayenge"
+          ],
+          "default": true
+        },
+        {
+          "target": "gestern",
+          "article": "",
+          "lemma": "gestern",
+          "pos": "adv",
+          "gloss": "yesterday (past)",
+          "hints": [
+            "تھا",
+            "تھی",
+            "تھے",
+            "گیا",
+            "آیا",
+            "کیا",
+            "ہوا",
+            "tha",
+            "gaya",
+            "hua"
+          ]
+        }
+      ]
+    },
+    "ہمیشہ": {
+      "target": "immer",
+      "article": "",
+      "lemma": "immer",
+      "pos": "adv",
+      "rank": 21
+    },
+    "کبھی": {
+      "target": "jemals",
+      "article": "",
+      "lemma": "jemals",
+      "pos": "adv",
+      "rank": 23
+    },
+    "ساتھ": {
+      "target": "zusammen",
+      "article": "",
+      "lemma": "zusammen",
+      "pos": "adv",
+      "rank": 36
+    },
+    "سیکھنا": {
+      "target": "lernen",
+      "article": "",
+      "lemma": "lernen",
+      "pos": "verb",
+      "rank": 45
+    },
+    "سمجھنا": {
+      "target": "verstehen",
+      "article": "",
+      "lemma": "verstehen",
+      "pos": "verb",
+      "rank": 55
+    },
+    "بولنا": {
+      "target": "sprechen",
+      "article": "",
+      "lemma": "sprechen",
+      "pos": "verb",
+      "rank": 57
+    },
+    "دیکھنا": {
+      "target": "sehen",
+      "article": "",
+      "lemma": "sehen",
+      "pos": "verb",
+      "rank": 59
+    },
+    "جاننا": {
+      "target": "wissen",
+      "article": "",
+      "lemma": "wissen",
+      "pos": "verb",
+      "rank": 61
+    },
+    "سوچنا": {
+      "target": "denken",
+      "article": "",
+      "lemma": "denken",
+      "pos": "verb",
+      "rank": 63
+    }
+  },
+  "phrases": {},
+  "lemmaMap": {
+    "faisla": "فیصلہ",
+    "ghar": "گھر",
+    "kitab": "کتاب",
+    "کتابیں": "کتاب",
+    "waqt": "وقت",
+    "pani": "پانی",
+    "dost": "دوست",
+    "دوستوں": "دوست",
+    "shehar": "شہر",
+    "zindagi": "زندگی",
+    "dunya": "دنیا",
+    "subah": "صبح",
+    "raat": "رات",
+    "din": "دن",
+    "saal": "سال",
+    "suraj": "سورج",
+    "chaand": "چاند",
+    "barish": "بارش",
+    "rasta": "راستہ",
+    "darwaza": "دروازہ",
+    "khirki": "کھڑکی",
+    "khandan": "خاندان",
+    "maa": "ماں",
+    "baap": "باپ",
+    "bhai": "بھائی",
+    "behen": "بہن",
+    "aadmi": "آدمی",
+    "aurat": "عورت",
+    "bacha": "بچہ",
+    "بچے": "بچہ",
+    "zuban": "زبان",
+    "sach": "سچ",
+    "sawal": "سوال",
+    "jawab": "جواب",
+    "kaam": "کام",
+    "paisa": "پیسہ",
+    "پیسے": "پیسہ",
+    "khana": "کھانا",
+    "dil": "دل",
+    "awaz": "آواز",
+    "khwab": "خواب",
+    "umeed": "امید",
+    "mohabbat": "محبت",
+    "khauf": "خوف",
+    "masla": "مسئلہ",
+    "kahani": "کہانی",
+    "jangal": "جنگل",
+    "darya": "دریا",
+    "aham": "اہم",
+    "naya": "نیا",
+    "نئی": "نیا",
+    "نئے": "نیا",
+    "purana": "پرانا",
+    "acha": "اچھا",
+    "اچھی": "اچھا",
+    "bura": "برا",
+    "bara": "بڑا",
+    "بڑی": "بڑا",
+    "chota": "چھوٹا",
+    "mushkil": "مشکل",
+    "aasan": "آسان",
+    "khamosh": "خاموش",
+    "khush": "خوش",
+    "aaj": "آج",
+    "kal": "کل",
+    "hamesha": "ہمیشہ",
+    "kabhi": "کبھی",
+    "saath": "ساتھ",
+    "seekhna": "سیکھنا",
+    "سیکھ": "سیکھنا",
+    "samajhna": "سمجھنا",
+    "bolna": "بولنا",
+    "dekhna": "دیکھنا",
+    "janna": "جاننا",
+    "sochna": "سوچنا"
+  }
+}

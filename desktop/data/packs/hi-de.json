@@ -1,0 +1,540 @@
+{
+  "version": 1,
+  "pairId": "hi->de",
+  "source": "hi",
+  "target": "de",
+  "entries": {
+    "फैसला": {
+      "target": "Entscheidung",
+      "article": "die",
+      "lemma": "entscheidung",
+      "pos": "noun",
+      "rank": 15
+    },
+    "घर": {
+      "target": "Haus",
+      "article": "das",
+      "lemma": "haus",
+      "pos": "noun",
+      "rank": 12
+    },
+    "किताब": {
+      "target": "Buch",
+      "article": "das",
+      "lemma": "buch",
+      "pos": "noun",
+      "rank": 14
+    },
+    "समय": {
+      "target": "Zeit",
+      "article": "die",
+      "lemma": "zeit",
+      "pos": "noun",
+      "rank": 10
+    },
+    "पानी": {
+      "target": "Wasser",
+      "article": "das",
+      "lemma": "wasser",
+      "pos": "noun",
+      "rank": 16
+    },
+    "दोस्त": {
+      "target": "Freund",
+      "article": "der",
+      "lemma": "freund",
+      "pos": "noun",
+      "rank": 18
+    },
+    "शहर": {
+      "target": "Stadt",
+      "article": "die",
+      "lemma": "stadt",
+      "pos": "noun",
+      "rank": 20
+    },
+    "ज़िंदगी": {
+      "target": "Leben",
+      "article": "das",
+      "lemma": "leben",
+      "pos": "noun",
+      "rank": 22
+    },
+    "दुनिया": {
+      "target": "Welt",
+      "article": "die",
+      "lemma": "welt",
+      "pos": "noun",
+      "rank": 24
+    },
+    "सुबह": {
+      "target": "Morgen",
+      "article": "der",
+      "lemma": "morgen",
+      "pos": "noun",
+      "rank": 26
+    },
+    "रात": {
+      "target": "Nacht",
+      "article": "die",
+      "lemma": "nacht",
+      "pos": "noun",
+      "rank": 28
+    },
+    "दिन": {
+      "target": "Tag",
+      "article": "der",
+      "lemma": "tag",
+      "pos": "noun",
+      "rank": 30
+    },
+    "साल": {
+      "target": "Jahr",
+      "article": "das",
+      "lemma": "jahr",
+      "pos": "noun",
+      "rank": 32
+    },
+    "सूरज": {
+      "target": "Sonne",
+      "article": "die",
+      "lemma": "sonne",
+      "pos": "noun",
+      "rank": 34
+    },
+    "चाँद": {
+      "target": "Mond",
+      "article": "der",
+      "lemma": "mond",
+      "pos": "noun",
+      "rank": 35
+    },
+    "बारिश": {
+      "target": "Regen",
+      "article": "der",
+      "lemma": "regen",
+      "pos": "noun",
+      "rank": 36
+    },
+    "रास्ता": {
+      "target": "Weg",
+      "article": "der",
+      "lemma": "weg",
+      "pos": "noun",
+      "rank": 38
+    },
+    "दरवाज़ा": {
+      "target": "Tür",
+      "article": "die",
+      "lemma": "tür",
+      "pos": "noun",
+      "rank": 40
+    },
+    "खिड़की": {
+      "target": "Fenster",
+      "article": "das",
+      "lemma": "fenster",
+      "pos": "noun",
+      "rank": 42
+    },
+    "परिवार": {
+      "target": "Familie",
+      "article": "die",
+      "lemma": "familie",
+      "pos": "noun",
+      "rank": 44
+    },
+    "माँ": {
+      "target": "Mutter",
+      "article": "die",
+      "lemma": "mutter",
+      "pos": "noun",
+      "rank": 46
+    },
+    "पिता": {
+      "target": "Vater",
+      "article": "der",
+      "lemma": "vater",
+      "pos": "noun",
+      "rank": 47
+    },
+    "भाई": {
+      "target": "Bruder",
+      "article": "der",
+      "lemma": "bruder",
+      "pos": "noun",
+      "rank": 48
+    },
+    "बहन": {
+      "target": "Schwester",
+      "article": "die",
+      "lemma": "schwester",
+      "pos": "noun",
+      "rank": 49
+    },
+    "आदमी": {
+      "target": "Mann",
+      "article": "der",
+      "lemma": "mann",
+      "pos": "noun",
+      "rank": 50
+    },
+    "औरत": {
+      "target": "Frau",
+      "article": "die",
+      "lemma": "frau",
+      "pos": "noun",
+      "rank": 51
+    },
+    "बच्चा": {
+      "target": "Kind",
+      "article": "das",
+      "lemma": "kind",
+      "pos": "noun",
+      "rank": 52
+    },
+    "भाषा": {
+      "target": "Sprache",
+      "article": "die",
+      "lemma": "sprache",
+      "pos": "noun",
+      "rank": 54
+    },
+    "सच": {
+      "target": "Wahrheit",
+      "article": "die",
+      "lemma": "wahrheit",
+      "pos": "noun",
+      "rank": 56
+    },
+    "सवाल": {
+      "target": "Frage",
+      "article": "die",
+      "lemma": "frage",
+      "pos": "noun",
+      "rank": 58
+    },
+    "जवाब": {
+      "target": "Antwort",
+      "article": "die",
+      "lemma": "antwort",
+      "pos": "noun",
+      "rank": 60
+    },
+    "काम": {
+      "target": "Arbeit",
+      "article": "die",
+      "lemma": "arbeit",
+      "pos": "noun",
+      "rank": 62
+    },
+    "पैसा": {
+      "target": "Geld",
+      "article": "das",
+      "lemma": "geld",
+      "pos": "noun",
+      "rank": 64
+    },
+    "खाना": {
+      "target": "Essen",
+      "article": "das",
+      "lemma": "essen",
+      "pos": "noun",
+      "rank": 66
+    },
+    "दिल": {
+      "target": "Herz",
+      "article": "das",
+      "lemma": "herz",
+      "pos": "noun",
+      "rank": 68
+    },
+    "आवाज़": {
+      "target": "Stimme",
+      "article": "die",
+      "lemma": "stimme",
+      "pos": "noun",
+      "rank": 70
+    },
+    "सपना": {
+      "target": "Traum",
+      "article": "der",
+      "lemma": "traum",
+      "pos": "noun",
+      "rank": 72
+    },
+    "उम्मीद": {
+      "target": "Hoffnung",
+      "article": "die",
+      "lemma": "hoffnung",
+      "pos": "noun",
+      "rank": 74
+    },
+    "प्यार": {
+      "target": "Liebe",
+      "article": "die",
+      "lemma": "liebe",
+      "pos": "noun",
+      "rank": 76
+    },
+    "डर": {
+      "target": "Angst",
+      "article": "die",
+      "lemma": "angst",
+      "pos": "noun",
+      "rank": 78
+    },
+    "समस्या": {
+      "target": "Problem",
+      "article": "das",
+      "lemma": "problem",
+      "pos": "noun",
+      "rank": 80
+    },
+    "कहानी": {
+      "target": "Geschichte",
+      "article": "die",
+      "lemma": "geschichte",
+      "pos": "noun",
+      "rank": 82
+    },
+    "जंगल": {
+      "target": "Wald",
+      "article": "der",
+      "lemma": "wald",
+      "pos": "noun",
+      "rank": 84
+    },
+    "नदी": {
+      "target": "Fluss",
+      "article": "der",
+      "lemma": "fluss",
+      "pos": "noun",
+      "rank": 86
+    },
+    "महत्वपूर्ण": {
+      "target": "wichtig",
+      "article": "",
+      "lemma": "wichtig",
+      "pos": "adj",
+      "rank": 19
+    },
+    "नया": {
+      "target": "neu",
+      "article": "",
+      "lemma": "neu",
+      "pos": "adj",
+      "rank": 25
+    },
+    "पुराना": {
+      "target": "alt",
+      "article": "",
+      "lemma": "alt",
+      "pos": "adj",
+      "rank": 27
+    },
+    "अच्छा": {
+      "target": "gut",
+      "article": "",
+      "lemma": "gut",
+      "pos": "adj",
+      "rank": 29
+    },
+    "बुरा": {
+      "target": "schlecht",
+      "article": "",
+      "lemma": "schlecht",
+      "pos": "adj",
+      "rank": 31
+    },
+    "बड़ा": {
+      "target": "groß",
+      "article": "",
+      "lemma": "groß",
+      "pos": "adj",
+      "rank": 33
+    },
+    "छोटा": {
+      "target": "klein",
+      "article": "",
+      "lemma": "klein",
+      "pos": "adj",
+      "rank": 35
+    },
+    "मुश्किल": {
+      "target": "schwierig",
+      "article": "",
+      "lemma": "schwierig",
+      "pos": "adj",
+      "rank": 37
+    },
+    "आसान": {
+      "target": "einfach",
+      "article": "",
+      "lemma": "einfach",
+      "pos": "adj",
+      "rank": 39
+    },
+    "शांत": {
+      "target": "ruhig",
+      "article": "",
+      "lemma": "ruhig",
+      "pos": "adj",
+      "rank": 41
+    },
+    "खुश": {
+      "target": "glücklich",
+      "article": "",
+      "lemma": "glücklich",
+      "pos": "adj",
+      "rank": 43
+    },
+    "आज": {
+      "target": "heute",
+      "article": "",
+      "lemma": "heute",
+      "pos": "adv",
+      "rank": 11
+    },
+    "कल": {
+      "target": "morgen",
+      "article": "",
+      "lemma": "morgen",
+      "pos": "adv",
+      "rank": 13,
+      "senses": [
+        {
+          "target": "morgen",
+          "article": "",
+          "lemma": "morgen",
+          "pos": "adv",
+          "gloss": "tomorrow (future)",
+          "hints": [
+            "होगा",
+            "करेंगे",
+            "जाएंगे",
+            "आएगा",
+            "मिलेगा"
+          ],
+          "default": true
+        },
+        {
+          "target": "gestern",
+          "article": "",
+          "lemma": "gestern",
+          "pos": "adv",
+          "gloss": "yesterday (past)",
+          "hints": [
+            "था",
+            "थी",
+            "थे",
+            "हुआ",
+            "गया",
+            "आया",
+            "किया"
+          ]
+        }
+      ]
+    },
+    "हमेशा": {
+      "target": "immer",
+      "article": "",
+      "lemma": "immer",
+      "pos": "adv",
+      "rank": 21
+    },
+    "साथ": {
+      "target": "zusammen",
+      "article": "",
+      "lemma": "zusammen",
+      "pos": "adv",
+      "rank": 36
+    },
+    "सीखना": {
+      "target": "lernen",
+      "article": "",
+      "lemma": "lernen",
+      "pos": "verb",
+      "rank": 45
+    },
+    "समझना": {
+      "target": "verstehen",
+      "article": "",
+      "lemma": "verstehen",
+      "pos": "verb",
+      "rank": 55
+    },
+    "बोलना": {
+      "target": "sprechen",
+      "article": "",
+      "lemma": "sprechen",
+      "pos": "verb",
+      "rank": 57
+    },
+    "देखना": {
+      "target": "sehen",
+      "article": "",
+      "lemma": "sehen",
+      "pos": "verb",
+      "rank": 59
+    },
+    "जानना": {
+      "target": "wissen",
+      "article": "",
+      "lemma": "wissen",
+      "pos": "verb",
+      "rank": 61
+    },
+    "सोचना": {
+      "target": "denken",
+      "article": "",
+      "lemma": "denken",
+      "pos": "verb",
+      "rank": 63
+    }
+  },
+  "phrases": {},
+  "lemmaMap": {
+    "निर्णय": "फैसला",
+    "पुस्तक": "किताब",
+    "किताबें": "किताब",
+    "वक़्त": "समय",
+    "वक्त": "समय",
+    "जल": "पानी",
+    "मित्र": "दोस्त",
+    "दोस्तों": "दोस्त",
+    "नगर": "शहर",
+    "जीवन": "ज़िंदगी",
+    "जिंदगी": "ज़िंदगी",
+    "संसार": "दुनिया",
+    "वर्ष": "साल",
+    "सूर्य": "सूरज",
+    "चांद": "चाँद",
+    "वर्षा": "बारिश",
+    "दरवाजा": "दरवाज़ा",
+    "मां": "माँ",
+    "बाप": "पिता",
+    "महिला": "औरत",
+    "बच्चे": "बच्चा",
+    "सत्य": "सच",
+    "प्रश्न": "सवाल",
+    "उत्तर": "जवाब",
+    "पैसे": "पैसा",
+    "आवाज": "आवाज़",
+    "ख्वाब": "सपना",
+    "आशा": "उम्मीद",
+    "प्रेम": "प्यार",
+    "ज़रूरी": "महत्वपूर्ण",
+    "जरूरी": "महत्वपूर्ण",
+    "अहम": "महत्वपूर्ण",
+    "नई": "नया",
+    "नए": "नया",
+    "पुरानी": "पुराना",
+    "अच्छी": "अच्छा",
+    "बड़ी": "बड़ा",
+    "छोटी": "छोटा",
+    "कठिन": "मुश्किल",
+    "सरल": "आसान",
+    "सीख": "सीखना"
+  }
+}

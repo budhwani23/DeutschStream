@@ -17,7 +17,10 @@ const {
   scanSiblingVideos,
   getRecentFiles,
 } = require("./player/playbackHistory");
-const { getGermanTtsAudio } = require("./player/germanTts");
+const { getTtsAudio } = require("./engine/ttsEngine");
+const { getPairId, getPairMeta } = require("./engine/languageRegistry");
+const { loadLanguagePack } = require("./engine/packLoader");
+const { alignCueBatch } = require("./engine/contextAligner");
 
 const EXT_ROOT = app.isPackaged
   ? path.join(process.resourcesPath, "extension")
@@ -135,9 +138,15 @@ async function openVideoFile(filePath) {
 
 function setupIpc() {
   ipcMain.handle("ds:load-init", () => {
+    const settings = localStore.getSettings();
+    const pairId = getPairId(settings.sourceLang, settings.targetLang);
+    const languagePack = loadLanguagePack(pairId, EXT_ROOT);
     return {
-      settings: localStore.getSettings(),
-      vocab: localStore.getVocab(),
+      settings,
+      pairId,
+      pairMeta: getPairMeta(pairId),
+      languagePack,
+      vocab: localStore.getVocab(pairId),
       dictionary: loadSharedJson("data/de_freq_1000.json"),
       lemmaMap: loadSharedJson("data/lemma_map.json"),
       storeDir: localStore.STORE_DIR,
@@ -146,13 +155,49 @@ function setupIpc() {
     };
   });
 
+  ipcMain.handle("ds:load-language-pack", (_evt, payload) => {
+    const src = (payload && payload.sourceLang) || "en";
+    const tgt = (payload && payload.targetLang) || "de";
+    const pairId = getPairId(src, tgt);
+    const meta = getPairMeta(pairId);
+    const settings = localStore.saveSettings({ sourceLang: meta.source, targetLang: meta.target });
+    const languagePack = loadLanguagePack(pairId, EXT_ROOT);
+    return {
+      ok: true,
+      pairId,
+      pairMeta: meta,
+      languagePack,
+      vocab: localStore.getVocab(pairId),
+      settings,
+    };
+  });
+
+  ipcMain.handle("ds:align-cues", async (_evt, payload) => {
+    try {
+      const settings = localStore.getSettings();
+      const pairId =
+        (payload && payload.pairId) || getPairId(settings.sourceLang, settings.targetLang);
+      return await alignCueBatch({
+        mediaId: (payload && payload.mediaId) || "session",
+        pairId,
+        cues: (payload && payload.cues) || [],
+        settings,
+      });
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : "Context alignment failed" };
+    }
+  });
+
   ipcMain.handle("ds:save-settings", (_evt, patch) => {
     return localStore.saveSettings(patch);
   });
 
-  ipcMain.handle("ds:save-vocab", (_evt, vocab) => {
-    const merged = localStore.mergeAndSaveVocab(vocab);
-    if (syncServer) {
+  ipcMain.handle("ds:save-vocab", (_evt, payload) => {
+    const isWrapped = payload && typeof payload === "object" && payload.__pairId !== undefined;
+    const pairId = isWrapped ? payload.__pairId : undefined;
+    const vocabObj = isWrapped ? payload.vocab : payload;
+    const merged = localStore.mergeAndSaveVocab(vocabObj, pairId);
+    if (syncServer && (!pairId || pairId === "en->de")) {
       syncServer.notifyClients("sync_requested", {
         syncedAt: Date.now(),
         wordCount: Object.keys(merged).length,
@@ -161,8 +206,8 @@ function setupIpc() {
     return merged;
   });
 
-  ipcMain.handle("ds:get-vocab", () => {
-    return localStore.getVocab();
+  ipcMain.handle("ds:get-vocab", (_evt, pairId) => {
+    return localStore.getVocab(pairId);
   });
 
   ipcMain.handle("ds:sync-now", () => {
@@ -326,7 +371,7 @@ function setupIpc() {
   ipcMain.handle("ds:speak-german", async (_evt, payload) => {
     const text = typeof payload === "string" ? payload : payload && payload.text;
     const locale = typeof payload === "object" && payload && payload.locale ? payload.locale : "de-DE";
-    return getGermanTtsAudio(text, { locale });
+    return getTtsAudio(text, { locale });
   });
 
   ipcMain.handle("ds:toggle-fullscreen", () => {

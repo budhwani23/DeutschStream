@@ -5,17 +5,25 @@
   const api = window.dsPlayer;
 
   /**
-   * Authentic Standard German (Hochdeutsch, de-DE) Pronunciation Audio Player.
-   * Replaces Electron's default window.speechSynthesis (which silently falls back to English
-   * Microsoft David/Zira when a Windows German voice pack isn't installed) with real native
-   * German de-DE audio cached permanently on disk (~/.deutschstream/tts-cache/) for 0ms replay.
+   * Authentic Multi-Language Target Pronunciation Audio Player (de-DE, es-ES, it-IT, ...).
+   * Replaces Electron's default window.speechSynthesis with real native neural TTS cached
+   * permanently on disk (~/.deutschstream/tts-cache/) for 0ms offline replay.
    */
-  class GermanAudioPlayer {
+  class TargetAudioPlayer {
     constructor() {
-      this._memCache = new Map(); // normalizedText -> dataUrl
+      this._memCache = new Map(); // locale|normalizedText -> dataUrl
       this._activeAudio = null;
       this._activeFinish = null;
       this._playToken = 0;
+      this._locale = "de-DE";
+    }
+
+    setLocale(locale) {
+      this._locale = String(locale || "de-DE");
+    }
+
+    getLocale() {
+      return this._locale;
     }
 
     stopCurrent() {
@@ -35,13 +43,15 @@
       }
     }
 
-    async preload(text) {
+    async preload(text, localeOverride) {
       const clean = String(text || "").trim();
-      if (!clean || !api || typeof api.getGermanAudio !== "function") return null;
-      const key = clean.toLowerCase();
+      const loc = String(localeOverride || this._locale || "de-DE");
+      const fn = api && (api.getTtsAudio || api.getGermanAudio);
+      if (!clean || typeof fn !== "function") return null;
+      const key = `${loc.toLowerCase()}|${clean.toLowerCase()}`;
       if (this._memCache.has(key)) return this._memCache.get(key);
       try {
-        const res = await api.getGermanAudio(clean, "de-DE");
+        const res = await fn(clean, loc);
         if (res && res.ok && res.base64) {
           const dataUrl = `data:${res.mimeType || "audio/mpeg"};base64,${res.base64}`;
           this._memCache.set(key, dataUrl);
@@ -51,21 +61,22 @@
       return null;
     }
 
-    _fallbackStrictGermanSpeech(text, opts) {
+    _fallbackStrictLocaleSpeech(text, opts) {
       if (typeof window.speechSynthesis === "undefined") return false;
+      const loc = String((opts && opts.locale) || this._locale || "de-DE");
+      const langPrefix = loc.split("-")[0].toLowerCase();
       const voices = window.speechSynthesis.getVoices() || [];
-      const germanVoice =
-        voices.find((v) => v.lang && v.lang.toLowerCase() === "de-de" && /google|natural|katja|conrad|anna|hedda/i.test(v.name)) ||
-        voices.find((v) => v.lang && v.lang.toLowerCase() === "de-de") ||
-        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("de"));
-      // NEVER let an English OS voice mispronounce German words!
-      if (!germanVoice) return false;
+      const matchedVoice =
+        voices.find((v) => v.lang && v.lang.toLowerCase() === loc.toLowerCase()) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
+      // NEVER let a wrong-language OS voice mispronounce target words!
+      if (!matchedVoice) return false;
 
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = "de-DE";
-        u.voice = germanVoice;
+        u.lang = loc;
+        u.voice = matchedVoice;
         u.rate = typeof opts.rate === "number" ? opts.rate : 0.9;
         if (typeof opts.onStart === "function") u.onstart = opts.onStart;
         if (typeof opts.onEnd === "function") {
@@ -82,6 +93,7 @@
     speak(text, options) {
       const clean = String(text || "").trim();
       const opts = options || {};
+      const loc = String(opts.locale || this._locale || "de-DE");
       if (!clean) {
         if (typeof opts.onEnd === "function") opts.onEnd();
         return false;
@@ -98,11 +110,12 @@
       };
       this._activeFinish = finish;
 
-      this.preload(clean)
+      this.preload(clean, loc)
         .then((dataUrl) => {
           if (myToken !== this._playToken) return;
           if (!dataUrl) {
-            const ok = this._fallbackStrictGermanSpeech(clean, {
+            const ok = this._fallbackStrictLocaleSpeech(clean, {
+              locale: loc,
               rate: opts.rate,
               onStart: opts.onStart,
               onEnd: finish,
@@ -113,7 +126,6 @@
 
           const audio = new Audio(dataUrl);
           audio.preload = "auto";
-          // Preserve natural German pitch while keeping learner speed crisp
           if ("preservesPitch" in audio) audio.preservesPitch = true;
           audio.playbackRate = typeof opts.rate === "number" ? opts.rate : 0.96;
           this._activeAudio = audio;
@@ -141,10 +153,10 @@
     }
   }
 
-  const germanAudio = new GermanAudioPlayer();
+  const targetAudio = new TargetAudioPlayer();
   if (DS.Pronunciation) {
-    DS.Pronunciation.speakGerman = (text, opts) => germanAudio.speak(text, opts);
-    DS.Pronunciation.preloadGerman = (text) => germanAudio.preload(text);
+    DS.Pronunciation.speakGerman = (text, opts) => targetAudio.speak(text, opts);
+    DS.Pronunciation.preloadGerman = (text, loc) => targetAudio.preload(text, loc);
   }
 
   const EQ_FREQS = [60, 230, 910, 3600, 14000];
@@ -286,29 +298,33 @@
           enPart.className = "ds-tooltip-en";
           enPart.textContent = tok.english || tok.originalEnglish;
 
+          const glossPart = tok.gloss ? document.createElement("span") : null;
+          if (glossPart) {
+            glossPart.className = "ds-tooltip-gloss";
+            glossPart.textContent = `(${tok.gloss})`;
+          }
+
+          const activeLoc = targetAudio.getLocale();
           const speakBtn = document.createElement("button");
           speakBtn.type = "button";
           speakBtn.className = "ds-speak-btn";
           speakBtn.innerHTML =
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
-          speakBtn.title = `Listen to ${speakText} (Hochdeutsch de-DE)`;
+          speakBtn.title = `Listen to ${speakText} (${activeLoc})`;
           speakBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            if (DS.Pronunciation) {
-              speakBtn.classList.add("ds-speaking");
-              DS.Pronunciation.speakGerman(speakText, {
-                onEnd: () => speakBtn.classList.remove("ds-speaking"),
-              });
-            }
+            speakBtn.classList.add("ds-speaking");
+            targetAudio.speak(speakText, {
+              locale: activeLoc,
+              onEnd: () => speakBtn.classList.remove("ds-speaking"),
+            });
           });
 
-          // Pre-warm native German de-DE audio cache on hover so clicking 🔊 plays in 0ms!
+          // Pre-warm native target-language audio cache on hover so clicking 🔊 plays in 0ms!
           span.addEventListener(
             "mouseenter",
             () => {
-              if (DS.Pronunciation && typeof DS.Pronunciation.preloadGerman === "function") {
-                DS.Pronunciation.preloadGerman(speakText);
-              }
+              targetAudio.preload(speakText, activeLoc);
             },
             { once: true }
           );
@@ -316,6 +332,7 @@
           topRow.appendChild(dePart);
           topRow.appendChild(eqPart);
           topRow.appendChild(enPart);
+          if (glossPart) topRow.appendChild(glossPart);
           topRow.appendChild(speakBtn);
 
           if (tok.status && tok.status !== "new") {
@@ -326,14 +343,17 @@
           }
           tooltip.appendChild(topRow);
 
-          if (DS.Pronunciation) {
-            const phonetic = DS.Pronunciation.toEnglishPronunciation(speakText);
-            if (phonetic) {
-              const phonEl = document.createElement("span");
-              phonEl.className = "ds-tooltip-phonetic";
-              phonEl.textContent = `Pronounce: "${phonetic}"`;
-              tooltip.appendChild(phonEl);
-            }
+          const phonetic =
+            DS.LanguageRegistry && typeof DS.LanguageRegistry.toTargetPronunciation === "function"
+              ? DS.LanguageRegistry.toTargetPronunciation(speakText, tok.targetLang || "de", DS.Pronunciation)
+              : DS.Pronunciation
+              ? DS.Pronunciation.toEnglishPronunciation(speakText)
+              : "";
+          if (phonetic) {
+            const phonEl = document.createElement("span");
+            phonEl.className = "ds-tooltip-phonetic";
+            phonEl.textContent = `Pronounce: "${phonetic}"`;
+            tooltip.appendChild(phonEl);
           }
 
           span.appendChild(tooltip);
@@ -473,14 +493,15 @@
     }
   }
 
+  let activePairIdRef = "en->de";
   const desktopStorageAdapter = {
     async get(keys) {
       const out = {};
-      if (keys.includes("vocab")) out.vocab = await api.getVocab();
+      if (keys.includes("vocab")) out.vocab = await api.getVocab(activePairIdRef);
       return out;
     },
     async set(obj) {
-      if (obj && obj.vocab) await api.saveVocab(obj.vocab);
+      if (obj && obj.vocab) await api.saveVocab(obj.vocab, activePairIdRef);
     },
   };
 
@@ -488,9 +509,14 @@
     const initData = await api.loadInit();
     let settings = initData.settings || {
       enabled: true,
+      sourceLang: "en",
+      targetLang: "de",
       immersionPercent: 20,
       quizIntervalMinutes: 5,
       asrDevice: "cpu",
+      contextAlignerMode: "heuristic",
+      ollamaModel: "qwen2.5:3b",
+      llmApiKey: "",
       autoNextEpisode: true,
       volume: 1.0,
       eqPreset: "flat",
@@ -498,13 +524,24 @@
       aspectMode: "fit",
     };
 
+    const Registry = DS.LanguageRegistry || {};
+    let activePairId = initData.pairId || "en->de";
+    let activePairMeta =
+      initData.pairMeta ||
+      (Registry.getPairMeta ? Registry.getPairMeta(activePairId) : { id: "en->de", source: "en", target: "de", srcDir: "ltr", tgtDir: "ltr", ttsLocale: "de-DE", shortTag: "DE" });
+    activePairIdRef = activePairId;
+    targetAudio.setLocale(activePairMeta.ttsLocale || "de-DE");
+
     const videoEl = document.getElementById("videoEl");
     const videoViewport = document.getElementById("videoViewport");
     const audioDsp = new AudioBoostEqChain(videoEl);
     const timeline = new MediaTimelineController(videoEl);
     const overlay = new PlayerOverlayAdapter();
+    overlay.subtitleBox.setAttribute("dir", activePairMeta.srcDir || "ltr");
     const srtAdapter = new DS.SrtVttAdapter();
-    const replacer = new DS.ReplacerEngine(initData.dictionary || {}, initData.lemmaMap || {});
+    const replacer = DS.MultiReplacerEngine
+      ? new DS.MultiReplacerEngine(initData.languagePack || { entries: initData.dictionary || {}, lemmaMap: initData.lemmaMap || {} }, { pairId: activePairId })
+      : new DS.ReplacerEngine(initData.dictionary || {}, initData.lemmaMap || {});
     const vocabTracker = new DS.VocabTracker(desktopStorageAdapter);
     vocabTracker.setVocab(initData.vocab || {});
 
@@ -542,14 +579,25 @@
     const chapterList = document.getElementById("chapterList");
 
     const immersionPanel = document.getElementById("immersionPanel");
+    const immersionTitle = document.getElementById("immersionTitle");
     const immersionToggleBtn = document.getElementById("immersionToggleBtn");
     const dePillText = document.getElementById("dePillText");
     const immersionSlider = document.getElementById("immersionSlider");
     const sliderReadout = document.getElementById("sliderReadout");
+    const langPairBtns = Array.from(document.querySelectorAll("[data-pair]"));
+    const alignerBtns = Array.from(document.querySelectorAll("[data-aligner]"));
+    const ollamaConfigBox = document.getElementById("ollamaConfigBox");
+    const ollamaModelInput = document.getElementById("ollamaModelInput");
+    const runAlignBtn = document.getElementById("runAlignBtn");
+    const openaiConfigBox = document.getElementById("openaiConfigBox");
+    const llmApiKeyInput = document.getElementById("llmApiKeyInput");
+    const runAlignCloudBtn = document.getElementById("runAlignCloudBtn");
     const quizBtns = Array.from(document.querySelectorAll("[data-quiz]"));
     const deviceBtns = Array.from(document.querySelectorAll("[data-device]"));
     const summaryBtn = document.getElementById("summaryBtn");
     const syncBtn = document.getElementById("syncBtn");
+
+    let alignedCuesByKey = {};
 
     const eqPanel = document.getElementById("eqPanel");
     const eqToggleBtn = document.getElementById("eqToggleBtn");
@@ -759,9 +807,19 @@
     }
 
     function updateImmersionUi(pct) {
+      const tag = (activePairMeta && activePairMeta.shortTag) || "DE";
+      const tgtName = (activePairMeta && activePairMeta.targetMeta && activePairMeta.targetMeta.name) || "German";
       immersionSlider.value = String(pct);
       sliderReadout.textContent = `${pct}%`;
-      dePillText.textContent = `DE ${pct}%`;
+      dePillText.textContent = `${tag} ${pct}%`;
+      if (immersionTitle) immersionTitle.textContent = `${tgtName} Immersion`;
+    }
+
+    function updateAlignerUi(mode) {
+      const m = mode || "heuristic";
+      updateSegmented(alignerBtns, "aligner", m);
+      ollamaConfigBox.classList.toggle("ds-hidden", m !== "ollama");
+      openaiConfigBox.classList.toggle("ds-hidden", m !== "openai");
     }
 
     function updateOffsetUi() {
@@ -772,6 +830,10 @@
     function hydrateControls() {
       const pct = Math.min(100, Math.max(1, Number(settings.immersionPercent) || 20));
       updateImmersionUi(pct);
+      updateSegmented(langPairBtns, "pair", activePairId);
+      updateAlignerUi(settings.contextAlignerMode || "heuristic");
+      ollamaModelInput.value = settings.ollamaModel || "qwen2.5:3b";
+      llmApiKeyInput.value = settings.llmApiKey || "";
       updateSegmented(quizBtns, "quiz", settings.quizIntervalMinutes ?? 5);
       updateSegmented(deviceBtns, "device", settings.asrDevice || "cpu");
       updateSegmented(speedBtns, "speed", "1");
@@ -907,11 +969,13 @@
 
     function renderCueObject(cue, record) {
       if (!cue || !cue.text) return;
+      const cueKey = `${Math.round((Number(cue.startTime) || 0) * 10)}|${String(cue.text).trim()}`;
       const result = replacer.processCue(cue.text, {
         immersionPercent: settings.immersionPercent,
         vocab: vocabTracker.getVocab(),
         cue,
         recordRecent: Boolean(record),
+        alignedMap: alignedCuesByKey[cueKey] || null,
       });
       overlay.renderTokens(result.tokens);
 
@@ -1143,11 +1207,54 @@
       });
     }
 
+    async function triggerContextAlignmentIfEnabled() {
+      const mode = settings.contextAlignerMode || "heuristic";
+      const cues = srtAdapter.cues || [];
+      if (mode === "heuristic" || cues.length === 0 || !api.alignCues) return;
+      const mediaId = (currentMedia && (currentMedia.filePath || currentMedia.fileName)) || "session";
+      const res = await api.alignCues(mediaId, activePairId, cues.slice(0, 20));
+      if (res && res.ok && res.byCueKey) {
+        alignedCuesByKey = { ...alignedCuesByKey, ...res.byCueKey };
+        renderCurrentCue(true);
+        if (res.newlyAligned > 0) {
+          showOsd(`Context-aligned ${res.newlyAligned} cues (${mode})`);
+        }
+      } else if (res && res.error) {
+        showOsd(res.error, 2800);
+      }
+    }
+
+    async function switchLanguagePair(src, tgt) {
+      const res = await api.loadLanguagePack(src, tgt);
+      if (!res || !res.ok) return null;
+      activePairId = res.pairId;
+      activePairMeta = res.pairMeta;
+      activePairIdRef = activePairId;
+      const keepPct = Number(settings.immersionPercent) || 20;
+      settings = { ...(res.settings || settings), immersionPercent: keepPct };
+      alignedCuesByKey = {};
+      sessionWords.clear();
+      targetAudio.setLocale(activePairMeta.ttsLocale || "de-DE");
+      overlay.subtitleBox.setAttribute("dir", activePairMeta.srcDir || "ltr");
+      if (typeof replacer.setLanguagePack === "function") {
+        replacer.setLanguagePack(res.languagePack, { pairId: activePairId });
+      }
+      vocabTracker.setVocab(res.vocab || {});
+      updateSegmented(langPairBtns, "pair", activePairId);
+      updateImmersionUi(settings.immersionPercent || 20);
+      lastCueKey = "";
+      renderCurrentCue(true);
+      showOsd(`Language: ${activePairMeta.label}`);
+      triggerContextAlignmentIfEnabled();
+      return res;
+    }
+
     function applyCuesArray(cues, sourceLabel) {
       srtAdapter.cues = (cues || []).slice().sort((a, b) => a.startTime - b.startTime);
       exportSrtBtn.disabled = srtAdapter.cues.length === 0;
       if (sourceLabel) subStatusLabel.textContent = sourceLabel;
       renderCurrentCue(true);
+      triggerContextAlignmentIfEnabled();
     }
 
     function loadSubtitleText(subPayload) {
@@ -1156,6 +1263,7 @@
       exportSrtBtn.disabled = cues.length === 0;
       historyBrowseIdx = -1;
       lastCueKey = "";
+      alignedCuesByKey = {};
       lookaheadBar.style.width = "100%";
 
       const labelMap = {
@@ -1167,6 +1275,7 @@
       setBadge("0ms", "ready");
       subStatusLabel.textContent = labelMap[subPayload.source] || `${cues.length} lines`;
       renderCurrentCue(true);
+      triggerContextAlignmentIfEnabled();
     }
 
     async function engageLookahead(media, startAtSec) {
@@ -1581,7 +1690,46 @@
       togglePopover(eqPanel, eqToggleBtn);
     });
 
-    // German Immersion Popover Actions
+    // Language Immersion, Pair Switcher & Context Aligner Actions
+    langPairBtns.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const pairStr = String(btn.dataset.pair || "en->de");
+        const [src, tgt] = pairStr.split("->");
+        await switchLanguagePair(src, tgt);
+      });
+    });
+
+    alignerBtns.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const mode = btn.dataset.aligner || "heuristic";
+        updateAlignerUi(mode);
+        settings = await api.saveSettings({ contextAlignerMode: mode });
+        showOsd(`Context WSD: ${btn.textContent}`);
+        if (mode !== "heuristic") triggerContextAlignmentIfEnabled();
+      });
+    });
+
+    ollamaModelInput.addEventListener("change", async () => {
+      settings = await api.saveSettings({ ollamaModel: ollamaModelInput.value.trim() || "qwen2.5:3b" });
+    });
+    llmApiKeyInput.addEventListener("change", async () => {
+      settings = await api.saveSettings({ llmApiKey: llmApiKeyInput.value.trim() });
+    });
+    runAlignBtn.addEventListener("click", async () => {
+      settings = await api.saveSettings({
+        contextAlignerMode: "ollama",
+        ollamaModel: ollamaModelInput.value.trim() || "qwen2.5:3b",
+      });
+      await triggerContextAlignmentIfEnabled();
+    });
+    runAlignCloudBtn.addEventListener("click", async () => {
+      settings = await api.saveSettings({
+        contextAlignerMode: "openai",
+        llmApiKey: llmApiKeyInput.value.trim(),
+      });
+      await triggerContextAlignmentIfEnabled();
+    });
+
     immersionSlider.addEventListener("input", () => {
       const pct = Math.min(100, Math.max(1, Number(immersionSlider.value) || 20));
       settings.immersionPercent = pct;
@@ -1924,12 +2072,17 @@
         const btn = aspectBtns.find((b) => b.dataset.aspect === a);
         if (btn) btn.click();
       },
+      setLanguagePair: (src, tgt) => switchLanguagePair(src, tgt),
+      getLanguagePair: () => activePairId,
       getState: () => ({
         currentTime: timeline.currentTime,
         duration: timeline.duration,
         paused: timeline.paused,
         cueCount: (srtAdapter.cues || []).length,
         badge: latencyBadge.textContent,
+        pairId: activePairId,
+        subtitleDir: overlay.subtitleBox.getAttribute("dir") || "ltr",
+        dePillText: dePillText.textContent,
         audioTrackCount: ((currentMedia && currentMedia.info && currentMedia.info.audioTracks) || []).length,
         subTrackCount: subTrackList.children.length,
         chapterCount: ((currentMedia && currentMedia.info && currentMedia.info.chapters) || []).length,

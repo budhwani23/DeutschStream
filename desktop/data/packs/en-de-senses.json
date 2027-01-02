@@ -1,0 +1,516 @@
+{
+  "version": 1,
+  "pairId": "en->de",
+  "source": "en",
+  "target": "de",
+  "description": "Context-aware polysemy senses & multi-word movie phrases layered over de_freq_1000.json",
+  "phrases": {
+    "would like": {
+      "target": "möchte",
+      "lemma": "möchten",
+      "pos": "verb",
+      "rank": 25,
+      "gloss": "polite desire"
+    },
+    "river bank": {
+      "target": "Ufer",
+      "article": "das",
+      "lemma": "ufer",
+      "pos": "noun",
+      "rank": 60,
+      "gloss": "river shore"
+    },
+    "right now": {
+      "target": "gerade jetzt",
+      "lemma": "jetzt",
+      "pos": "adv",
+      "rank": 20,
+      "gloss": "immediately"
+    },
+    "of course": {
+      "target": "natürlich",
+      "lemma": "natürlich",
+      "pos": "adv",
+      "rank": 30,
+      "gloss": "certainly"
+    },
+    "at least": {
+      "target": "mindestens",
+      "lemma": "mindestens",
+      "pos": "adv",
+      "rank": 45,
+      "gloss": "minimum"
+    },
+    "good morning": {
+      "target": "guten Morgen",
+      "lemma": "morgen",
+      "pos": "other",
+      "rank": 15,
+      "gloss": "greeting"
+    },
+    "good night": {
+      "target": "gute Nacht",
+      "lemma": "nacht",
+      "pos": "other",
+      "rank": 18,
+      "gloss": "farewell"
+    },
+    "take care": {
+      "target": "pass auf",
+      "lemma": "aufpassen",
+      "pos": "verb",
+      "rank": 40,
+      "gloss": "be careful"
+    },
+    "looks like": {
+      "target": "sieht aus wie",
+      "lemma": "aussehen",
+      "pos": "verb",
+      "rank": 50,
+      "gloss": "resembles"
+    },
+    "make sure": {
+      "target": "sicherstellen",
+      "lemma": "sicherstellen",
+      "pos": "verb",
+      "rank": 55,
+      "gloss": "verify"
+    },
+    "for example": {
+      "target": "zum Beispiel",
+      "lemma": "beispiel",
+      "pos": "other",
+      "rank": 35,
+      "gloss": "e.g."
+    }
+  },
+  "sensesOverlay": {
+    "bank": {
+      "target": "Bank",
+      "article": "die",
+      "lemma": "bank",
+      "pos": "noun",
+      "rank": 95,
+      "senses": [
+        {
+          "target": "Bank",
+          "article": "die",
+          "lemma": "bank",
+          "pos": "noun",
+          "gloss": "financial bank",
+          "hints": [
+            "money",
+            "account",
+            "loan",
+            "pay",
+            "cash",
+            "credit",
+            "rob",
+            "deposit",
+            "dollar",
+            "euro"
+          ],
+          "default": true
+        },
+        {
+          "target": "Ufer",
+          "article": "das",
+          "lemma": "ufer",
+          "pos": "noun",
+          "gloss": "river bank",
+          "hints": [
+            "river",
+            "water",
+            "stream",
+            "lake",
+            "boat",
+            "swim",
+            "shore",
+            "muddy",
+            "fish",
+            "bridge"
+          ]
+        }
+      ]
+    },
+    "like": {
+      "target": "wie",
+      "article": "",
+      "lemma": "wie",
+      "pos": "func",
+      "rank": 40,
+      "senses": [
+        {
+          "target": "wie",
+          "article": "",
+          "lemma": "wie",
+          "pos": "func",
+          "gloss": "similar to / such as",
+          "prevHints": [
+            "looks",
+            "sounds",
+            "feels",
+            "acts",
+            "just",
+            "something",
+            "nothing",
+            "companies",
+            "people"
+          ],
+          "nextHints": [
+            "a",
+            "an",
+            "the",
+            "this",
+            "that",
+            "me",
+            "him",
+            "her",
+            "amazon",
+            "google"
+          ],
+          "default": true
+        },
+        {
+          "target": "mögen",
+          "article": "",
+          "lemma": "mögen",
+          "pos": "verb",
+          "gloss": "to enjoy / be fond of",
+          "prevHints": [
+            "i",
+            "you",
+            "we",
+            "they",
+            "really",
+            "always",
+            "dont",
+            "don't",
+            "never"
+          ],
+          "hints": [
+            "music",
+            "food",
+            "movie",
+            "movies",
+            "coffee",
+            "tea",
+            "book",
+            "books",
+            "chocolate"
+          ]
+        }
+      ]
+    },
+    "right": {
+      "target": "richtig",
+      "article": "",
+      "lemma": "richtig",
+      "pos": "adj",
+      "rank": 55,
+      "senses": [
+        {
+          "target": "richtig",
+          "article": "",
+          "lemma": "richtig",
+          "pos": "adj",
+          "gloss": "correct",
+          "prevHints": [
+            "is",
+            "are",
+            "were",
+            "be",
+            "was",
+            "totally",
+            "absolutely",
+            "the"
+          ],
+          "hints": [
+            "answer",
+            "wrong",
+            "decision",
+            "choice",
+            "correct",
+            "true"
+          ],
+          "default": true
+        },
+        {
+          "target": "rechts",
+          "article": "",
+          "lemma": "rechts",
+          "pos": "adv",
+          "gloss": "direction (right)",
+          "prevHints": [
+            "turn",
+            "go",
+            "to",
+            "on",
+            "your",
+            "my"
+          ],
+          "hints": [
+            "left",
+            "turn",
+            "hand",
+            "side",
+            "corner",
+            "street",
+            "road",
+            "lane"
+          ]
+        },
+        {
+          "target": "Recht",
+          "article": "das",
+          "lemma": "recht",
+          "pos": "noun",
+          "gloss": "legal right",
+          "prevHints": [
+            "every",
+            "human",
+            "legal",
+            "your",
+            "the"
+          ],
+          "hints": [
+            "law",
+            "court",
+            "freedom",
+            "vote",
+            "speak",
+            "silent",
+            "lawyer"
+          ]
+        }
+      ]
+    },
+    "watch": {
+      "target": "schauen",
+      "article": "",
+      "lemma": "schauen",
+      "pos": "verb",
+      "rank": 80,
+      "senses": [
+        {
+          "target": "schauen",
+          "article": "",
+          "lemma": "schauen",
+          "pos": "verb",
+          "gloss": "to watch / look",
+          "prevHints": [
+            "to",
+            "we",
+            "i",
+            "you",
+            "they",
+            "let's",
+            "must",
+            "can"
+          ],
+          "hints": [
+            "movie",
+            "tv",
+            "show",
+            "video",
+            "game",
+            "out",
+            "careful"
+          ],
+          "default": true
+        },
+        {
+          "target": "Uhr",
+          "article": "die",
+          "lemma": "uhr",
+          "pos": "noun",
+          "gloss": "wristwatch",
+          "prevHints": [
+            "my",
+            "your",
+            "his",
+            "her",
+            "a",
+            "the",
+            "gold",
+            "new",
+            "expensive"
+          ],
+          "hints": [
+            "wrist",
+            "time",
+            "broken",
+            "gold",
+            "silver",
+            "stopped",
+            "battery"
+          ]
+        }
+      ]
+    },
+    "light": {
+      "target": "Licht",
+      "article": "das",
+      "lemma": "licht",
+      "pos": "noun",
+      "rank": 85,
+      "senses": [
+        {
+          "target": "Licht",
+          "article": "das",
+          "lemma": "licht",
+          "pos": "noun",
+          "gloss": "illumination",
+          "prevHints": [
+            "the",
+            "a",
+            "bright",
+            "dark",
+            "sun",
+            "turn"
+          ],
+          "hints": [
+            "dark",
+            "sun",
+            "bright",
+            "lamp",
+            "room",
+            "switch",
+            "shadow"
+          ],
+          "default": true
+        },
+        {
+          "target": "leicht",
+          "article": "",
+          "lemma": "leicht",
+          "pos": "adj",
+          "gloss": "not heavy",
+          "prevHints": [
+            "very",
+            "so",
+            "too",
+            "is",
+            "feels"
+          ],
+          "hints": [
+            "heavy",
+            "weight",
+            "bag",
+            "box",
+            "carry",
+            "feather",
+            "rain",
+            "jacket"
+          ]
+        }
+      ]
+    },
+    "left": {
+      "target": "links",
+      "article": "",
+      "lemma": "links",
+      "pos": "adv",
+      "rank": 90,
+      "senses": [
+        {
+          "target": "links",
+          "article": "",
+          "lemma": "links",
+          "pos": "adv",
+          "gloss": "direction (left)",
+          "prevHints": [
+            "turn",
+            "to",
+            "on",
+            "your",
+            "my"
+          ],
+          "hints": [
+            "right",
+            "turn",
+            "hand",
+            "side",
+            "corner",
+            "street"
+          ],
+          "default": true
+        },
+        {
+          "target": "verlassen",
+          "article": "",
+          "lemma": "verlassen",
+          "pos": "verb",
+          "gloss": "departed",
+          "prevHints": [
+            "he",
+            "she",
+            "they",
+            "we",
+            "i",
+            "already",
+            "just"
+          ],
+          "hints": [
+            "home",
+            "room",
+            "city",
+            "house",
+            "building",
+            "town",
+            "early",
+            "yesterday"
+          ]
+        }
+      ]
+    },
+    "cold": {
+      "target": "kalt",
+      "article": "",
+      "lemma": "kalt",
+      "pos": "adj",
+      "rank": 92,
+      "senses": [
+        {
+          "target": "kalt",
+          "article": "",
+          "lemma": "kalt",
+          "pos": "adj",
+          "gloss": "low temperature",
+          "hints": [
+            "water",
+            "weather",
+            "winter",
+            "snow",
+            "wind",
+            "ice",
+            "outside",
+            "night"
+          ],
+          "default": true
+        },
+        {
+          "target": "Erkältung",
+          "article": "die",
+          "lemma": "erkältung",
+          "pos": "noun",
+          "gloss": "common cold (illness)",
+          "prevHints": [
+            "a",
+            "bad",
+            "terrible"
+          ],
+          "hints": [
+            "caught",
+            "sick",
+            "fever",
+            "cough",
+            "doctor",
+            "medicine",
+            "have"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -41,6 +41,12 @@ const {
 } = require(path.join(DESKTOP_DIR, "player/ffmpegUtil"));
 const { LocalMediaServer, PASSTHROUGH_VIDEO_CODECS } = require(path.join(DESKTOP_DIR, "player/mediaServer"));
 const germanTts = require(path.join(DESKTOP_DIR, "player/germanTts"));
+const ttsEngine = require(path.join(DESKTOP_DIR, "engine/ttsEngine"));
+const langRegistry = require(path.join(DESKTOP_DIR, "engine/languageRegistry"));
+const { MultiReplacerEngine } = require(path.join(DESKTOP_DIR, "engine/multiReplacer"));
+const { loadLanguagePack } = require(path.join(DESKTOP_DIR, "engine/packLoader"));
+const contextAligner = require(path.join(DESKTOP_DIR, "engine/contextAligner"));
+const packBuilder = require(path.join(DESKTOP_DIR, "tools/build-lang-pack"));
 const subtitleCache = require(path.join(DESKTOP_DIR, "player/subtitleCache"));
 const playbackHistory = require(path.join(DESKTOP_DIR, "player/playbackHistory"));
 const { AutoSubtitleExtractor, fileUriToPath } = require(path.join(DESKTOP_DIR, "bridges/subtitleExtractor"));
@@ -283,6 +289,12 @@ async function main() {
       "bridges/subtitleExtractor.js",
       "player/ffmpegUtil.js",
       "player/germanTts.js",
+      "engine/languageRegistry.js",
+      "engine/ttsEngine.js",
+      "engine/multiReplacer.js",
+      "engine/packLoader.js",
+      "engine/contextAligner.js",
+      "tools/build-lang-pack.js",
       "player/mediaServer.js",
       "player/subtitleCache.js",
       "player/playbackHistory.js",
@@ -830,6 +842,224 @@ async function main() {
       assert.strictEqual(hit.ok, true);
       assert.strictEqual(hit.cached, true);
       assert.strictEqual(hit.mimeType, "audio/mpeg");
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // SUITE 10: Phase 1 — Multi-Language Registry, Normalization, TTS & Namespaced Vocab
+  // --------------------------------------------------------------------------
+  suite("10. Phase 1: Language Registry, Normalization, Multi-Locale TTS & Namespaced Vocab");
+
+  await test("normalizeSourceToken & getSourceLookupCandidates handle Arabic harakat, prefixes & Urdu/Hindi", () => {
+    assert.strictEqual(langRegistry.normalizeSourceToken("الْكِتَابُ", "ar"), "الكتاب");
+    const arCands = langRegistry.getSourceLookupCandidates("وَالْكِتَابُ", "ar");
+    assert.ok(arCands.includes("كتاب"), `Expected stripped root 'كتاب' in ${JSON.stringify(arCands)}`);
+    assert.strictEqual(langRegistry.normalizeSourceToken("أَهمِّيَّة", "ar"), "اهميه");
+    assert.strictEqual(langRegistry.normalizeSourceToken("كِتَاب", "ur"), "کتاب");
+    assert.strictEqual(langRegistry.getPairMeta("ur->de").srcDir, "rtl");
+    assert.strictEqual(langRegistry.getPairMeta("ar->de").srcDir, "rtl");
+    assert.strictEqual(langRegistry.getPairMeta("hi->de").srcDir, "ltr");
+    assert.strictEqual(langRegistry.getPairMeta("en->es").ttsLocale, "es-ES");
+    assert.strictEqual(langRegistry.getPairMeta("en->it").ttsLocale, "it-IT");
+  });
+
+  await test("localStore namespaces vocab cleanly per language pair without colliding with en->de", () => {
+    localStore.setVocab({ haus: { status: "known", german: "das Haus" } }, "en->de");
+    localStore.setVocab({ casa: { status: "learning", german: "la casa" } }, "en->es");
+    localStore.setVocab({ fiume: { status: "mastered", german: "il fiume" } }, "en->it");
+
+    assert.ok(localStore.getVocab("en->de").haus && !localStore.getVocab("en->de").casa);
+    assert.ok(localStore.getVocab("en->es").casa && !localStore.getVocab("en->es").haus);
+    assert.ok(localStore.getVocab("en->it").fiume && !localStore.getVocab("en->it").casa);
+  });
+
+  await test("ttsEngine fetches & caches authentic Spanish (es-ES) and Italian (it-IT) pronunciation audio", async () => {
+    const es = await ttsEngine.getTtsAudio("la decisión", { locale: "es-ES" });
+    const it = await ttsEngine.getTtsAudio("la decisione", { locale: "it-IT" });
+    if (es.ok && it.ok) {
+      assert.strictEqual(es.mimeType, "audio/mpeg");
+      assert.strictEqual(it.mimeType, "audio/mpeg");
+      const esHit = await ttsEngine.getTtsAudio("la decisión", { locale: "es-ES" });
+      assert.strictEqual(esHit.cached, true);
+      assert.notStrictEqual(es.base64, it.base64);
+    } else {
+      assert.notStrictEqual(
+        ttsEngine.getCacheKey("decision", "es-ES"),
+        ttsEngine.getCacheKey("decision", "it-IT")
+      );
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // SUITE 11: Phase 2 — Pack Compiler (Kaikki JSONL) & All 6 Multi-Language Packs
+  // --------------------------------------------------------------------------
+  suite("11. Phase 2: Kaikki Pack Compiler & Multi-Language Packs (ES, IT, UR, HI, AR)");
+
+  await test("compileKaikkiPack compiles streaming Wiktionary JSONL into a validated multi-sense pack", async () => {
+    const sampleJsonl = path.join(TMP_ROOT, "kaikki-sample.jsonl");
+    const outPack = path.join(TMP_ROOT, "compiled-en-es.json");
+    fs.writeFileSync(
+      sampleJsonl,
+      [
+        JSON.stringify({
+          word: "house",
+          pos: "noun",
+          translations: [{ code: "es", word: "casa", tags: ["feminine"], sense: "building for living" }],
+        }),
+        JSON.stringify({
+          word: "bank",
+          pos: "noun",
+          translations: [
+            { code: "es", word: "banco", tags: ["masculine"], sense: "financial money institution" },
+            { code: "es", word: "orilla", tags: ["feminine"], sense: "edge of a river" },
+          ],
+        }),
+      ].join("\n"),
+      "utf8"
+    );
+    const compiled = await packBuilder.compileKaikkiPack({
+      kaikkiPath: sampleJsonl,
+      sourceLang: "en",
+      targetLang: "es",
+      outPath: outPack,
+    });
+    assert.strictEqual(compiled.entries.house.target, "casa");
+    assert.strictEqual(compiled.entries.house.article, "la");
+    assert.strictEqual(compiled.entries.bank.senses.length, 2);
+  });
+
+  await test("MultiReplacerEngine replaces cleanly across EN->ES, EN->IT, UR->DE, HI->DE & AR->DE", () => {
+    // EN -> ES
+    const esPack = loadLanguagePack("en->es", EXT_DIR);
+    const esRep = new MultiReplacerEngine(esPack, { pairId: "en->es" });
+    const esOut = esRep.processCue("Today we make an important decision about the house.", { immersionPercent: 60 });
+    assert.ok(esOut.swapped.some((s) => s.lemma === "decisión" || s.lemma === "casa"), `Unexpected ES output: ${esOut.hybridText}`);
+
+    // EN -> IT
+    const itPack = loadLanguagePack("en->it", EXT_DIR);
+    const itRep = new MultiReplacerEngine(itPack, { pairId: "en->it" });
+    const itOut = itRep.processCue("The morning sun shines over the quiet river.", { immersionPercent: 60 });
+    assert.ok(itOut.swapped.some((s) => s.lemma === "sole" || s.lemma === "fiume"), `Unexpected IT output: ${itOut.hybridText}`);
+
+    // UR -> DE (RTL Urdu Nastaliq)
+    const urPack = loadLanguagePack("ur->de", EXT_DIR);
+    const urRep = new MultiReplacerEngine(urPack, { pairId: "ur->de" });
+    const urOut = urRep.processCue("آج کا فیصلہ بہت اہم ہے", { immersionPercent: 80 });
+    assert.ok(urOut.swapped.some((s) => s.lemma === "entscheidung"), `Expected Entscheidung in UR->DE: ${urOut.hybridText}`);
+
+    // HI -> DE (Devanagari)
+    const hiPack = loadLanguagePack("hi->de", EXT_DIR);
+    const hiRep = new MultiReplacerEngine(hiPack, { pairId: "hi->de" });
+    const hiOut = hiRep.processCue("आज का फैसला बहुत महत्वपूर्ण है", { immersionPercent: 80 });
+    assert.ok(hiOut.swapped.some((s) => s.lemma === "entscheidung"), `Expected Entscheidung in HI->DE: ${hiOut.hybridText}`);
+
+    // AR -> DE (Arabic with harakat & ال prefix!)
+    const arPack = loadLanguagePack("ar->de", EXT_DIR);
+    const arRep = new MultiReplacerEngine(arPack, { pairId: "ar->de" });
+    const arOut = arRep.processCue("هٰذَا الْكِتَابُ مُهِمٌّ جِدًّا", { immersionPercent: 100 });
+    assert.ok(arOut.swapped.some((s) => s.lemma === "buch"), `Expected Buch from الْكِتَابُ: ${arOut.hybridText}`);
+    assert.ok(arOut.swapped.some((s) => s.lemma === "wichtig"), `Expected wichtig from مُهِمٌّ: ${arOut.hybridText}`);
+  });
+
+  // --------------------------------------------------------------------------
+  // SUITE 12: Phase 3 — Context-Aware WSD & Sentence Context Aligner Cache
+  // --------------------------------------------------------------------------
+  suite("12. Phase 3: Context-Aware WSD & Look-Ahead Sentence Aligner");
+
+  await test("Local sentence-context WSD disambiguates polysemous words in English, Urdu & Hindi", () => {
+    const dePack = loadLanguagePack("en->de", EXT_DIR);
+    const deRep = new MultiReplacerEngine(dePack, { pairId: "en->de" });
+
+    const finance = deRep.processCue("I put my money into the bank account.", { immersionPercent: 100 });
+    const river = deRep.processCue("We walked along the muddy bank beside the river water.", { immersionPercent: 100 });
+    const finBank = finance.swapped.find((s) => s.sourceWord.toLowerCase() === "bank");
+    const rivBank = river.swapped.find((s) => s.sourceWord.toLowerCase() === "bank");
+    assert.strictEqual(finBank && finBank.lemma, "bank", "Money context must pick die Bank");
+    assert.strictEqual(rivBank && rivBank.lemma, "ufer", "River context must pick das Ufer");
+
+    const dirRight = deRep.processCue("Turn right at the next street corner.", { immersionPercent: 100 });
+    const okRight = deRep.processCue("That is the right decision.", { immersionPercent: 100 });
+    assert.strictEqual(dirRight.swapped.find((s) => s.sourceWord.toLowerCase() === "right").lemma, "rechts");
+    assert.strictEqual(okRight.swapped.find((s) => s.sourceWord.toLowerCase() === "right").lemma, "richtig");
+
+    const phraseRes = deRep.processCue("I would like some coffee right now.", { immersionPercent: 100 });
+    assert.ok(phraseRes.swapped.some((s) => s.lemma === "möchten"), "Phrase 'would like' must map to möchten");
+
+    // Urdu & Hindi کل / कल (yesterday vs tomorrow)
+    const urRep = new MultiReplacerEngine(loadLanguagePack("ur->de", EXT_DIR), { pairId: "ur->de" });
+    const urPast = urRep.processCue("کل بہت بارش ہوئی تھی", { immersionPercent: 100 });
+    const urFuture = urRep.processCue("کل بارش ہوگی", { immersionPercent: 100 });
+    assert.strictEqual(urPast.swapped.find((s) => s.sourceWord === "کل").lemma, "gestern");
+    assert.strictEqual(urFuture.swapped.find((s) => s.sourceWord === "کل").lemma, "morgen");
+  });
+
+  await test("ContextAligner parses fenced JSON, calls Ollama endpoint, caches to disk & overrides static senses", async () => {
+    const mockResp = "```json\n" + JSON.stringify({
+      items: [
+        {
+          i: 0,
+          words: [
+            { src: "cold", target: "Erkältung", article: "die", lemma: "erkältung", pos: "noun", gloss: "illness" },
+          ],
+        },
+      ],
+    }) + "\n```";
+    const parsed = contextAligner.parseAlignmentResponse(mockResp, "en");
+    assert.strictEqual(parsed[0].cold.target, "Erkältung");
+
+    // Spin up a lightweight local mock Ollama server
+    const mockOllama = http.createServer((req, res) => {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ message: { content: mockResp } }));
+      });
+    });
+    await new Promise((r) => mockOllama.listen(0, "127.0.0.1", r));
+    const ollamaPort = mockOllama.address().port;
+
+    try {
+      const cue = { startTime: 1.0, endTime: 3.0, text: "She caught a terrible cold." };
+      const first = await contextAligner.alignCueBatch({
+        mediaId: "test-movie-wsd",
+        pairId: "en->de",
+        cues: [cue],
+        settings: {
+          contextAlignerMode: "ollama",
+          ollamaUrl: `http://127.0.0.1:${ollamaPort}`,
+          ollamaModel: "qwen2.5:3b",
+        },
+      });
+      assert.strictEqual(first.ok, true);
+      assert.strictEqual(first.newlyAligned, 1);
+      assert.strictEqual(first.fromCache, false);
+
+      const cueKey = contextAligner.getCueKey(cue);
+      assert.strictEqual(first.byCueKey[cueKey].cold.target, "Erkältung");
+
+      // Second call must hit permanent disk cache without calling Ollama again!
+      const second = await contextAligner.alignCueBatch({
+        mediaId: "test-movie-wsd",
+        pairId: "en->de",
+        cues: [cue],
+        settings: {
+          contextAlignerMode: "ollama",
+          ollamaUrl: "http://127.0.0.1:1", // unreachable -> proves cache hit!
+        },
+      });
+      assert.strictEqual(second.ok, true);
+      assert.strictEqual(second.fromCache, true);
+      assert.strictEqual(second.byCueKey[cueKey].cold.target, "Erkältung");
+
+      // Verify MultiReplacerEngine applies alignedMap override with contextual gloss
+      const rep = new MultiReplacerEngine(loadLanguagePack("en->de", EXT_DIR), { pairId: "en->de" });
+      const res = rep.processCue(cue.text, { immersionPercent: 100, alignedMap: second.byCueKey[cueKey] });
+      const coldTok = res.swapped.find((s) => s.sourceWord.toLowerCase() === "cold");
+      assert.strictEqual(coldTok && coldTok.target, "Erkältung");
+      assert.strictEqual(coldTok && coldTok.gloss, "illness");
+    } finally {
+      mockOllama.close();
     }
   });
 

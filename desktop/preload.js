@@ -4,9 +4,14 @@ const { contextBridge, ipcRenderer, webUtils } = require("electron");
 
 contextBridge.exposeInMainWorld("dsPlayer", {
   loadInit: () => ipcRenderer.invoke("ds:load-init"),
+  loadLanguagePack: (sourceLang, targetLang) =>
+    ipcRenderer.invoke("ds:load-language-pack", { sourceLang, targetLang }),
+  alignCues: (mediaId, pairId, cues) =>
+    ipcRenderer.invoke("ds:align-cues", { mediaId, pairId, cues }),
   saveSettings: (patch) => ipcRenderer.invoke("ds:save-settings", patch),
-  saveVocab: (vocab) => ipcRenderer.invoke("ds:save-vocab", vocab),
-  getVocab: () => ipcRenderer.invoke("ds:get-vocab"),
+  saveVocab: (vocab, pairId) =>
+    ipcRenderer.invoke("ds:save-vocab", pairId ? { __pairId: pairId, vocab } : vocab),
+  getVocab: (pairId) => ipcRenderer.invoke("ds:get-vocab", pairId),
   syncNow: () => ipcRenderer.invoke("ds:sync-now"),
 
   pickVideos: () => ipcRenderer.invoke("ds:pick-videos"),
@@ -29,6 +34,8 @@ contextBridge.exposeInMainWorld("dsPlayer", {
       audioTrackIndex: audioTrackIndex || 0,
     }),
   getGermanAudio: (text, locale) =>
+    ipcRenderer.invoke("ds:speak-german", { text, locale: locale || "de-DE" }),
+  getTtsAudio: (text, locale) =>
     ipcRenderer.invoke("ds:speak-german", { text, locale: locale || "de-DE" }),
   toggleFullscreen: () => ipcRenderer.invoke("ds:toggle-fullscreen"),
   getPathForFile: (file) => {

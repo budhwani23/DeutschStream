@@ -615,7 +615,55 @@ async function main() {
       assert.strictEqual(pl.title, "Series_S01E02_Beta.mp4");
     });
 
-    await test("13. Network Stream URL Popover handles direct HTTP MP4 and proxies HLS (.m3u8) via /net", async () => {
+    await test("13. Multi-Language Pair Switching (EN->ES, EN->IT, UR->DE RTL BiDi) works live", async () => {
+      const multi = await cdp.eval(`(async () => {
+        // Reload Ep1 with English subtitles and switch live to Spanish -> Italian -> Urdu(RTL) -> German
+        await window.__dsPlayerDebug.openVideo(${JSON.stringify(ep1)});
+        await new Promise((r) => setTimeout(r, 700));
+        const v = document.getElementById("videoEl");
+        v.pause();
+        if (window.__dsPlayerDebug.timeline.currentTime < 0.3) {
+          window.__dsPlayerDebug.timeline.currentTime = 1.0;
+        }
+        const sl = document.getElementById("immersionSlider");
+        sl.value = "55";
+        sl.dispatchEvent(new Event("input"));
+
+        await window.__dsPlayerDebug.setLanguagePair("en", "es");
+        const esPill = document.getElementById("dePillText").textContent;
+        const esSub = document.getElementById("subtitleBox").innerText;
+        const esTts = await window.dsPlayer.getTtsAudio("la decisión", "es-ES");
+
+        await window.__dsPlayerDebug.setLanguagePair("en", "it");
+        const itPill = document.getElementById("dePillText").textContent;
+        const itSub = document.getElementById("subtitleBox").innerText;
+
+        await window.__dsPlayerDebug.setLanguagePair("ur", "de");
+        const urDir = document.getElementById("subtitleBox").getAttribute("dir");
+
+        await window.__dsPlayerDebug.setLanguagePair("en", "de");
+        const deDir = document.getElementById("subtitleBox").getAttribute("dir");
+        return {
+          esPill,
+          esSub,
+          esTtsOk: Boolean(esTts && esTts.ok),
+          itPill,
+          itSub,
+          urDir,
+          deDir,
+        };
+      })()`);
+
+      assert.strictEqual(multi.esPill, "ES 55%");
+      assert.ok(/decisión|casa|libro|hoy|importante/i.test(multi.esSub), `Expected Spanish tokens in: ${multi.esSub}`);
+      assert.strictEqual(multi.esTtsOk, true, "Expected Spanish es-ES pronunciation audio");
+      assert.strictEqual(multi.itPill, "IT 55%");
+      assert.ok(/decisione|casa|libro|oggi|importante/i.test(multi.itSub), `Expected Italian tokens in: ${multi.itSub}`);
+      assert.strictEqual(multi.urDir, "rtl", "Urdu source must flip subtitleBox to dir=rtl");
+      assert.strictEqual(multi.deDir, "ltr", "English source must restore dir=ltr");
+    });
+
+    await test("14. Network Stream URL Popover handles direct HTTP MP4 and proxies HLS (.m3u8) via /net", async () => {
       const directRes = await cdp.eval(`(async () => {
         window.__dsPlayerDebug.openUrlPanel();
         const input = document.getElementById("networkUrlInput");
@@ -646,7 +694,7 @@ async function main() {
       assert.ok(hlsRes.src.includes("/net?url="), `Expected /net proxy URL for .m3u8, got ${hlsRes.src}`);
     });
 
-    await test("14. Zero uncaught page exceptions or console errors during entire E2E run", () => {
+    await test("15. Zero uncaught page exceptions or console errors during entire E2E run", () => {
       assert.deepStrictEqual(cdp.pageErrors, [], `Page errors: ${cdp.pageErrors.join(" | ")}`);
       assert.deepStrictEqual(cdp.consoleErrors, [], `Console errors: ${cdp.consoleErrors.join(" | ")}`);
     });

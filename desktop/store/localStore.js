@@ -10,9 +10,17 @@ const SETTINGS_FILE = path.join(STORE_DIR, "settings.json");
 
 const DEFAULT_SETTINGS = {
   enabled: true,
+  sourceLang: "en",
+  targetLang: "de",
   immersionPercent: 20,
   quizIntervalMinutes: 5,
   asrDevice: "cpu", // "cpu" | "gpu"
+  contextAlignerMode: "heuristic", // "heuristic" | "ollama" | "openai"
+  ollamaUrl: "http://127.0.0.1:11434",
+  ollamaModel: "qwen2.5:3b",
+  llmBaseUrl: "https://api.openai.com/v1",
+  llmModel: "gpt-4o-mini",
+  llmApiKey: "",
   autoTranscribe: true,
   autoNextEpisode: true,
   playbackRate: 1.0,
@@ -107,19 +115,28 @@ function mergeVocabMaps(localVocab, incomingVocab) {
   return merged;
 }
 
-function getVocab() {
-  return readJsonSafe(VOCAB_FILE, {});
+function getVocabFileForPair(pairId) {
+  const clean = String(pairId || "en->de").toLowerCase().replace(/[^a-z0-9>-]/g, "");
+  // Keep default English -> German mapped directly to vocab.json for 100% Chrome Sync compatibility!
+  if (!clean || clean === "en->de") return VOCAB_FILE;
+  const slug = clean.replace("->", "-");
+  return path.join(STORE_DIR, `vocab-${slug}.json`);
 }
 
-function setVocab(vocab) {
-  writeJsonAtomic(VOCAB_FILE, vocab || {});
+function getVocab(pairId) {
+  return readJsonSafe(getVocabFileForPair(pairId), {});
+}
+
+function setVocab(vocab, pairId) {
+  writeJsonAtomic(getVocabFileForPair(pairId), vocab || {});
   return vocab || {};
 }
 
-function mergeAndSaveVocab(incomingVocab) {
-  const current = getVocab();
+function mergeAndSaveVocab(incomingVocab, pairId) {
+  const file = getVocabFileForPair(pairId);
+  const current = readJsonSafe(file, {});
   const merged = mergeVocabMaps(current, incomingVocab || {});
-  writeJsonAtomic(VOCAB_FILE, merged);
+  writeJsonAtomic(file, merged);
   return merged;
 }
 
@@ -139,10 +156,11 @@ module.exports = {
   VOCAB_FILE,
   SETTINGS_FILE,
   DEFAULT_SETTINGS,
+  getVocabFileForPair,
   getVocab,
   setVocab,
-  mergeVocabMaps,
   mergeAndSaveVocab,
+  mergeVocabMaps,
   getSettings,
   saveSettings,
 };

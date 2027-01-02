@@ -1,0 +1,1115 @@
+{
+  "version": 1,
+  "pairId": "en->it",
+  "source": "en",
+  "target": "it",
+  "entries": {
+    "time": {
+      "target": "tempo",
+      "article": "il",
+      "lemma": "tempo",
+      "pos": "noun",
+      "rank": 10
+    },
+    "day": {
+      "target": "giorno",
+      "article": "il",
+      "lemma": "giorno",
+      "pos": "noun",
+      "rank": 12
+    },
+    "night": {
+      "target": "notte",
+      "article": "la",
+      "lemma": "notte",
+      "pos": "noun",
+      "rank": 14
+    },
+    "morning": {
+      "target": "mattina",
+      "article": "la",
+      "lemma": "mattina",
+      "pos": "noun",
+      "rank": 16
+    },
+    "year": {
+      "target": "anno",
+      "article": "l'",
+      "lemma": "anno",
+      "pos": "noun",
+      "rank": 18
+    },
+    "life": {
+      "target": "vita",
+      "article": "la",
+      "lemma": "vita",
+      "pos": "noun",
+      "rank": 20
+    },
+    "world": {
+      "target": "mondo",
+      "article": "il",
+      "lemma": "mondo",
+      "pos": "noun",
+      "rank": 22
+    },
+    "house": {
+      "target": "casa",
+      "article": "la",
+      "lemma": "casa",
+      "pos": "noun",
+      "rank": 24
+    },
+    "room": {
+      "target": "stanza",
+      "article": "la",
+      "lemma": "stanza",
+      "pos": "noun",
+      "rank": 27
+    },
+    "door": {
+      "target": "porta",
+      "article": "la",
+      "lemma": "porta",
+      "pos": "noun",
+      "rank": 28
+    },
+    "window": {
+      "target": "finestra",
+      "article": "la",
+      "lemma": "finestra",
+      "pos": "noun",
+      "rank": 30
+    },
+    "book": {
+      "target": "libro",
+      "article": "il",
+      "lemma": "libro",
+      "pos": "noun",
+      "rank": 32
+    },
+    "decision": {
+      "target": "decisione",
+      "article": "la",
+      "lemma": "decisione",
+      "pos": "noun",
+      "rank": 34
+    },
+    "water": {
+      "target": "acqua",
+      "article": "l'",
+      "lemma": "acqua",
+      "pos": "noun",
+      "rank": 35
+    },
+    "sun": {
+      "target": "sole",
+      "article": "il",
+      "lemma": "sole",
+      "pos": "noun",
+      "rank": 36
+    },
+    "moon": {
+      "target": "luna",
+      "article": "la",
+      "lemma": "luna",
+      "pos": "noun",
+      "rank": 37
+    },
+    "sky": {
+      "target": "cielo",
+      "article": "il",
+      "lemma": "cielo",
+      "pos": "noun",
+      "rank": 38
+    },
+    "rain": {
+      "target": "pioggia",
+      "article": "la",
+      "lemma": "pioggia",
+      "pos": "noun",
+      "rank": 39
+    },
+    "fire": {
+      "target": "fuoco",
+      "article": "il",
+      "lemma": "fuoco",
+      "pos": "noun",
+      "rank": 40
+    },
+    "city": {
+      "target": "città",
+      "article": "la",
+      "lemma": "città",
+      "pos": "noun",
+      "rank": 42
+    },
+    "street": {
+      "target": "strada",
+      "article": "la",
+      "lemma": "strada",
+      "pos": "noun",
+      "rank": 44
+    },
+    "car": {
+      "target": "macchina",
+      "article": "la",
+      "lemma": "macchina",
+      "pos": "noun",
+      "rank": 48
+    },
+    "train": {
+      "target": "treno",
+      "article": "il",
+      "lemma": "treno",
+      "pos": "noun",
+      "rank": 50
+    },
+    "friend": {
+      "target": "amico",
+      "article": "l'",
+      "lemma": "amico",
+      "pos": "noun",
+      "rank": 52
+    },
+    "family": {
+      "target": "famiglia",
+      "article": "la",
+      "lemma": "famiglia",
+      "pos": "noun",
+      "rank": 54
+    },
+    "mother": {
+      "target": "madre",
+      "article": "la",
+      "lemma": "madre",
+      "pos": "noun",
+      "rank": 56
+    },
+    "father": {
+      "target": "padre",
+      "article": "il",
+      "lemma": "padre",
+      "pos": "noun",
+      "rank": 57
+    },
+    "brother": {
+      "target": "fratello",
+      "article": "il",
+      "lemma": "fratello",
+      "pos": "noun",
+      "rank": 58
+    },
+    "sister": {
+      "target": "sorella",
+      "article": "la",
+      "lemma": "sorella",
+      "pos": "noun",
+      "rank": 59
+    },
+    "child": {
+      "target": "bambino",
+      "article": "il",
+      "lemma": "bambino",
+      "pos": "noun",
+      "rank": 60
+    },
+    "man": {
+      "target": "uomo",
+      "article": "l'",
+      "lemma": "uomo",
+      "pos": "noun",
+      "rank": 62
+    },
+    "woman": {
+      "target": "donna",
+      "article": "la",
+      "lemma": "donna",
+      "pos": "noun",
+      "rank": 63
+    },
+    "person": {
+      "target": "persona",
+      "article": "la",
+      "lemma": "persona",
+      "pos": "noun",
+      "rank": 64
+    },
+    "name": {
+      "target": "nome",
+      "article": "il",
+      "lemma": "nome",
+      "pos": "noun",
+      "rank": 66
+    },
+    "word": {
+      "target": "parola",
+      "article": "la",
+      "lemma": "parola",
+      "pos": "noun",
+      "rank": 68
+    },
+    "language": {
+      "target": "lingua",
+      "article": "la",
+      "lemma": "lingua",
+      "pos": "noun",
+      "rank": 70
+    },
+    "story": {
+      "target": "storia",
+      "article": "la",
+      "lemma": "storia",
+      "pos": "noun",
+      "rank": 72
+    },
+    "truth": {
+      "target": "verità",
+      "article": "la",
+      "lemma": "verità",
+      "pos": "noun",
+      "rank": 74
+    },
+    "secret": {
+      "target": "segreto",
+      "article": "il",
+      "lemma": "segreto",
+      "pos": "noun",
+      "rank": 76
+    },
+    "problem": {
+      "target": "problema",
+      "article": "il",
+      "lemma": "problema",
+      "pos": "noun",
+      "rank": 78
+    },
+    "question": {
+      "target": "domanda",
+      "article": "la",
+      "lemma": "domanda",
+      "pos": "noun",
+      "rank": 80
+    },
+    "answer": {
+      "target": "risposta",
+      "article": "la",
+      "lemma": "risposta",
+      "pos": "noun",
+      "rank": 82
+    },
+    "idea": {
+      "target": "idea",
+      "article": "l'",
+      "lemma": "idea",
+      "pos": "noun",
+      "rank": 84
+    },
+    "work": {
+      "target": "lavoro",
+      "article": "il",
+      "lemma": "lavoro",
+      "pos": "noun",
+      "rank": 88
+    },
+    "money": {
+      "target": "soldi",
+      "article": "i",
+      "lemma": "soldi",
+      "pos": "noun",
+      "rank": 90
+    },
+    "food": {
+      "target": "cibo",
+      "article": "il",
+      "lemma": "cibo",
+      "pos": "noun",
+      "rank": 92
+    },
+    "coffee": {
+      "target": "caffè",
+      "article": "il",
+      "lemma": "caffè",
+      "pos": "noun",
+      "rank": 94
+    },
+    "bread": {
+      "target": "pane",
+      "article": "il",
+      "lemma": "pane",
+      "pos": "noun",
+      "rank": 95
+    },
+    "table": {
+      "target": "tavolo",
+      "article": "il",
+      "lemma": "tavolo",
+      "pos": "noun",
+      "rank": 96
+    },
+    "hand": {
+      "target": "mano",
+      "article": "la",
+      "lemma": "mano",
+      "pos": "noun",
+      "rank": 100
+    },
+    "eye": {
+      "target": "occhio",
+      "article": "l'",
+      "lemma": "occhio",
+      "pos": "noun",
+      "rank": 102
+    },
+    "heart": {
+      "target": "cuore",
+      "article": "il",
+      "lemma": "cuore",
+      "pos": "noun",
+      "rank": 104
+    },
+    "voice": {
+      "target": "voce",
+      "article": "la",
+      "lemma": "voce",
+      "pos": "noun",
+      "rank": 108
+    },
+    "music": {
+      "target": "musica",
+      "article": "la",
+      "lemma": "musica",
+      "pos": "noun",
+      "rank": 110
+    },
+    "movie": {
+      "target": "film",
+      "article": "il",
+      "lemma": "film",
+      "pos": "noun",
+      "rank": 112
+    },
+    "school": {
+      "target": "scuola",
+      "article": "la",
+      "lemma": "scuola",
+      "pos": "noun",
+      "rank": 114
+    },
+    "forest": {
+      "target": "foresta",
+      "article": "la",
+      "lemma": "foresta",
+      "pos": "noun",
+      "rank": 116
+    },
+    "river": {
+      "target": "fiume",
+      "article": "il",
+      "lemma": "fiume",
+      "pos": "noun",
+      "rank": 118
+    },
+    "sea": {
+      "target": "mare",
+      "article": "il",
+      "lemma": "mare",
+      "pos": "noun",
+      "rank": 120
+    },
+    "dream": {
+      "target": "sogno",
+      "article": "il",
+      "lemma": "sogno",
+      "pos": "noun",
+      "rank": 124
+    },
+    "fear": {
+      "target": "paura",
+      "article": "la",
+      "lemma": "paura",
+      "pos": "noun",
+      "rank": 126
+    },
+    "hope": {
+      "target": "speranza",
+      "article": "la",
+      "lemma": "speranza",
+      "pos": "noun",
+      "rank": 128
+    },
+    "love": {
+      "target": "amore",
+      "article": "l'",
+      "lemma": "amore",
+      "pos": "noun",
+      "rank": 130
+    },
+    "peace": {
+      "target": "pace",
+      "article": "la",
+      "lemma": "pace",
+      "pos": "noun",
+      "rank": 132
+    },
+    "future": {
+      "target": "futuro",
+      "article": "il",
+      "lemma": "futuro",
+      "pos": "noun",
+      "rank": 138
+    },
+    "moment": {
+      "target": "momento",
+      "article": "il",
+      "lemma": "momento",
+      "pos": "noun",
+      "rank": 142
+    },
+    "place": {
+      "target": "posto",
+      "article": "il",
+      "lemma": "posto",
+      "pos": "noun",
+      "rank": 144
+    },
+    "thing": {
+      "target": "cosa",
+      "article": "la",
+      "lemma": "cosa",
+      "pos": "noun",
+      "rank": 148
+    },
+    "important": {
+      "target": "importante",
+      "article": "",
+      "lemma": "importante",
+      "pos": "adj",
+      "rank": 26
+    },
+    "new": {
+      "target": "nuovo",
+      "article": "",
+      "lemma": "nuovo",
+      "pos": "adj",
+      "rank": 29
+    },
+    "old": {
+      "target": "vecchio",
+      "article": "",
+      "lemma": "vecchio",
+      "pos": "adj",
+      "rank": 33
+    },
+    "good": {
+      "target": "buono",
+      "article": "",
+      "lemma": "buono",
+      "pos": "adj",
+      "rank": 35
+    },
+    "bad": {
+      "target": "cattivo",
+      "article": "",
+      "lemma": "cattivo",
+      "pos": "adj",
+      "rank": 41
+    },
+    "big": {
+      "target": "grande",
+      "article": "",
+      "lemma": "grande",
+      "pos": "adj",
+      "rank": 43
+    },
+    "small": {
+      "target": "piccolo",
+      "article": "",
+      "lemma": "piccolo",
+      "pos": "adj",
+      "rank": 45
+    },
+    "quiet": {
+      "target": "tranquillo",
+      "article": "",
+      "lemma": "tranquillo",
+      "pos": "adj",
+      "rank": 47
+    },
+    "fast": {
+      "target": "veloce",
+      "article": "",
+      "lemma": "veloce",
+      "pos": "adj",
+      "rank": 49
+    },
+    "slow": {
+      "target": "lento",
+      "article": "",
+      "lemma": "lento",
+      "pos": "adj",
+      "rank": 51
+    },
+    "happy": {
+      "target": "felice",
+      "article": "",
+      "lemma": "felice",
+      "pos": "adj",
+      "rank": 53
+    },
+    "sad": {
+      "target": "triste",
+      "article": "",
+      "lemma": "triste",
+      "pos": "adj",
+      "rank": 55
+    },
+    "beautiful": {
+      "target": "bello",
+      "article": "",
+      "lemma": "bello",
+      "pos": "adj",
+      "rank": 61
+    },
+    "difficult": {
+      "target": "difficile",
+      "article": "",
+      "lemma": "difficile",
+      "pos": "adj",
+      "rank": 65
+    },
+    "easy": {
+      "target": "facile",
+      "article": "",
+      "lemma": "facile",
+      "pos": "adj",
+      "rank": 67
+    },
+    "strong": {
+      "target": "forte",
+      "article": "",
+      "lemma": "forte",
+      "pos": "adj",
+      "rank": 69
+    },
+    "dark": {
+      "target": "scuro",
+      "article": "",
+      "lemma": "scuro",
+      "pos": "adj",
+      "rank": 71
+    },
+    "free": {
+      "target": "libero",
+      "article": "",
+      "lemma": "libero",
+      "pos": "adj",
+      "rank": 75
+    },
+    "alone": {
+      "target": "solo",
+      "article": "",
+      "lemma": "solo",
+      "pos": "adj",
+      "rank": 77
+    },
+    "together": {
+      "target": "insieme",
+      "article": "",
+      "lemma": "insieme",
+      "pos": "adv",
+      "rank": 31
+    },
+    "today": {
+      "target": "oggi",
+      "article": "",
+      "lemma": "oggi",
+      "pos": "adv",
+      "rank": 15
+    },
+    "tomorrow": {
+      "target": "domani",
+      "article": "",
+      "lemma": "domani",
+      "pos": "adv",
+      "rank": 17
+    },
+    "yesterday": {
+      "target": "ieri",
+      "article": "",
+      "lemma": "ieri",
+      "pos": "adv",
+      "rank": 19
+    },
+    "always": {
+      "target": "sempre",
+      "article": "",
+      "lemma": "sempre",
+      "pos": "adv",
+      "rank": 21
+    },
+    "never": {
+      "target": "mai",
+      "article": "",
+      "lemma": "mai",
+      "pos": "adv",
+      "rank": 23
+    },
+    "now": {
+      "target": "adesso",
+      "article": "",
+      "lemma": "adesso",
+      "pos": "adv",
+      "rank": 40
+    },
+    "here": {
+      "target": "qui",
+      "article": "",
+      "lemma": "qui",
+      "pos": "adv",
+      "rank": 44
+    },
+    "maybe": {
+      "target": "forse",
+      "article": "",
+      "lemma": "forse",
+      "pos": "adv",
+      "rank": 58
+    },
+    "learn": {
+      "target": "imparare",
+      "article": "",
+      "lemma": "imparare",
+      "pos": "verb",
+      "rank": 38
+    },
+    "speak": {
+      "target": "parlare",
+      "article": "",
+      "lemma": "parlare",
+      "pos": "verb",
+      "rank": 42
+    },
+    "listen": {
+      "target": "ascoltare",
+      "article": "",
+      "lemma": "ascoltare",
+      "pos": "verb",
+      "rank": 46
+    },
+    "know": {
+      "target": "sapere",
+      "article": "",
+      "lemma": "sapere",
+      "pos": "verb",
+      "rank": 48
+    },
+    "think": {
+      "target": "pensare",
+      "article": "",
+      "lemma": "pensare",
+      "pos": "verb",
+      "rank": 50
+    },
+    "make": {
+      "target": "fare",
+      "article": "",
+      "lemma": "fare",
+      "pos": "verb",
+      "rank": 52
+    },
+    "see": {
+      "target": "vedere",
+      "article": "",
+      "lemma": "vedere",
+      "pos": "verb",
+      "rank": 54
+    },
+    "find": {
+      "target": "trovare",
+      "article": "",
+      "lemma": "trovare",
+      "pos": "verb",
+      "rank": 56
+    },
+    "understand": {
+      "target": "capire",
+      "article": "",
+      "lemma": "capire",
+      "pos": "verb",
+      "rank": 58
+    },
+    "remember": {
+      "target": "ricordare",
+      "article": "",
+      "lemma": "ricordare",
+      "pos": "verb",
+      "rank": 60
+    },
+    "open": {
+      "target": "aprire",
+      "article": "",
+      "lemma": "aprire",
+      "pos": "verb",
+      "rank": 64
+    },
+    "wait": {
+      "target": "aspettare",
+      "article": "",
+      "lemma": "aspettare",
+      "pos": "verb",
+      "rank": 68
+    },
+    "live": {
+      "target": "vivere",
+      "article": "",
+      "lemma": "vivere",
+      "pos": "verb",
+      "rank": 74
+    },
+    "eat": {
+      "target": "mangiare",
+      "article": "",
+      "lemma": "mangiare",
+      "pos": "verb",
+      "rank": 76
+    },
+    "drink": {
+      "target": "bere",
+      "article": "",
+      "lemma": "bere",
+      "pos": "verb",
+      "rank": 78
+    },
+    "read": {
+      "target": "leggere",
+      "article": "",
+      "lemma": "leggere",
+      "pos": "verb",
+      "rank": 80
+    },
+    "write": {
+      "target": "scrivere",
+      "article": "",
+      "lemma": "scrivere",
+      "pos": "verb",
+      "rank": 82
+    },
+    "help": {
+      "target": "aiutare",
+      "article": "",
+      "lemma": "aiutare",
+      "pos": "verb",
+      "rank": 84
+    },
+    "shine": {
+      "target": "splendere",
+      "article": "",
+      "lemma": "splendere",
+      "pos": "verb",
+      "rank": 86
+    },
+    "bank": {
+      "target": "banca",
+      "article": "la",
+      "lemma": "banca",
+      "pos": "noun",
+      "rank": 95,
+      "senses": [
+        {
+          "target": "banca",
+          "article": "la",
+          "lemma": "banca",
+          "pos": "noun",
+          "gloss": "financial bank",
+          "hints": [
+            "money",
+            "account",
+            "loan",
+            "pay"
+          ],
+          "default": true
+        },
+        {
+          "target": "riva",
+          "article": "la",
+          "lemma": "riva",
+          "pos": "noun",
+          "gloss": "river bank",
+          "hints": [
+            "river",
+            "water",
+            "boat",
+            "shore",
+            "lake"
+          ]
+        }
+      ]
+    },
+    "like": {
+      "target": "come",
+      "article": "",
+      "lemma": "come",
+      "pos": "func",
+      "rank": 50,
+      "senses": [
+        {
+          "target": "come",
+          "article": "",
+          "lemma": "come",
+          "pos": "func",
+          "gloss": "similar to",
+          "prevHints": [
+            "looks",
+            "sounds",
+            "feels",
+            "just"
+          ],
+          "nextHints": [
+            "a",
+            "the",
+            "this",
+            "me"
+          ],
+          "default": true
+        },
+        {
+          "target": "piacere",
+          "article": "",
+          "lemma": "piacere",
+          "pos": "verb",
+          "gloss": "to enjoy",
+          "prevHints": [
+            "i",
+            "you",
+            "we",
+            "they"
+          ],
+          "hints": [
+            "music",
+            "food",
+            "movie",
+            "coffee",
+            "book"
+          ]
+        }
+      ]
+    },
+    "right": {
+      "target": "giusto",
+      "article": "",
+      "lemma": "giusto",
+      "pos": "adj",
+      "rank": 55,
+      "senses": [
+        {
+          "target": "giusto",
+          "article": "",
+          "lemma": "giusto",
+          "pos": "adj",
+          "gloss": "correct",
+          "hints": [
+            "answer",
+            "wrong",
+            "decision",
+            "true"
+          ],
+          "default": true
+        },
+        {
+          "target": "destra",
+          "article": "la",
+          "lemma": "destra",
+          "pos": "adv",
+          "gloss": "direction (right)",
+          "prevHints": [
+            "turn",
+            "to",
+            "on"
+          ],
+          "hints": [
+            "left",
+            "hand",
+            "side",
+            "street"
+          ]
+        }
+      ]
+    },
+    "watch": {
+      "target": "guardare",
+      "article": "",
+      "lemma": "guardare",
+      "pos": "verb",
+      "rank": 75,
+      "senses": [
+        {
+          "target": "guardare",
+          "article": "",
+          "lemma": "guardare",
+          "pos": "verb",
+          "gloss": "to watch",
+          "hints": [
+            "movie",
+            "tv",
+            "show",
+            "video"
+          ],
+          "default": true
+        },
+        {
+          "target": "orologio",
+          "article": "l'",
+          "lemma": "orologio",
+          "pos": "noun",
+          "gloss": "wristwatch",
+          "prevHints": [
+            "my",
+            "your",
+            "a",
+            "the"
+          ],
+          "hints": [
+            "time",
+            "wrist",
+            "broken"
+          ]
+        }
+      ]
+    },
+    "light": {
+      "target": "luce",
+      "article": "la",
+      "lemma": "luce",
+      "pos": "noun",
+      "rank": 78
+    },
+    "every": {
+      "target": "ogni",
+      "article": "",
+      "lemma": "ogni",
+      "pos": "func",
+      "rank": 160
+    },
+    "and": {
+      "target": "e",
+      "article": "",
+      "lemma": "e",
+      "pos": "func",
+      "rank": 220
+    },
+    "but": {
+      "target": "ma",
+      "article": "",
+      "lemma": "ma",
+      "pos": "func",
+      "rank": 210
+    }
+  },
+  "phrases": {
+    "would like": {
+      "target": "vorrei",
+      "lemma": "volere",
+      "pos": "verb",
+      "rank": 25,
+      "gloss": "polite desire"
+    },
+    "river bank": {
+      "target": "riva",
+      "article": "la",
+      "lemma": "riva",
+      "pos": "noun",
+      "rank": 55,
+      "gloss": "river shore"
+    },
+    "right now": {
+      "target": "proprio adesso",
+      "lemma": "adesso",
+      "pos": "adv",
+      "rank": 20,
+      "gloss": "immediately"
+    },
+    "of course": {
+      "target": "certo",
+      "lemma": "certo",
+      "pos": "adv",
+      "rank": 28,
+      "gloss": "certainly"
+    },
+    "good morning": {
+      "target": "buongiorno",
+      "lemma": "buongiorno",
+      "pos": "other",
+      "rank": 15,
+      "gloss": "greeting"
+    },
+    "good night": {
+      "target": "buonanotte",
+      "lemma": "buonanotte",
+      "pos": "other",
+      "rank": 18,
+      "gloss": "farewell"
+    }
+  },
+  "lemmaMap": {
+    "times": "time",
+    "days": "day",
+    "nights": "night",
+    "mornings": "morning",
+    "years": "year",
+    "lives": "life",
+    "houses": "house",
+    "home": "house",
+    "rooms": "room",
+    "doors": "door",
+    "windows": "window",
+    "books": "book",
+    "decisions": "decision",
+    "cities": "city",
+    "streets": "street",
+    "road": "street",
+    "cars": "car",
+    "trains": "train",
+    "friends": "friend",
+    "brothers": "brother",
+    "sisters": "sister",
+    "children": "child",
+    "kid": "child",
+    "men": "man",
+    "women": "woman",
+    "people": "person",
+    "names": "name",
+    "words": "word",
+    "languages": "language",
+    "stories": "story",
+    "secrets": "secret",
+    "problems": "problem",
+    "questions": "question",
+    "answers": "answer",
+    "ideas": "idea",
+    "hands": "hand",
+    "eyes": "eye",
+    "movies": "movie",
+    "rivers": "river",
+    "dreams": "dream",
+    "things": "thing",
+    "large": "big",
+    "little": "small",
+    "calm": "quiet",
+    "quick": "fast",
+    "learning": "learn",
+    "learned": "learn",
+    "talk": "speak",
+    "speaking": "speak",
+    "listening": "listen",
+    "knew": "know",
+    "thinking": "think",
+    "making": "make",
+    "made": "make",
+    "seeing": "see",
+    "saw": "see",
+    "found": "find",
+    "understood": "understand",
+    "shines": "shine"
+  }
+}

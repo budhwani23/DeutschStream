@@ -43,6 +43,8 @@
       "preload.js",
       "syncServer.js",
       "player/**/*",
+      "engine/**/*",
+      "data/packs/**/*",
       "store/**/*",
       "bridges/subtitleExtractor.js",
       "build/icon.png",
